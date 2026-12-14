@@ -22,3 +22,5 @@
 - 2026-12-14 · Spelet skickas in med syntljud; AI-musiken och AI-ljuden (GPU-kön, gpu:36) kommer som självuppdatering 1.0.1 (Carls appvakt-regel 14 dec 11:44).
 - 2026-12-14 · Kom tillbaka-push från servern är avstängd (crons = []): kontot har nått gratisnivåns 5 cron-triggers; appens lokala påminnelser efter 3 och 7 dagar gör samma sak.
 - 2026-12-14 · Appikonen: den lagade väckarklockan på bänken under lampan, med en skruvmejsel, ritad med spelets egen kod.
+- 2026-12-14 · 1.0 bygge 1 byggt hemma (xtool, inskickskoll 0 fel; varningen om iPad gäller inte, iPad 13"-bilderna finns), VALID, IN_BETA_TESTING i Intern. Carl INVITED, så inbjudan skickades igen.
+- 2026-12-14 · Inskickad till App Review 12:26 UTC med alla tre köpen, AFTER_APPROVAL, inskick 4cfc7ca4-200b-401f-85d2-cd9fda584a4d. Ingen granskningsfilm: spelet är enkelt och noterna beskriver varje knapp.
