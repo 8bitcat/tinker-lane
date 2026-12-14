@@ -33,7 +33,40 @@ let R = null;
 export const repair = () => R;
 export function clearRepair() { R = null; }
 // för proven: hoppa över steget som pågår
-export function _skip() { const s = stepNow(); if (!s) return; if (s.t === 'lossa') R.st.open = true; if (s.t === 'ta_ur') R.st.parts[s.at.join(',')].state = 'out'; next(); }
+// för proven: fingerdraget som klarar nästa bit av steget, i bänkens koordinater ({ pts, hold } eller { taps })
+export function _plan() {
+  const s = stepNow(); if (!s || !R.view) return null;
+  const ox = Math.round((R.view.w - 96) / 2), oy = 6, A = (x, y) => [ox + x, oy + y];
+  const circle = (x, y, r, turns) => { const p = []; for (let a = 0; a <= Math.PI * 2 * turns; a += 0.3) p.push(A(x + Math.cos(a) * r, y + Math.sin(a) * r)); return p; };
+  switch (s.t) {
+    case 'skruv': { const q = s.screws.find((z) => !z.out); return q && { pts: circle(q.x, q.y, 7, 2.2) }; }
+    case 'lossa': { const [gx, gy, gw, gh] = R.it.grab || [20, 20, 56, 56]; const c = A(gx + gw / 2, gy + gh / 2); return { pts: [c, [c[0] + 20, c[1]], [c[0] + 45, c[1] + 5]] }; }
+    case 'ta_ur': return { pts: [A(...s.at), [R.bin.x + 20, R.bin.y + 15]] };
+    case 'satt_i': return { pts: [[R.tray.x + 20, R.tray.y + 15], A(...s.at)] };
+    case 'olja': { const d = s.drops.find((z) => !z.done); return d && { pts: [A(d.x, d.y)], hold: 900 }; }
+    case 'putsa': { const d = s.spots.find((z) => z.hp > 0); if (!d) return null; const p = []; for (let i = 0; i < 16; i++) p.push(A(d.x + (i % 2 ? d.r : -d.r), d.y + ((i >> 1) % 2 ? 2 : -2))); return { pts: p }; }
+    case 'sy': case 'guld': return { pts: s.dots.slice(s.k).map((d) => A(d.x, d.y)) };
+    case 'pussla': { const p = s.pieces.find((z) => !z.placed); if (!p) return null; return { pts: [A(...pieceCenter(p)), A(...pieceCenter({ ...p, x: 0, y: 0 }))] }; }
+    case 'loda': { const w = s.wires.find((z) => !z.done); return w ? { pts: [A(w.ex, w.ey), A(...w.to)] } : { pts: [], hold: 600 }; }
+    case 'knacka': { const d = s.dents.find((z) => z.taps < 3); return d && { taps: [A(d.x, d.y)] }; }
+    case 'stam': { const tw = R.view.w - 48, x0 = 24 + s.v * tw; return { pts: [[x0, oy + 102], [24 + s.tz * tw, oy + 102]], hold: 1100 }; }
+  }
+  return null;
+}
+export function _skip() {
+  const s = stepNow(); if (!s) return;
+  if (s.t === 'lossa') R.st.open = true;
+  if (s.t === 'ta_ur') R.st.parts[s.at.join(',')].state = 'out';
+  if (s.t === 'satt_i') R.st.parts[s.at.join(',')] = { name: s.part, state: 'in' };
+  for (const q of s.screws || []) q.out = true;
+  for (const q of s.drops || []) q.done = true;
+  for (const q of s.spots || []) q.hp = 0;
+  for (const q of s.pieces || []) { q.x = 0; q.y = 0; q.placed = true; }
+  for (const q of s.wires || []) { q.ex = q.to[0]; q.ey = q.to[1]; q.done = true; }
+  for (const q of s.dents || []) q.taps = 3;
+  if (s.dots) s.k = s.dots.length;
+  next();
+}
 
 export function startRepair(cust, opts = {}) {
   const it = ITEMS[cust.item];

@@ -8,7 +8,7 @@ import { canRenovate, renovate, buyTool, dayOver, S, isNew, persist, markDay, ma
 import { PEOPLE } from './data.js';
 import { drawScreen, drawModal, productName, toolName } from './screens.js';
 import { W, _w } from './workshop.js';
-import { repair, stepNow, _skip } from './steps.js';
+import { repair, stepNow, _skip, _plan } from './steps.js';
 import { unlock, music, ambience, play } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
@@ -110,4 +110,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // för proven (tools/*.mjs)
-window.__tl = { G, S, V, W, dayOver, canRenovate, renovate, buyTool, _w, repair, stepNow, skip: _skip, persist, get ready() { return ready; } };
+window.__tl = { G, S, V, W, dayOver, canRenovate, renovate, buyTool, _w, repair, stepNow, skip: _skip, plan: _plan, persist, get ready() { return ready; } };
