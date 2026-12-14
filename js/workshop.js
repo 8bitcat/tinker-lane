@@ -1,0 +1,210 @@
+// Verkstaden: kön vid dörren, kunden vid disken, arbetsbänken med lagningen och dagens slut.
+// Kunden kliver in under ringklockan, berättar om saken, du lagar den med handgrepp och lämnar tillbaka den.
+import { V, PAL, rect, px, disc, ball, ellipse, glow, rainfall, dither, panel, icon, label } from './gfx.js';
+import { text, para, wrap, textW, LINE } from './font.js';
+import { button, hit, pointer } from './ui.js';
+import { G } from './app.js';
+import { L } from './i18n.js';
+import { play, blip } from './sound.js';
+import { person } from './people.js';
+import { thumb } from './items.js';
+import { PEOPLE, ITEM_INFO, AGAIN, NEED_TOOL, SHOPS } from './data.js';
+import { S, persist, ensureQueue, dayOver, capacity, finishRepair, sendWaiting, canFix, missingTools, toolOf, autoPolish, owns, offerLeft, nextShop, payFor, hasTool } from './state.js';
+import { startRepair, drawRepair, progress, stepLabel, stepNow, repair, clearRepair, STEP_TOOL, toolIcon } from './steps.js';
+
+// W: verkstadens läge. phase: idle → enter → talk → fix → done → leave → idle
+export const W = { phase: 'idle', cust: null, t: 0, typed: 0, earned: 0, leaveT: 0, coinFx: [] };
+export const layout = () => {
+  const top = V.top + 26, wallH = 96, counterY = top + wallH, tabsY = V.H - V.bot - 32;
+  const infoH = 26, benchY = counterY + 12, benchH = Math.max(150, tabsY - infoH - benchY - 2);
+  return { top, wallH, counterY, benchY, benchH, infoY: benchY + benchH + 2, tabsY, x: V.cx, w: V.cw };
+};
+const line2 = (cust) => {
+  const P = PEOPLE[cust.p], vis = P.visits[cust.v];
+  if (vis && !cust.again && vis.item === cust.item) return vis;
+  const a = AGAIN[(cust.v + cust.p.length) % AGAIN.length];
+  return { say: a[0], thanks: a[1] };
+};
+export const custName = (cust) => L(PEOPLE[cust.p].name);
+
+function nextCustomer() {
+  const q = ensureQueue();
+  if (dayOver() || !q.length) { W.phase = 'idle'; W.cust = null; return; }
+  W.cust = q[0]; W.phase = 'enter'; W.t = 0; W.typed = 0;
+  play('ringklocka');
+}
+export function workshopTick(dt) {
+  W.t += dt;
+  if (W.phase === 'idle' && !G.modal && !G.tipBlock && !dayOver() && (S.queue?.length) && W.t > 0.5) nextCustomer();
+  if (W.phase === 'enter' && W.t > 0.9) { W.phase = 'talk'; W.t = 0; W.typed = 0; }
+  if (W.phase === 'talk' || W.phase === 'done') { const before = Math.floor(W.typed); W.typed += dt * 38; if (Math.floor(W.typed) !== before && Math.floor(W.typed) % 3 === 0) blip(PEOPLE[W.cust.p].voice); }
+  if (W.phase === 'fix' && repair()?.done && W.t > 0) { W.phase = 'done'; W.t = 0; W.typed = 0; play('mummel_glad', 0.8); G.onFixed?.(W.cust); }
+  if (W.phase === 'leave' && W.t > 0.8) { W.phase = 'idle'; W.t = 0; W.cust = null; clearRepair(); G.onCustomerGone?.(); }
+}
+
+function take() {
+  const c = W.cust;
+  if (!canFix(c.item)) {
+    // saken kräver ett verktyg spelaren inte har: kunden kommer tillbaka när det finns
+    const miss = missingTools(c.item);
+    sendWaiting(c);
+    W.phase = 'leave'; W.t = 0; play('mummel_hm');
+    G.onNeedTool?.(c, miss);
+    return;
+  }
+  if (ITEM_INFO[c.item].glue && S.glue < 1) { G.show('glue'); return; }
+  W.phase = 'fix'; W.t = 0;
+  startRepair(c, { autoPolish: autoPolish() });
+  play('oppna');
+  G.st8(S.repaired === 0 ? 'forsta_lagning_start' : 'lagning_start');
+}
+function giveBack() {
+  const c = W.cust, res = finishRepair(c);
+  W.earned += res.pay;
+  W.coinFx.push({ t: 0, n: res.pay });
+  play('mynt');
+  W.phase = 'leave'; W.t = 0;
+  G.onPaid?.(c, res);
+}
+
+// ---------- ritningen ----------
+export function drawWorkshop(c, dt) {
+  const Lo = layout(), { x, w, top, counterY, benchY, benchH } = Lo;
+  workshopTick(dt);
+  // bakväggen: tapet, hyllor med klockor, fönster med regn, dörren med ringklockan
+  rect(c, 0, 0, V.W, counterY + 12, PAL.wood3);
+  for (let yy = top; yy < counterY; yy += 6) rect(c, 0, yy, V.W, 1, PAL.wood4);
+  dither(c, 0, top, V.W, counterY - top, PAL.lamp4, 3);
+  // fönstret (höger)
+  const wx = x + w - 66, wy = top + 8;
+  rect(c, wx - 2, wy - 2, 58, 46, PAL.wood4); rect(c, wx, wy, 54, 42, PAL.rain1);
+  rect(c, wx, wy + 30, 54, 12, PAL.rain0); for (let i = 0; i < 5; i++) rect(c, wx + 4 + i * 11, wy + 24 - (i % 2) * 6, 8, 18 + (i % 2) * 6, PAL.rain2);
+  for (let i = 0; i < 5; i++) if ((S.lit + i) % 2 === 0 || i < S.shopIdx) rect(c, wx + 6 + i * 11, wy + 28 - (i % 2) * 6, 3, 3, PAL.lamp1);
+  rainfall(c, wx, wy, 54, 42, G.t, 0.6);
+  rect(c, wx + 26, wy, 2, 42, PAL.wood4); rect(c, wx, wy + 20, 54, 2, PAL.wood4);
+  // hyllan med lagade saker (en per tack-kort, högst sex)
+  rect(c, x + 60, top + 22, w - 132, 3, PAL.wood1); rect(c, x + 60, top + 25, w - 132, 1, PAL.wood4);
+  S.cards.slice(-Math.max(1, Math.floor((w - 132) / 20))).forEach((cd, i) => thumb(c, PEOPLE[cd.p].visits[cd.v]?.item || 'klocka', x + 60 + i * 20, top + 4, 18));
+  // lampan
+  rect(c, x + w / 2 - 1, top - 2, 2, 8, PAL.ink0); ellipse(c, x + w / 2, top + 9, 9, 4, PAL.ink0); ellipse(c, x + w / 2, top + 8, 8, 3, PAL.lamp3);
+  glow(c, x + w / 2, top + 22, 70, PAL.lamp1, 1.2);
+  // dörren (vänster) med ringklockan
+  const dx = x + 6, dy = top + 18;
+  rect(c, dx - 2, dy - 2, 34, counterY - dy + 2, PAL.wood4); rect(c, dx, dy, 30, counterY - dy, W.phase === 'enter' ? PAL.rain2 : PAL.wood2);
+  if (W.phase === 'enter') rainfall(c, dx, dy, 30, counterY - dy, G.t, 0.7);
+  else { rect(c, dx + 4, dy + 4, 22, 18, PAL.lamp3); rect(c, dx + 14, dy + 4, 2, 18, PAL.wood4); rect(c, dx + 24, dy + 34, 3, 3, PAL.brass1); }
+  const ring = W.phase === 'enter' && W.t < 0.5 ? Math.round(Math.sin(W.t * 40) * 2) : 0;
+  rect(c, dx + 14, dy - 8, 1, 4, PAL.ink0); ball(c, dx + 14 + ring, dy - 2, 3, PAL.brass1);
+  // kön: små figurer vid dörren (den som står vid disken räknas inte)
+  const q = S.queue || [], waiting = q.filter((cq) => cq !== W.cust);
+  const room = capacity() - S.served - (W.cust && W.phase !== 'leave' ? 1 : 0);
+  waiting.slice(0, 4).forEach((cq, i) => {
+    const px2 = dx + 46 + i * 15, py = counterY - 2;
+    person(c, cq.p, px2, py, { s: 5, t: G.t + i, mood: i < room ? 'hm' : 'ledsen' });
+    if (cq.special) { rect(c, px2 - 3, py - 26, 7, 5, PAL.ink0); rect(c, px2 - 2, py - 25, 5, 3, PAL.brass1); }
+    else if (i >= room) text(c, '…', px2 - 3, py - 26, { color: PAL.cream3 });
+  });
+  // mässingsskylten: fler i kön än du hinner med i dag → Extra arbetsbänk
+  if (!owns('arbetsbank') && waiting.length > Math.max(0, room) && S.day >= 2 && W.phase !== 'fix') {
+    const sx = dx + 40, sy = top + 4;
+    panel(c, sx, sy, 72, 16, 'brass');
+    text(c, L(['+2 a day?', '+2 om dagen?']), sx + 36, sy + 4, { align: 'c', color: PAL.ink0 });
+    hit(sx, sy, 72, 16, () => { G.st8('arbetsbank_skylt'); G.go('shop', { mark: 'arbetsbank' }); });
+    if (!S.seen.benchSign) { S.seen.benchSign = 1; persist(); G.st8('arbetsbank_visad'); }
+  }
+  // kunden
+  const cust = W.cust;
+  if (cust) {
+    const enterK = W.phase === 'enter' ? Math.min(1, W.t / 0.9) : 1;
+    const leaveK = W.phase === 'leave' ? Math.min(1, W.t / 0.8) : 0;
+    const cx = Math.round(dx + 16 + (x + w / 2 - 30 - dx - 16) * enterK - leaveK * (x + w / 2 - dx - 30));
+    const mood = W.phase === 'done' || (W.phase === 'leave' && repair()?.done) ? 'glad' : W.phase === 'leave' ? 'ledsen' : 'hm';
+    person(c, cust.p, cx, counterY + 2, { s: 11, t: G.t, mood, hold: W.phase === 'talk' });
+    if (W.phase === 'talk') thumb(c, cust.item, cx + 12, counterY - 26, 24);
+  }
+  // lagaren (du) bakom bänken, till höger
+  person(c, 'me', x + w - 22, counterY + 2, { s: 9, t: G.t, mood: W.phase === 'done' ? 'glad' : 'hm' });
+  // disken
+  rect(c, 0, counterY, V.W, 12, PAL.wood4); rect(c, 0, counterY + 1, V.W, 9, PAL.wood1); rect(c, 0, counterY + 1, V.W, 2, PAL.wood0);
+  // Startpaketet: en låda på disken så länge erbjudandet gäller
+  if (offerLeft() > 0 && !owns('startpaket') && W.phase !== 'fix') {
+    const bx = x + w / 2 + 6, by = counterY - 14;
+    icon(c, 'crate', bx, by);
+    if (Math.sin(G.t * 4) > 0) rect(c, bx + 14, by - 2, 2, 2, PAL.lamp0);
+    hit(bx - 4, by - 4, 24, 24, () => G.show('offer'));
+  }
+  // arbetsbänken
+  rect(c, x, benchY, w, benchH, PAL.wood2);
+  for (let yy = benchY + 8; yy < benchY + benchH; yy += 12) rect(c, x, yy, w, 1, PAL.wood3);
+  for (let i = 0; i < 6; i++) rect(c, x + 10 + ((i * 53) % (w - 20)), benchY + 14 + ((i * 37) % (benchH - 30)), 4, 1, PAL.wood3);
+  rect(c, x, benchY, w, 2, PAL.wood0);
+  const box = { x: x + 2, y: benchY + 18, w: w - 4, h: benchH - 20 };
+  W.box = box;
+  if (W.phase === 'fix' || W.phase === 'done' || (W.phase === 'leave' && repair())) {
+    if (W.phase === 'fix') {
+      // instruktionen på en pappersetikett överst på bänken
+      const s = stepNow();
+      const lab = stepLabel(), lw = Math.min(w - 8, textW(lab) + 26);
+      label(c, x + (w - lw) / 2, benchY + 3, lw, 14);
+      if (s) toolIcon(c, STEP_TOOL[s.t], x + (w - lw) / 2 + 3, benchY + 2);
+      text(c, lab, x + (w - lw) / 2 + 21, benchY + 6, { color: PAL.ink1 });
+    }
+    drawRepair(c, box, W.phase === 'fix' || W.phase === 'done' ? dt : 0);
+  } else if (!cust && dayOver()) {
+    // dagens slut: skylten «Stäng för i dag»
+    panel(c, x + 16, benchY + 30, w - 32, 70, 'brass');
+    text(c, L(['Day {0} is done!', 'Dag {0} är klar!'], S.day), x + w / 2, benchY + 40, { align: 'c', color: PAL.ink0 });
+    text(c, L(['{0} coins earned today', '{0} mynt i dag'], W.earned), x + w / 2, benchY + 52, { align: 'c', color: PAL.brass4 });
+    button(c, x + 30, benchY + 70, w - 60, 22, L(['Close for the night', 'Stäng för kvällen']), () => G.onCloseDay?.(), { kind: 'lamp' });
+  } else if (!cust) {
+    text(c, L(['The bell will ring soon …', 'Snart ringer klockan …']), x + w / 2, benchY + 60, { align: 'c', color: PAL.wood0 });
+  }
+  // pratbubblan: berättelsen eller tacket
+  if (cust && (W.phase === 'talk' || W.phase === 'done')) drawStory(c, Lo, cust);
+  // knapparna
+  if (W.phase === 'talk') {
+    const ok = canFix(cust.item);
+    if (ok) button(c, x + 40, benchY + benchH - 36, w - 80, 24, L(['Take it', 'Ta emot']), take, { kind: 'lamp', icon: 'workshop' });
+    else button(c, x + 24, benchY + benchH - 36, w - 48, 24, L(['I need a new tool', 'Jag behöver ett verktyg']), take, { kind: 'brass', icon: 'toolbox' });
+    W.btn = { x: x + 40, y: benchY + benchH - 36, w: w - 80, h: 24 };
+  }
+  if (W.phase === 'done' && W.t > 0.6) { button(c, x + 30, benchY + benchH - 30, w - 60, 24, L(['Hand it back · {0}', 'Lämna tillbaka · {0}'], payFor(cust)), giveBack, { kind: 'lamp', icon: 'coin' }); W.btn = { x: x + 30, y: benchY + benchH - 30, w: w - 60, h: 24 }; }
+  // mynt som flyger upp till räknaren
+  W.coinFx = W.coinFx.filter((f) => (f.t += dt) < 0.9);
+  for (const f of W.coinFx) { const k = f.t / 0.9; icon(c, 'coin', x + w / 2 - 8 + (x + 40 - x - w / 2) * k, benchY + 60 - (benchY + 50 - V.top) * k); text(c, '+' + f.n, x + w / 2 + 10, benchY + 50 - k * 30, { color: PAL.brass0, outline: PAL.ink0 }); }
+  drawInfo(c, Lo);
+}
+
+function drawStory(c, Lo, cust) {
+  const vis = line2(cust);
+  const need = W.phase === 'talk' && !canFix(cust.item);
+  let msg = W.phase === 'talk' ? L(vis.say) : L(vis.thanks);
+  if (need) msg += ' ' + L(NEED_TOOL[0]) + ' (' + missingTools(cust.item).map((t) => L(toolOf(t).name)).join(', ') + ')';
+  const bw = Lo.w - 12, lines = wrap(msg, bw - 12), h = lines.length * LINE + 22;
+  const bx = Lo.x + 6, by = Lo.top + 2;
+  rect(c, bx + 1, by, bw - 2, h, PAL.ink0); rect(c, bx, by + 1, bw, h - 2, PAL.ink0); rect(c, bx + 1, by + 1, bw - 2, h - 2, PAL.paper);
+  text(c, custName(cust) + (cust.special ? ' · ' + L(['special order', 'specialbeställning']) : ''), bx + 6, by + 4, { color: cust.special ? PAL.lamp3 : PAL.rain3 });
+  text(c, L(ITEM_INFO[cust.item].name), bx + bw - 6, by + 4, { align: 'r', color: PAL.wood2 });
+  let left = Math.floor(W.typed);
+  lines.forEach((ln, i) => { if (left <= 0) return; text(c, left >= ln.length ? ln : ln.slice(0, left), bx + 6, by + 16 + i * LINE, { color: PAL.ink1 }); left -= ln.length + 1; });
+  // ett tryck på bubblan skriver ut allt direkt
+  hit(bx, by, bw, h, () => { W.typed = 999; }, { quiet: true });
+}
+
+function drawInfo(c, Lo) {
+  const { x, w, infoY } = Lo;
+  rect(c, 0, infoY - 2, V.W, 28, PAL.wood4);
+  if (W.phase === 'fix' || W.phase === 'done') {
+    const p = progress(), bw = w - 74;
+    text(c, L(['Fixed', 'Lagad']), x + 6, infoY + 3, { color: PAL.cream2 });
+    rect(c, x + 40, infoY + 2, bw, 9, PAL.ink0); rect(c, x + 41, infoY + 3, Math.round((bw - 2) * p), 7, PAL.lamp2); rect(c, x + 41, infoY + 3, Math.round((bw - 2) * p), 2, PAL.lamp0);
+    text(c, Math.round(p * 100) + '%', x + w - 6, infoY + 3, { align: 'r', color: PAL.lamp1 });
+  } else {
+    text(c, L(['Customers today', 'Kunder i dag']) + `: ${S.served}/${capacity()}`, x + 6, infoY + 3, { color: PAL.cream2 });
+  }
+  const s = nextShop();
+  if (s) text(c, L(['Lane', 'Gatan']) + ': ' + L(s.name) + ` ${Math.min(S.shopProg, s.need)}/${s.need}`, x + 6, infoY + 14, { color: PAL.brass1 });
+  else text(c, L(['Every window on the lane is lit!', 'Alla fönster på gatan lyser!']), x + 6, infoY + 14, { color: PAL.brass1 });
+  void hasTool; void SHOPS; void px; void disc; void para;
+}
+export const _w = { take, giveBack, nextCustomer };

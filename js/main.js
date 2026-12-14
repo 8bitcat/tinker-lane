@@ -1,14 +1,14 @@
-// Tinker Lane – start och huvudloop.
-import { cv, ctx, V, resize, PAL, rect, spr } from './gfx.js';
-import { text } from './font.js';
+// Tinker Lane – start, huvudloop och spelets flöde: lagad sak → betalning → dagens slut → erbjudanden,
+// notisfrågan och betygsfrågan i tur och ordning (aldrig mitt i en lagning).
+import { cv, ctx, resize, V } from './gfx.js';
 import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
-import { S, isNew, persist, markDay, bumpStreak, chestStep, wins, champion, pondPrize, giveStone, giveSweeper, owns, today, streakNow, offerLeft } from './state.js';
-import { PONDS, TEAMS } from './data.js';
-import { drawHome, drawModal, goHome, playNext, playDaily, productName } from './screens.js';
-import { drawMatch, startMatch, currentMatch, starsFor } from './match.js';
-import { dailyChallenge } from './daily.js';
+import { canRenovate, renovate, buyTool, dayOver, S, isNew, persist, markDay, markSession, touch, bumpStreak, closeDay, owns, offerLeft, ensureQueue, capacity, toolOf } from './state.js';
+import { PEOPLE } from './data.js';
+import { drawScreen, drawModal, productName, toolName } from './screens.js';
+import { W, _w } from './workshop.js';
+import { repair, stepNow, _skip } from './steps.js';
 import { unlock, music, ambience, play } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
@@ -23,76 +23,75 @@ startaAppuppdatering();
 const visaInfo = () => appinfo().then((i) => { G.appinfo = [i.app && `app ${i.app}`, i.vantar && `→ ${i.vantar}`].filter(Boolean).join(' '); }).catch(() => {});
 visaInfo(); vidAppinfo(visaInfo);
 
+G.screen = 'workshop';
 G.invite = () => { const k = vanner.kod(); if (!k) { say1(L(['No connection to the server right now.', 'Ingen kontakt med servern just nu.']), 'bad'); return; } shareInvite(vanner.delaLank(), k); G.st8('bjud_in'); };
 
-// när en match eller dagens is är slut: belöningar, erbjudanden, notisfrågan och betygsfrågan i tur och ordning
-G.onMatchOver = (o) => {
-  markDay();
-  const st = bumpStreak();
-  if (o.daily) {
-    const t = today(), prev = S.daily[t];
-    const best = prev?.best != null && (o.best == null || prev.best < o.best) ? prev.best : o.best;
-    const firstToday = !prev?.done;
-    S.daily[t] = { done: true, best, stars: starsFor(best), tries: (prev?.tries || 0) + o.tries };
-    persist();
-    if (firstToday) { chestStep(1); G.st8('dagens_klar'); }
-    vanner.rapportera({ dag: new Date().toISOString().slice(0, 10), stjarnor: S.daily[t].stars, tips: best == null ? 99 : Math.min(98, Math.round(best)), ledtradar: S.daily[t].tries, streak: streakNow(), rang: wins() });
-    goHome();
-    G.show('daily', { ch: o.ch, rec: S.daily[t] });
-    if (st.milestone) G.show('reward', { icon: 'flame', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The lantern burns bright. Keep it lit!', 'Lyktan lyser klart. Håll den tänd!']) });
-    if (o.stars === 3) happyMoment('tre_stjarnor', S.days.length);
-    return;
-  }
-  S.matches++;
-  const first = o.win && !S.wins[o.pondIdx];
-  const firstWinEver = o.win && wins() === 0;
-  if (o.win) S.wins[o.pondIdx] = 1;
-  persist();
-  const chests = chestStep(1);
-  G.st8('match_klar');
-  if (firstWinEver) G.st8('forsta_vinst');
-  if (first) G.st8('damm_' + (o.pondIdx + 1));
-  goHome();
-  G.show('result', { ...o, first });
-  if (first) {
-    const prize = pondPrize(o.pondIdx);
-    // priset räknas fram före vinsten markerades? pondPrize tittar bara på ägda saker, så det går bra här
-    if (prize?.kind === 'stone') { giveStone(prize.item.id); G.show('reward', { stone: prize.item.id, title: L(prize.item.name), body: L(['A new stone for Reedbank!', 'En ny sten till Reedbank!']) + ' ' + L(prize.item.about) }); }
-    else if (prize?.kind === 'sweeper') { giveSweeper(prize.item.id); G.show('reward', { sweeper: prize.item.id, title: L(prize.item.name), body: L(['A new sweeper frog joins Reedbank!', 'En ny sopargroda börjar i Reedbank!']) + ' ' + L(prize.item.about) }); }
-    if (champion()) { play('pokal'); G.show('reward', { cup: true, title: L(['The Moonice Cup!', 'Månisens pokal!']), body: L(['Reedbank, the worst team in the league, are champions of the Pond League!', 'Reedbank, ligans sämsta lag, är mästare i Damm-ligan!']) }); G.st8('mastare'); }
-    else if (o.pondIdx + 1 < PONDS.length) G.show('reward', { icon: 'league', title: L(['{0} is open!', '{0} är öppen!'], L(PONDS[o.pondIdx + 1].name)), body: L(['Next up: {0}. New ice, new trap.', 'Nästa: {0}. Ny is, ny fälla.'], TEAMS[PONDS[o.pondIdx + 1].team].name) });
-  }
-  if (chests) G.show('chest');
-  if (st.milestone) { play('streak'); G.show('reward', { icon: 'flame', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The lantern burns bright. Keep it lit!', 'Lyktan lyser klart. Håll den tänd!']) }); }
-  // erbjudanden: Klubbstartpaketet efter tredje matchen (72 timmar), Hela klubbhuset när fjärde dammen öppnas
-  if (S.matches === 3 && !owns('klubbstart') && !S.offer) { S.offer = Date.now(); persist(); G.show('offer'); }
-  else if (first && o.pondIdx === 2 && !owns('klubbhuset') && !S.seen.offerHus) { S.seen.offerHus = 1; persist(); G.show('shop', { mark: 'klubbhuset', pitch: L(['Four ponds conquered! The whole clubhouse is open to you.', 'Fyra dammar öppna! Hela klubbhuset står öppet för dig.']) }); }
-  if (firstWinEver && canAsk()) G.show('notis');
-  // betygsfrågan: bara i ett glatt ögonblick (ny damm vunnen eller pokalen), aldrig för en ny spelare
-  if (first && !firstWinEver && !G.queue.some((q) => q[0] === 'shop' || q[0] === 'offer')) happyMoment(champion() ? 'pokal' : 'damm', S.days.length);
+// en sak är lagad (innan den lämnas tillbaka)
+G.onFixed = () => {
+  if (S.repaired === 0) G.st8('forsta_lagning');
 };
-G.onScreen = () => {};
+// kunden har betalat
+G.onPaid = (cust, res) => {
+  const st = bumpStreak();
+  markDay();
+  G.st8(S.repaired === 1 ? 'intro_klar' : 'lagning_klar');
+  if (S.repaired === 1) G.st8('forsta_vinst');
+  if (res.rare) G.show('reward', { icon: 'rare', title: L(['Special order done!', 'Specialbeställningen klar!']), body: L(['{0} gives you a rare spare part. Rare parts open the bigger shops on the lane.', '{0} ger dig en sällsynt reservdel. Sällsynta delar öppnar de större butikerna på gatan.'], L(PEOPLE[cust.p].name)) });
+  if (st.milestone) { play('streak'); G.show('reward', { icon: 'flame', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The workshop lamp burns bright. Keep it lit!', 'Verkstadslampan lyser klart. Håll den tänd!']) }); }
+  if (res.story && (S.visits[cust.p] | 0) === 3) happyMoment('berattelse', S.days.length);
+  vanner.rapportera({ dag: new Date().toISOString().slice(0, 10), stjarnor: S.served, tips: 0, ledtradar: S.repaired, streak: st.n, rang: S.shopIdx });
+};
+G.onCustomerGone = () => {};
+// en kund med en sak som kräver ett verktyg man inte har
+G.onNeedTool = (cust, miss) => {
+  const t = miss[0];
+  G.st8('verktyg_saknas');
+  if (!S.seen['need_' + t]) { S.seen['need_' + t] = 1; persist(); G.show('toolneed', { tool: t, who: L(PEOPLE[cust.p].name) }); }
+  else say1(L(['{0} will come back when you have the {1}.', '{0} kommer tillbaka när du har {1}.'], L(PEOPLE[cust.p].name), toolName(t).toLowerCase()));
+};
+// stäng dagen: kvällsvyn, och efter den erbjudanden och frågor
+G.onCloseDay = () => {
+  const d = { day: S.day, served: S.served, earned: W.earned };
+  closeDay();
+  W.earned = 0;
+  G.st8('dag_' + Math.min(d.day, 14));
+  G.show('dayend', d);
+  // notisfrågan efter första dagen (spelets egen ruta först, sedan Apples)
+  if (d.day === 1 && canAsk()) G.show('notis');
+  // Startpaketet från tredje sessionen, som en låda på disken i 72 timmar
+  else if (S.sessions >= 3 && !owns('startpaket') && !S.offer) { S.offer = Date.now(); persist(); G.show('offer'); G.st8('startpaket_visad'); }
+};
+G.onNewDay = () => { ensureQueue(); music('verkstad'); };
+G.onRenovated = (sh) => {
+  G.show('reward', { shop: sh, title: L(['{0} is open!', '{0} har öppnat!'], L(sh.name)), body: L(sh.about) + ' ' + L(['New villagers will come to your workshop.', 'Nya bybor kommer till din verkstad.']) });
+  happyMoment('butik', S.days.length);
+};
+G.onBought = (k) => {
+  G.show('reward', { icon: k === 'verktygslada' ? 'toolbox' : k === 'arbetsbank' ? 'bench' : 'crate', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) + (k === 'arbetsbank' ? ' ' + L(['You can now help {0} customers a day.', 'Nu hinner du med {0} kunder om dagen.'], capacity()) : '') });
+};
+G.onScreen = (s) => { music(s === 'lane' ? 'gatan' : 'verkstad'); };
 
 // ---------- start ----------
 let ready = false;
 resize(); initInput(cv);
 window.addEventListener('resize', resize); window.addEventListener('orientationchange', () => setTimeout(resize, 200));
-const firstTouch = () => { unlock(); if (ready) music(G.screen === 'match' ? 'match' : 'meny'); window.removeEventListener('pointerdown', firstTouch); };
+const firstTouch = () => { unlock(); if (ready) { music(G.screen === 'lane' ? 'gatan' : 'verkstad'); ambience('amb_regn'); } window.removeEventListener('pointerdown', firstTouch); };
 window.addEventListener('pointerdown', firstTouch);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { markSession(); markDay(); } else { touch(); persist(); } });
 
 function boot() {
   ready = true;
-  markDay();
-  startShop((k) => { if (k) G.show('reward', { icon: 'check', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) }); });
-  startNotify((djup) => { if (G.screen !== 'match') { if (djup === 'dagens') playDaily(); } });
-  ambience('amb_damm');
-  // första starten går rakt in i första matchen (ingen inloggning, inga frågor)
-  if (isNew && !S.seen.first) { S.seen.first = 1; persist(); G.st8('intro_start'); startMatch(0); }
+  markSession(); markDay();
+  ensureQueue();
+  startShop((k) => { if (k) G.onBought(k); });
+  startNotify(() => { if (G.screen !== 'workshop' && W.phase !== 'fix') G.go('workshop'); });
+  if (isNew) G.st8('intro_start');
   // djuplänk tinkerlane://v/<kod> lägger till en kompis
   try {
     const App = window.Capacitor?.Plugins?.App;
     App?.addListener?.('appUrlOpen', async (e) => { const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Kompis tillagd!'])); G.show('friends'); } });
   } catch { /* ok */ }
+  void offerLeft; void toolOf;
 }
 boot();
 
@@ -100,11 +99,10 @@ let last = performance.now();
 // ?fart=4 snabbar upp tiden (bara för proven)
 const FART = (() => { try { const f = Number(new URLSearchParams(location.search).get('fart')); return f > 0 && f <= 10 ? f : 1; } catch { return 1; } })();
 function frame(now) {
-  // window.__fart: granskningsfilmen kan köra fortare
   const dt = Math.min(0.1, (now - last) / 1000) * (window.__fart || FART); last = now; G.t += dt;
   ctx.imageSmoothingEnabled = false;
   begin();
-  if (G.screen === 'match') drawMatch(ctx, dt); else drawHome(ctx);
+  drawScreen(ctx, G.modal ? 0 : dt);
   if (G.modal) drawModal(ctx);
   drawToast(ctx);
   end();
@@ -112,4 +110,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // för proven (tools/*.mjs)
-window.__pp = { G, S, V, currentMatch, startMatch, persist, playDaily, dailyChallenge, get ready() { return ready; } };
+window.__tl = { G, S, V, W, dayOver, canRenovate, renovate, buyTool, _w, repair, stepNow, skip: _skip, persist, get ready() { return ready; } };

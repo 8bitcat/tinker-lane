@@ -1,13 +1,15 @@
 // Sparläget (tinkerlane.save) och köpen (tinkerlane.kop, för sig så att inget i spelet kan ta bort ett köp).
-import { PONDS, STONES, SWEEPERS, TABLE0, TEAMS, NICK_A, NICK_B } from './data.js';
+// Här bor spelets regler: dagens kö, verktygen, gatan, sviten, dagens belöning och köpen.
+import { TOOLS, BASE_TOOLS, ITEM_INFO, PEOPLE, PEOPLE_ORDER, SHOPS, GIFTS, NICK_A, NICK_B, GLUE_COST } from './data.js';
 
 const KEY = 'tinkerlane.save', KOP_KEY = 'tinkerlane.kop';
 const fresh = () => ({
-  v: 1, wins: {}, played: 0, matches: 0, stones: { river: 1 }, sweepers: { pip: 1 }, stone: 'river', sweeper: 'pip',
-  tickets: 0, chest: { n: 0, ready: 0, opened: 0 }, gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' },
-  daily: {}, days: [], nick: '', seen: {}, offer: 0, happy: 0, t0: Date.now(), last: null,
+  v: 1, day: 1, coins: 30, glue: 0, rare: 0, tools: Object.fromEntries(BASE_TOOLS.map((t) => [t, 1])),
+  repaired: 0, shopIdx: 0, shopProg: 0, open: {}, visits: {}, cards: [], queue: null, served: 0, waiting: [],
+  special: '', gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, days: [], sessions: 0,
+  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), teaseDay: 0, lit: 0,
 });
-function read() { try { const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.chest = { ...fresh().chest, ...s.chest }; return s; } catch { return fresh(); } }
+function read() { try { const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.tools = { ...fresh().tools, ...s.tools }; return s; } catch { return fresh(); } }
 export const S = read();
 export const isNew = !localStorage.getItem(KEY);
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ingen lagring */ } }
@@ -20,66 +22,121 @@ export const today = () => fake || dateStr();
 export const addDays = (date, n) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); return dateStr(d); };
 export function weekOf(date) { const d = new Date(date + 'T12:00:00'); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day + 3); const w1 = new Date(d.getFullYear(), 0, 4); return `${d.getFullYear()}-W${pad(1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7))}`; }
 export function markDay() { const t = today(); if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 400) S.days.shift(); persist(); } }
+// en ny session = appen öppnad efter minst 20 minuter borta (Startpaketet erbjuds från tredje sessionen)
+export function markSession() { const now = Date.now(); if (now - (S.lastSeen || 0) > 20 * 60e3) S.sessions++; S.lastSeen = now; persist(); }
+export function touch() { S.lastSeen = Date.now(); }
 
-// ---------- ligan ----------
-export const wins = () => Object.keys(S.wins).length;
-// nästa damm att vinna (eller den sista när allt är vunnet)
-export const nextPond = () => { const i = PONDS.findIndex((_, k) => !S.wins[k]); return i < 0 ? PONDS.length - 1 : i; };
-export const unlocked = (i) => i === 0 || !!S.wins[i - 1];
-export const champion = () => wins() >= PONDS.length;
-// ligatabellen: Reedbank får 3 poäng per vunnen damm, de andra har sina poäng och 3 till för varje damm efter dem
-export function table() {
-  const rows = Object.entries(TABLE0).map(([id, p]) => ({ id, name: TEAMS[id].name, p }));
-  rows.push({ id: 'reedbank', name: TEAMS.reedbank.name, p: wins() * 3 });
-  // ett slaget lag tappar en poäng (förlorade mot Reedbank)
-  PONDS.forEach((pd, i) => { if (S.wins[i]) { const r = rows.find((x) => x.id === pd.team); if (r) r.p = Math.max(0, r.p - 1); } });
-  rows.sort((a, b) => b.p - a.p || (a.id === 'reedbank' ? -1 : b.id === 'reedbank' ? 1 : 0));
-  return rows;
+// ---------- verktyg ----------
+export const hasTool = (id) => !!S.tools[id] || (!!kop.own.verktygslada && (id === 'symaskin' || id === 'lodkolv'));
+export const toolOf = (id) => TOOLS.find((t) => t.id === id);
+export const canFix = (item) => (ITEM_INFO[item]?.tools || []).every(hasTool);
+export const missingTools = (item) => (ITEM_INFO[item]?.tools || []).filter((t) => !hasTool(t));
+export function buyTool(id) {
+  const t = toolOf(id);
+  if (!t || hasTool(id) || S.coins < t.cost) return false;
+  S.coins -= t.cost; S.tools[id] = 1;
+  if (id === 'guldlim') S.glue += 2;
+  persist(); return true;
 }
-export const place = () => table().findIndex((r) => r.id === 'reedbank') + 1;
+export function buyGlue() { if (S.coins < GLUE_COST) return false; S.coins -= GLUE_COST; S.glue++; persist(); return true; }
 
-// ---------- stenar och sopare ----------
-export const hasStone = (id) => !!S.stones[id] || (kop.own.klubbhuset && id !== 'moonstone') || (id === 'quartz' && kop.own.klubbstart) || (id === 'moonstone' && !!kop.moon);
-export const hasSweeper = (id) => !!S.sweepers[id] || !!kop.own.klubbhuset || (id === 'dash' && kop.own.klubbstart);
-export const stoneOf = (id = S.stone) => STONES.find((s) => s.id === id && hasStone(id)) || STONES[0];
-export const sweeperOf = (id = S.sweeper) => SWEEPERS.find((s) => s.id === id && hasSweeper(id)) || SWEEPERS[0];
-export function giveStone(id) { if (hasStone(id)) return false; S.stones[id] = 1; persist(); return true; }
-export function giveSweeper(id) { if (hasSweeper(id)) return false; S.sweepers[id] = 1; persist(); return true; }
-// vinsten mot damm i: stenen eller soparen som hör till dammen
-export function pondPrize(i) {
-  const st = STONES.find((s) => s.from === 'pond:' + i || s.alt === 'pond:' + i);
-  if (st && !hasStone(st.id)) return { kind: 'stone', item: st };
-  const sw = SWEEPERS.find((s) => s.from === 'pond:' + i || s.alt === 'pond:' + i);
-  if (sw && !hasSweeper(sw.id)) return { kind: 'sweeper', item: sw };
-  return null;
+// ---------- dagens kö ----------
+export const capacity = () => 3 + (kop.own.arbetsbank ? 2 : 0);
+export const autoPolish = () => !!kop.own.arbetsbank;
+const openShops = () => SHOPS.filter((s) => S.open[s.id]).length;
+const rnd = (n) => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const eligible = (p) => !PEOPLE[p].home || !!S.open[PEOPLE[p].home];
+// bybons nästa besök: berättelsens del (0–2), eller en återkomst med en sak spelaren kan laga
+function nextVisit(p, seed) {
+  const n = S.visits[p] | 0, P = PEOPLE[p];
+  if (n < P.visits.length) return { p, item: P.visits[n].item, v: n };
+  const items = Object.keys(ITEM_INFO).filter((it) => canFix(it) && (!ITEM_INFO[it].glue || S.glue > 0));
+  return { p, item: items[(seed + n) % items.length] || 'klocka', v: n };
 }
-export const longAim = () => !!kop.own.klubbhuset;
+// betalningen: sakens pris + 5 mynt per öppen butik, och dubbelt för dagens specialbeställning
+export const payFor = (cust) => Math.round(((ITEM_INFO[cust.item]?.pay || 40) + 5 * openShops()) * (cust.special ? 1.5 : 1));
 
-// ---------- kistan: öppnas efter tre spelade matcher (dagens utmaning räknas också) ----------
-export const passOn = () => (kop.passUntil || 0) > Date.now();
-export const passDays = () => Math.max(0, Math.ceil(((kop.passUntil || 0) - Date.now()) / 864e5));
-export function chestStep(n = 1) {
-  S.chest.n += n * (passOn() ? 2 : 1);
-  let got = 0;
-  while (S.chest.n >= 3) { S.chest.n -= 3; S.chest.ready++; got++; }
-  persist();
-  return got;
-}
-// öppna en kista: en ny sten eller sopare ur kistan om det finns kvar, annars revanschbiljetter
-export function openChest() {
-  if (S.chest.ready < 1) return null;
-  S.chest.ready--; S.chest.opened++;
-  const out = [];
-  for (let k = 0; k < (passOn() ? 2 : 1); k++) {
-    const st = STONES.find((s) => s.from === 'chest' && !hasStone(s.id));
-    const sw = SWEEPERS.filter((s) => s.from === 'chest' && !hasSweeper(s.id));
-    if ((S.chest.opened % 2 === 1 || !sw.length) && st) { giveStone(st.id); out.push({ kind: 'stone', item: st }); } else if (sw.length) { giveSweeper(sw[0].id); out.push({ kind: 'sweeper', item: sw[0] }); } else { S.tickets += 2; out.push({ kind: 'tickets', n: 2 }); }
+export function makeQueue() {
+  const day = S.day, seed = day * 7 + S.repaired;
+  // dag 1: Mormor Elsa, Otto och Fru Holm, med saker som går att laga med grundverktygen
+  if (day === 1 && !S.repaired) return [nextVisit('elsa', seed), nextVisit('otto', seed), nextVisit('holm', seed)];
+  const want = day >= 4 ? 4 : 3, q = [], taken = new Set(S.waiting.map((w) => w.p));
+  // de som väntade på ett verktyg och nu kan få hjälp kommer först
+  for (const w of [...S.waiting]) if (canFix(w.item) && q.length < want) { q.push(w); S.waiting = S.waiting.filter((x) => x !== w); taken.delete(w.p); taken.add('_' + w.p); }
+  const pool = PEOPLE_ORDER.filter((p) => eligible(p) && !taken.has(p) && !taken.has('_' + p));
+  // de nyaste byborna och de med berättelser kvar först, sedan en rotation
+  pool.sort((a, b) => ((S.visits[a] | 0) >= 3) - ((S.visits[b] | 0) >= 3) || (S.visits[a] | 0) - (S.visits[b] | 0) || ((PEOPLE_ORDER.indexOf(a) + day) % 10) - ((PEOPLE_ORDER.indexOf(b) + day) % 10));
+  let teased = false;
+  for (const p of pool) {
+    if (q.length >= want) break;
+    const v = nextVisit(p, seed);
+    if (!canFix(v.item)) {
+      // högst en kund om dagen med en sak som kräver ett nytt verktyg, och inte två dagar i rad
+      if (teased || day < 3 || S.teaseDay === day - 1) continue;
+      teased = true; S.teaseDay = day;
+    } else if (ITEM_INFO[v.item].glue && S.glue < 1) continue;
+    q.push(v);
   }
+  // fyll på med återkomster om byn är liten: en bybo kommer igen med en mindre sak som går att laga nu
+  const fixable = Object.keys(ITEM_INFO).filter((it) => canFix(it) && !ITEM_INFO[it].glue);
+  let k = 0;
+  while (q.length < want && k < 30) {
+    const p = PEOPLE_ORDER[(day * 3 + k++) % PEOPLE_ORDER.length];
+    if (!eligible(p) || q.some((x) => x.p === p) || S.waiting.some((w) => w.p === p)) continue;
+    q.push({ p, item: fixable[Math.floor(rnd(seed + k * 31) * fixable.length)] || 'klocka', v: S.visits[p] | 0, again: true });
+  }
+  return q;
+}
+// dagens specialbeställning (en per kalenderdag): en kund med guldetikett först i kön, ger en sällsynt reservdel
+export const specialToday = () => S.special !== today();
+export function addSpecial() {
+  if (!specialToday() || S.day < 2 || !S.queue) return;
+  if (S.queue.some((c) => c.special)) return;
+  const pick = S.queue.findIndex((c) => canFix(c.item));
+  if (pick >= 0) { const c = S.queue.splice(pick, 1)[0]; S.queue.unshift({ ...c, special: true }); persist(); }
+}
+export function ensureQueue() { if (!S.queue) { S.queue = makeQueue(); S.served = 0; persist(); } addSpecial(); return S.queue; }
+export const dayFull = () => S.served >= capacity();
+export const dayOver = () => dayFull() || !S.queue?.length;
+// kunden lämnar en sak som inte går att laga än: kommer tillbaka när verktyget finns
+export function sendWaiting(cust) { S.queue = S.queue.filter((c) => c !== cust); if (!S.waiting.some((w) => w.p === cust.p)) S.waiting.push({ p: cust.p, item: cust.item, v: cust.v }); persist(); }
+// en sak är lagad: mynt, tack-kort, gatans framsteg
+export function finishRepair(cust) {
+  const pay = payFor(cust);
+  S.coins += pay; S.repaired++; S.served++; S.lit++;
+  if (S.shopIdx < SHOPS.length) S.shopProg = Math.min(SHOPS[S.shopIdx].need, S.shopProg + 1);
+  const story = (S.visits[cust.p] | 0) < PEOPLE[cust.p].visits.length && !cust.again;
+  if (story) { S.visits[cust.p] = (S.visits[cust.p] | 0) + 1; S.cards.push({ p: cust.p, v: cust.v }); }
+  else S.visits[cust.p] = (S.visits[cust.p] | 0) + 1;
+  let rare = 0;
+  if (cust.special) { S.rare++; rare = 1; S.special = today(); }
+  if (ITEM_INFO[cust.item]?.glue) S.glue = Math.max(0, S.glue - 1);
+  S.queue = S.queue.filter((c) => c !== cust);
   persist();
-  return out;
+  return { pay, story, rare };
+}
+// dagen stängs: de som inte hann få hjälp kommer först i morgon
+export function closeDay() {
+  for (const c of S.queue || []) if (!c.special && !S.waiting.some((w) => w.p === c.p)) S.waiting.push({ p: c.p, item: c.item, v: c.v, again: c.again });
+  S.day++; S.served = 0;
+  S.queue = makeQueue();
+  persist();
 }
 
-// ---------- sviten (dagar i rad med minst en match eller dagens utmaning). Förlåtande: ett frysskydd i veckan ----------
+// ---------- gatan ----------
+export const nextShop = () => SHOPS[S.shopIdx] || null;
+export const shopReady = () => { const s = nextShop(); return !!s && S.shopProg >= s.need; };
+export const canRenovate = () => { const s = nextShop(); return !!s && S.shopProg >= s.need && S.coins >= s.cost && S.rare >= s.rare; };
+export function renovate() {
+  const s = nextShop();
+  if (!s || !canRenovate()) return null;
+  S.coins -= s.cost; S.rare -= s.rare; S.open[s.id] = 1; S.shopIdx++; S.shopProg = 0;
+  persist();
+  return s;
+}
+export const allOpen = () => S.shopIdx >= SHOPS.length;
+
+// ---------- sviten (dagar i rad med minst en lagning). Förlåtande: ett frysskydd i veckan ----------
 export function streakNow() {
   const t = today(), s = S.streak;
   if (!s.last) return 0;
@@ -97,21 +154,20 @@ export function bumpStreak() {
   s.last = t; s.best = Math.max(s.best, s.n); persist();
   return { n: s.n, froze, milestone: [3, 7, 14, 30, 50, 100].includes(s.n) ? s.n : 0 };
 }
+// frysskyddet: används det redan den här veckan?
+export const freezeLeft = () => S.streak.freeze !== weekOf(today());
 
-// ---------- dagens belöning: sju kort, ett per dag man spelar. En missad dag tar inte bort något ----------
-export const GIFTS = [{ key: 1 }, { tickets: 1 }, { key: 1 }, { tickets: 1 }, { chest: 1 }, { key: 2 }, { chest: 1, tickets: 2 }];
+// ---------- dagens belöning: sju kort, ett per dag man spelar ----------
 export const giftReady = () => S.gift.last !== today();
 export function takeGift() {
   if (!giftReady()) return null;
   const g = GIFTS[S.gift.i % 7], day = (S.gift.i % 7) + 1;
-  // sviten ger en extra biljett från tredje dagen i rad (högst en per dag)
-  const bonus = streakNow() >= 3 ? 1 : 0;
-  S.tickets += (g.tickets || 0) + bonus;
-  if (g.chest) { S.chest.ready += g.chest; }
-  const opened = g.key ? chestStep(g.key) : 0;
+  // sviten ger 20 % extra mynt från tredje dagen i rad
+  const bonus = streakNow() >= 3 && g.coins ? Math.round(g.coins * 0.2) : 0;
+  S.coins += (g.coins || 0) + bonus; S.glue += g.glue || 0; S.rare += g.rare || 0;
   S.gift.i++; S.gift.last = today();
   persist();
-  return { ...g, day, bonus, opened };
+  return { ...g, day, bonus };
 }
 
 // ---------- smeknamn ----------
@@ -121,30 +177,26 @@ export function rollNick() { S.nick = NICK_A[Math.floor(Math.random() * NICK_A.l
 // ---------- köpen ----------
 // usd = reservpriset som visas tills StoreKit har svarat (StoreKit visar spelarens egen valuta)
 export const PRODUCTS = {
-  klubbhuset: { once: true, usd: '$5.99', icon: 'chest' },
-  vinterpokalen: { pass: true, usd: '$2.99', icon: 'trophy' },
-  klubbstart: { once: true, usd: '$1.99', icon: 'gift' },
+  verktygslada: { once: true, usd: '$3.99', sek: '49 kr', icon: 'toolbox' },
+  arbetsbank: { once: true, usd: '$1.99', sek: '29 kr', icon: 'bench' },
+  startpaket: { once: true, usd: '$1.99', sek: '22 kr', icon: 'crate' },
 };
-export const ORDER = ['klubbhuset', 'vinterpokalen', 'klubbstart'];
-function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [], passUntil: k.passUntil || 0, moon: !!k.moon }; } catch { return { own: {}, tx: [], passUntil: 0, moon: false }; } }
+export const ORDER = ['verktygslada', 'arbetsbank', 'startpaket'];
+function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
 let unlockAll = false;
 try { unlockAll = !window.Capacitor?.isNativePlatform?.() && new URLSearchParams(location.search).has('allt'); } catch { /* ok */ }
-if (unlockAll) { kop.own.klubbhuset = true; kop.own.klubbstart = true; kop.moon = true; kop.passUntil = Date.now() + 30 * 864e5; }
-export const owns = (k) => (k === 'vinterpokalen' ? passOn() : !!kop.own[k]);
-const DAY = 864e5;
-const txDate = (tx) => { const d = tx?.purchaseDate ?? tx?.originalPurchaseDate; const t = typeof d === 'number' ? (d < 1e12 ? d * 1000 : d) : Date.parse(d || ''); return Number.isFinite(t) && t > 0 ? t : Date.now(); };
-export function grantProduct(k, tx = null) {
+if (unlockAll) { kop.own.verktygslada = true; kop.own.arbetsbank = true; }
+export const owns = (k) => !!kop.own[k];
+export function grantProduct(k) {
   const p = PRODUCTS[k];
-  if (!p) return false;
-  if (p.once && kop.own[k]) return false;
-  if (p.once) kop.own[k] = true;
-  if (k === 'klubbstart') { S.tickets += 3; persist(); }
-  if (k === 'vinterpokalen') { const from = Math.max(Date.now(), kop.passUntil || 0, 0); const start = tx ? Math.max(txDate(tx), Math.min(from, txDate(tx) + 30 * DAY)) : from; kop.passUntil = Math.max(kop.passUntil || 0, start + 30 * DAY); kop.moon = true; }
+  if (!p || kop.own[k]) return false;
+  kop.own[k] = true;
+  if (k === 'startpaket') { S.coins += 500; S.glue += 3; S.rare += 1; persist(); }
   persistKop();
   return true;
 }
 export function revokeProduct(k) { if (kop.own[k]) { delete kop.own[k]; persistKop(); } }
-// Klubbstartpaketet erbjuds i 72 timmar efter tredje matchen (det går alltid att köpa i butiken)
+// Startpaketet erbjuds i 72 timmar från tredje sessionen (det går alltid att köpa i butiken)
 export const offerLeft = () => (S.offer ? Math.max(0, S.offer + 72 * 3600e3 - Date.now()) : 0);

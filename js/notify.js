@@ -1,14 +1,13 @@
 // Notiserna (grundreglerna: lokala påminnelser + push från vår egen server tinkerlane.8bitcat.io).
-// - Lokalt, schemalagt när appen går i bakgrunden: dagens is nästa dag vid den tid man brukar spela (texterna
-//   roterar), en räddning för lyktsviten på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag,
+// - Lokalt, schemalagt när appen går i bakgrunden: nya kunder nästa dag vid den tid man brukar spela (texterna
+//   roterar), en räddning för verkstadslampan (sviten) på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag,
 //   aldrig 21–08, och ingenting efter 14 dagar utan appen.
-// - Frågan ställs efter första vinsten: först spelets egen ruta (screens.js «notis»), sedan Apples.
-// - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis har lagt dagens is».
+// - Frågan ställs efter första dagens slut: först spelets egen ruta (screens.js «notis»), sedan Apples.
+// - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis har öppnat en ny butik».
 import { L, LANG } from './i18n.js';
-import { S, streakNow, today } from './state.js';
+import { S, streakNow, today, nick } from './state.js';
 import { vanner } from './vanner.js';
-import { nick, wins, nextPond } from './state.js';
-import { PONDS, TEAMS } from './data.js';
+import { PEOPLE, SHOPS } from './data.js';
 
 const KEY = 'tinkerlane.notis';
 const plugins = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins || {} : {}; } catch { return {}; } };
@@ -23,14 +22,12 @@ const N = read();
 const persistN = () => { try { localStorage.setItem(KEY, JSON.stringify(N)); } catch { /* ok */ } };
 
 export const KNOCKS = [
-  ['The ice on Mistmere has frozen over. Today\'s challenge is waiting.', 'Isen på Dimdammen har frusit till. Dagens utmaning väntar.'],
-  ['Fresh ice on the pond! Can you get closer to the button than yesterday?', 'Ny is på dammen! Kommer du närmare mitten än i går?'],
-  ['The lanterns are lit along the ice. Reedbank need their skip.', 'Lyktorna är tända längs isen. Reedbank behöver sin lagledare.'],
-  ['Pip has polished the stones twice. Time for a match?', 'Pip har putsat stenarna två gånger. Dags för en match?'],
-  ['Snow overnight, so the brooms are out. Today\'s ice is ready.', 'Det snöade i natt, så borstarna är framme. Dagens is är klar.'],
-  ['A guard stone stands in front of the house. Can you curl around it?', 'En vaktsten står framför boet. Kan du skruva runt den?'],
-  ['The frogs are warming up on the snowbank. Your move, skip.', 'Grodorna värmer upp på snövallen. Ditt drag, lagledare.'],
-  ['The Moonice Cup is still out there. One match closer today?', 'Månisens pokal väntar fortfarande. En match närmare i dag?'],
+  ['The bell over the door just rang. Someone has brought you something broken.', 'Klockan över dörren plingade nyss. Någon har kommit med något trasigt.'],
+  ['Rain on the windows and a queue at the counter. The workshop is waiting.', 'Regn på rutorna och kö vid disken. Verkstaden väntar.'],
+  ['A new day on the lane. Three villagers are waiting with things to mend.', 'En ny dag på gatan. Tre bybor väntar med saker att laga.'],
+  ['Someone left a parcel on the doorstep. It rattles a little.', 'Någon har lämnat ett paket på trappan. Det skramlar lite.'],
+  ['The workshop lamp is warm and the kettle is on. Time to open up?', 'Verkstadslampan är varm och vattnet kokar. Dags att öppna?'],
+  ['Today\'s special order has a gold tag. It pays in rare parts.', 'Dagens specialbeställning har guldetikett. Den betalar med sällsynta delar.'],
 ];
 function allowed(ms) { const d = new Date(ms); if (d.getHours() >= 21) { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if (d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); }
 const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + daysAhead); d.setHours(h, m, 0, 0); return d.getTime(); };
@@ -39,11 +36,12 @@ const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate(
 export function plan(now = Date.now()) {
   const out = [], solved = S.streak.last === today(), sn = streakNow(), h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(now / DAY);
-  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(solved ? 1 : 0, 20, 15), body: L(['Your lantern streak of {0} days goes out tonight. One quick throw on the daily ice is enough.', 'Din lyktsvit på {0} dagar slocknar i kväll. Ett snabbt kast på dagens is räcker.'], sn) });
+  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(solved ? 1 : 0, 20, 15), body: L(['Your workshop lamp has burned for {0} days. Mend one thing tonight to keep it lit.', 'Verkstadslampan har lyst i {0} dagar. Laga en sak i kväll så slocknar den inte.'], sn) });
   out.push({ id: IDS.knock, prio: 1, t: at(1, h, 5), body: L(KNOCKS[(dayNo + 1) % KNOCKS.length]) });
-  const rival = TEAMS[PONDS[nextPond()].team].name;
-  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: L(['{0} want a rematch. A few stones to the cup!', '{0} vill ha revansch. Några stenar kvar till pokalen!'], rival) });
-  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: L(['The pond has frozen solid while you were away. Reedbank are waiting on the ice.', 'Dammen har frusit till ordentligt medan du var borta. Reedbank väntar på isen.']) });
+  const who = S.waiting?.[0] ? L(PEOPLE[S.waiting[0].p]?.name || ['A villager', 'En bybo']) : L(['A villager', 'En bybo']);
+  const sh = SHOPS[S.shopIdx];
+  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: sh ? L(['{0} is still waiting for you. A few more repairs and {1} can open on the lane.', '{0} väntar fortfarande på dig. Några lagningar till så kan {1} öppna på gatan.'], who, L(sh.name)) : L(['{0} is still waiting at the workshop door.', '{0} väntar fortfarande vid verkstadsdörren.'], who) });
+  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: L(['The rain has stopped on Tinker Lane, and the villagers have saved up broken things for you.', 'Regnet har slutat på Tinker Lane, och byborna har sparat ihop trasiga saker åt dig.']) });
   for (const n of out) { n.t = allowed(n.t); n.title = 'Tinker Lane'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 2) { perDay.set(d, k + 1); keep.push(n); } }
@@ -56,12 +54,12 @@ async function schedule() {
   try {
     await clearLocal();
     const list = plan();
-    if (list.length) await ln.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: { djup: 'dagens' }, schedule: { at: new Date(n.t), allowWhileIdle: true } })) });
+    if (list.length) await ln.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: { djup: 'verkstad' }, schedule: { at: new Date(n.t), allowWhileIdle: true } })) });
   } catch (e) { console.warn('notiser:', e?.message || e); }
 }
 // servern får veta att vi finns (och pushkoden om lov getts); anropas vid start och när appen kommer fram
 export function tellServer() {
-  try { vanner.reg({ namn: nick(), sprak: LANG, rang: wins(), streak: streakNow(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
+  try { vanner.reg({ namn: nick(), sprak: LANG, rang: S.shopIdx | 0, streak: streakNow(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
 }
 async function registerPush() {
   const pn = PN(); if (!pn) return;

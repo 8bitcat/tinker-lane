@@ -1,4 +1,4 @@
-// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/pp_kedja.sh).
+// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/tl_kedja.sh).
 // Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
 const KEY = 'tinkerlane.ljud';
 const S = (() => { try { return { music: true, sfx: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true }; } })();
@@ -7,8 +7,8 @@ export const soundOn = () => S.sfx, musicOn = () => S.music;
 
 let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null;
 const bufs = new Map(), missing = new Set();
-const SFX = ['klick', 'oppna', 'stang', 'fel', 'kast', 'svep', 'stot', 'stot_mjuk', 'ut', 'spricka', 'vind', 'poang', 'vinst', 'forlust', 'pokal', 'jubel', 'kvack_glad', 'kvack_hm', 'kvack_ledsen', 'kop', 'gava', 'kista', 'sten_ny', 'streak', 'amb_damm', 'amb_glid'];
-const MUSIC = ['meny', 'match'];
+const SFX = ['klick', 'oppna', 'stang', 'fel', 'ringklocka', 'skruv', 'skruv_ut', 'snapp', 'fjader', 'olja', 'putsa', 'borste', 'sy', 'symaskin', 'loda', 'lim', 'porslin', 'knack', 'radio_brus', 'pling', 'lagad', 'mynt', 'fonster', 'butik_oppnar', 'mummel_glad', 'mummel_hm', 'kop', 'gava', 'streak', 'amb_regn', 'amb_tick'];
+const MUSIC = ['verkstad', 'gatan'];
 
 function ctxOk() {
   if (!ac) {
@@ -38,14 +38,14 @@ export function preload() { if (!ctxOk()) return; for (const n of SFX) loadBuf(`
 
 // reservljud: korta synttoner. [vågform, frekvenser, längd per ton, styrka]
 const SYN = {
-  klick: ['square', [900], 0.03, 0.05], oppna: ['triangle', [330, 440], 0.05, 0.08], stang: ['triangle', [440, 330], 0.05, 0.08], fel: ['square', [140], 0.12, 0.08],
-  kast: ['sawtooth', [70, 60], 0.12, 0.06], svep: ['square', [180, 0, 170], 0.03, 0.025], stot: ['square', [260, 120], 0.03, 0.14], stot_mjuk: ['square', [300], 0.02, 0.07],
-  ut: ['triangle', [120, 80], 0.06, 0.08], spricka: ['sawtooth', [900, 300, 1200], 0.02, 0.06], vind: ['sawtooth', [80], 0.8, 0.02],
-  poang: ['triangle', [988, 1319], 0.08, 0.1], vinst: ['triangle', [523, 659, 784, 1047, 1319], 0.12, 0.13], forlust: ['triangle', [392, 349, 294], 0.18, 0.08],
-  pokal: ['triangle', [392, 523, 659, 784, 1047, 1319], 0.12, 0.13], jubel: ['square', [500, 620, 540, 700], 0.05, 0.05],
-  kvack_glad: ['square', [300, 380], 0.05, 0.06], kvack_hm: ['square', [200, 180], 0.07, 0.06], kvack_ledsen: ['square', [260, 200, 160], 0.07, 0.06],
-  kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11], kista: ['triangle', [392, 523, 784, 1047], 0.08, 0.1],
-  sten_ny: ['sine', [880, 1175, 1568, 2093], 0.07, 0.1], streak: ['sawtooth', [220, 330, 494], 0.09, 0.07],
+  klick: ['square', [1100], 0.025, 0.04], oppna: ['triangle', [330, 440], 0.05, 0.07], stang: ['triangle', [440, 330], 0.05, 0.07], fel: ['square', [140], 0.12, 0.07],
+  ringklocka: ['sine', [1568, 1319, 1568, 1319], 0.09, 0.09], skruv: ['square', [700, 0, 760], 0.02, 0.03], skruv_ut: ['triangle', [1200, 1600], 0.04, 0.07],
+  snapp: ['square', [900, 300], 0.02, 0.08], fjader: ['triangle', [300, 600, 400], 0.05, 0.06], olja: ['sine', [500, 380], 0.06, 0.06], putsa: ['sawtooth', [2400, 0, 2200], 0.02, 0.015],
+  borste: ['sawtooth', [1800, 0, 1600], 0.02, 0.015], sy: ['square', [1200, 0, 1300], 0.015, 0.025], symaskin: ['square', [220, 0, 220, 0, 220], 0.02, 0.04], loda: ['sawtooth', [3000, 2600], 0.08, 0.02],
+  lim: ['sine', [260, 200], 0.06, 0.06], porslin: ['sine', [2093, 2637], 0.04, 0.08], knack: ['square', [520, 260], 0.025, 0.1], radio_brus: ['sawtooth', [90, 2400, 120], 0.05, 0.02],
+  pling: ['sine', [1319, 1976], 0.08, 0.11], lagad: ['triangle', [523, 659, 784, 1047, 1319], 0.1, 0.12], mynt: ['square', [1568, 2093], 0.04, 0.06], fonster: ['sine', [784, 1175, 1568], 0.09, 0.09],
+  butik_oppnar: ['triangle', [392, 523, 659, 784, 1047, 1319], 0.12, 0.13], mummel_glad: ['square', [300, 380, 340], 0.05, 0.05], mummel_hm: ['square', [220, 200], 0.07, 0.05],
+  kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11], streak: ['sawtooth', [220, 330, 494], 0.09, 0.06],
 };
 function synth(name, vol) {
   const d = SYN[name]; if (!d) return;

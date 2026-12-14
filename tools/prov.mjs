@@ -16,7 +16,7 @@ await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '
 await pg.goto(`http://127.0.0.1:8984/?lang=${lang}&notch${extra}`);
 await pg.waitForTimeout(1500);
 const shot = async (n) => { await pg.screenshot({ path: `shots/prov-${n}.png` }); console.log('shot', n); };
-await shot('01-match-start');
+await shot('01-start');
 fs.writeFileSync('shots/prov-fel.txt', fel.join('\n'));
 console.log(fel.length ? fel.join('\n') : 'inga fel');
 await b.close(); srv.close();
