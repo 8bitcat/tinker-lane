@@ -32,12 +32,12 @@ VÄCK GATAN TILL LIV
 Mynten du tjänar köper nya verktyg och renoverar butikerna på gatan – bageriet, bokhandeln, blomsterbutiken, kaféet och fyren längst ut vid hamnen. Varje lagad sak tänder ett nytt fönster, och den grå gatan vaknar sakta till liv.
 
 EN LUGN STUND VARJE DAG
-Öppna verkstaden, möt dagens kunder och se morgondagens kö redan på kvällen. Dagens belöning med sju kort, en specialbeställning varje dag som ger en sällsynt reservdel och en förlåtande svit med frysskydd som räddar en missad dag.
+Öppna verkstaden, möt dagens kunder och stäng för kvällen när arbetet är gjort. Dagens belöning med sju kort, en specialbeställning varje dag som ger en sällsynt reservdel och en förlåtande svit med frysskydd som räddar en missad dag.
 
 VÄNNER PÅ ANDRA GATOR
-Byt kompiskod och se när din vän öppnar sin verkstad. Inga konton och ingen chatt.
+Byt kompiskod och följ dina vänners verkstäder: öppnade butiker, svit och dagens lagningar. Inga konton och ingen chatt.
 
-Varm pixelgrafik med regnblå gator och orangea lampor inne i verkstaden, runda kunder med stora ögon och saker som ritas stort och detaljerat. Lugn lo-fi med regn och tickande klockor.
+Varm pixelgrafik med regnblå gator och orangea lampor inne i verkstaden, runda kunder med stora ögon och saker som ritas stort och detaljerat.
 
 Gratis att spela, utan annonser, utan energitimrar och utan spårning. Hela gatan går att väcka till liv utan att betala. Köpen gör verkstaden snabbare: Startpaketet, en Extra arbetsbänk och Verktygslådan.
 

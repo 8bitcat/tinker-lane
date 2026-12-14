@@ -21,7 +21,7 @@ Rain on the cobblestones, a bell above the door. Mend the treasured things your 
 
 **Description** (max 4,000)
 ```
-At the far end of a rainy cobblestone lane lies a tiny repair shop with a bell above the door. It is yours now. The neighbours come in with broken things that mean the world to them – grandpa's alarm clock, a teddy bear with a loose arm, a radio that only hisses, a music box that has gone quiet, a cracked teacup, a bicycle lamp – and you make them work again.
+At the far end of a rainy cobblestone lane lies a tiny repair shop with a bell above the door. It is yours now. The neighbours come in with broken things that mean the world to them – grandma's alarm clock, a teddy bear with a loose arm, a radio that only hisses, a music box that has gone quiet, a cracked teacup, a bicycle lamp – and you make them work again.
 
 MEND WITH YOUR FINGERTIPS
 Every repair is a handful of short, satisfying moves on the touch screen: undo the screws, swap the spring, sew the seam, solder the wire, glue the porcelain with gold, oil the gears and polish until it shines. Then the clock ticks again, the radio plays, and a smile walks out the door.
@@ -33,12 +33,12 @@ WAKE UP THE LANE
 The coins you earn buy new tools and restore the shops on the lane – the bakery, the bookshop, the flower shop, the café and the lighthouse at the end of the harbour. Every repaired thing lights a new window, and the grey street slowly comes back to life.
 
 A CALM DAILY RITUAL
-Open the shop, meet today's customers and see tomorrow's queue waiting in the evening. Daily rewards with seven cards, a special order every day for a rare spare part, and a forgiving streak with a freeze that saves a missed day.
+Open the shop, meet today's customers and close for the night when the work is done. Daily rewards with seven cards, a special order every day for a rare spare part, and a forgiving streak with a freeze that saves a missed day.
 
 FRIENDS ON OTHER LANES
-Swap a friend code and see when your friend opens their workshop. No accounts, no chat.
+Swap a friend code and follow your friends' workshops: shops opened, streak and today's repairs. No accounts, no chat.
 
-Warm pixel art with rain-blue streets and orange lamps inside the workshop, round customers with big eyes and repairs drawn large and detailed. Gentle lo-fi with rain and ticking clocks.
+Warm pixel art with rain-blue streets and orange lamps inside the workshop, round customers with big eyes and repairs drawn large and detailed.
 
 Free to play, with no ads, no energy timers and no tracking. The whole lane can be brought back to life without paying. Optional purchases make the workshop faster: the Starter Pack, an Extra Workbench and The Toolbox.
 
@@ -67,17 +67,17 @@ https://8bitcat.github.io/tinker-lane/
 
 **Notes**
 ```
-1) No account or login. The game starts directly in the first repair in the workshop, with a short guide that can be skipped. The guide can be opened again at any time under Settings → "How to play".
+1) No account or login. The game opens in the workshop and the first customer (Grandma Elsa with an alarm clock) arrives right away. A short guide points at the real buttons and can be skipped; it can be opened again at any time in the "More" tab → "How to play".
 
-2) How to play (portrait, one hand): a customer brings in a broken thing (the first one is an alarm clock). Repair it with short touch moves shown on screen – drag to unscrew, swap the spring, oil, polish – until the progress bar is full. The customer pays with coins and tells a piece of their story. Coins buy new tools and restore the shops on the lane; every repaired thing lights a new window. A day has a few customers, and tomorrow's queue is shown at the end of the day.
+2) How to play (portrait, one hand): a villager brings in a broken thing and tells its story. Tap "Take it" and the thing lands on the bench. A label at the top of the bench says what to do – draw circles to unscrew, drag the lid away, pull out the broken part, slide in the new one, hold on oil drops, rub away dust, tap out dents, slide a tuning dial, trace a seam. A hand shows the move if the player waits. When the "Repaired" bar is full, "Hand it back" pays coins. Coins buy tools in the "Shop" tab and renovate the shops in the "Lane" tab; each new shop brings new villagers. After a few customers, "Close for the night" starts the next day.
 
 3) Purpose and audience: a cozy repair game for all ages (4+). No violence, no chat, no user generated content, no gambling, no loot boxes, no ads and no energy timers.
 
-4) In-app purchases: the shop opens with the SHOP button in the tab bar at the bottom of the workshop screen. Starter Pack (non-consumable: 500 coins, 3 tubes of gold glue and a rare spare part; always in the shop, and offered once as a box on the counter after the end of the third day, valid 72 hours). Extra Workbench (non-consumable: a second bench, so two things can be repaired side by side – two more customers every day, and the second bench does the final polish). The Toolbox (non-consumable: the soldering iron and the sewing machine right away, so radios and teddy bears can be repaired days earlier). Purchases are never offered in the middle of a repair, and the whole lane can be restored without paying. Restore purchases is in the shop and in the settings.
+4) In-app purchases: the "Shop" tab in the tab bar at the bottom of every screen, section "Workshop extras". Starter Pack (non-consumable: 500 coins, 3 tubes of gold glue and a rare spare part; always in the shop, and offered once at the end of a day from the third session, then shown as a crate on the counter for 72 hours). Extra Workbench (non-consumable: two more customers every day, and dust is polished away automatically). The Toolbox (non-consumable: the soldering iron and the sewing machine right away, so radios, teddy bears and umbrellas can be repaired days earlier). Purchases are never offered in the middle of a repair, and every shop on the lane can be opened without paying. "Restore purchases" is in the Shop tab and in the More tab.
 
-5) Friends (optional): no accounts. Each install gets a random code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows when that friend has opened their workshop. Data is stored on our own server tinkerlane.8bitcat.io and is erased from the settings.
+5) Friends (optional, More → Friends): no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows the friend's shops opened, streak and today's repairs. Data is stored on our own server tinkerlane.8bitcat.io and is erased with More → "Reset my friend code".
 
-6) Notifications: the game asks for permission with its own explanation first. Local reminders (a customer is waiting outside, a shop needs one more repair to reopen) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to tinkerlane.8bitcat.io, which can send "your friend has opened their workshop". Turned off in the settings.
+6) Notifications: after the first day the game asks with its own explanation first, then Apple's prompt. Local reminders (new customers are waiting, the workshop lamp streak) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to tinkerlane.8bitcat.io, which can send "your friend mended things in their workshop today". Turned off in the More tab.
 
 7) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention.
 ```
