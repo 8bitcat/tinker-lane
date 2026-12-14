@@ -14,3 +14,11 @@
 - 2026-12-14 (ASC-agenten) Köpens pris: Sverige som basland och exakt konceptets kronpris, eftersom USA som basland bara ger 19/29/39/49 kr och 22 kr inte finns där. Startpaket NON_CONSUMABLE 22 kr = $1.99 (ASC 6847087066), Extra arbetsbänk NON_CONSUMABLE 29 kr = $1.99 (6847087098), Verktygslådan NON_CONSUMABLE 49 kr = $3.99 (6847087328). Språk en-US + sv, 174 länder utan Kina, Review Notes satta. asc-iap.mjs ändrad därefter.
 - 2026-12-14 (ASC-agenten) Granskningsbilden för köpen saknas tills butiken finns: lägg app/store/iap/granskning.jpg (iPhone, JPEG 1242×2208) och kör `node asc/asc-iap.mjs allt`. Köpen står som MISSING_METADATA till dess.
 - 2026-12-14 (ASC-agenten) Granskningsnoterna (1–7) beskriver: ingen inloggning, start direkt i första lagningen med en guide som går att hoppa över (Settings → «How to play»), SHOP i flikraden längst ner på verkstadsskärmen, de tre köpen, frivillig kompiskod, notiser, anonym statistik, inga annonser, ingen ATT. Spelsessionen rättar knappnamnen om de ändras och kör `node asc/asc-app.mjs granskning`.
+- 2026-12-14 · 14 sorters saker i 1.0 i stället för konceptets ~40: varje sak har egna handgrepp och egen ritning, och fler kommer som uppdateringar.
+- 2026-12-14 · Bybornas röster blir korta «mummel» från Stable Audio i stället för Orpheus-tal: spelet har ingen inspelad dialog, texten bär berättelsen.
+- 2026-12-14 · Kunderna begränsas per speldag (3, 4 från dag 4, 5 med Extra arbetsbänk), inte per riktig dag: «Stäng för kvällen» ger nästa dag direkt, svit och gåva följer riktiga dagar.
+- 2026-12-14 · Bänken ritas förstorad (×1,4–2,4, hela skärmpunkter) så att handgreppen blir stora nog för ett finger.
+- 2026-12-14 · Typsnittet återanvänds från Pebblepond Curl (eget pixeltypsnitt, inget licensproblem).
+- 2026-12-14 · Spelet skickas in med syntljud; AI-musiken och AI-ljuden (GPU-kön, gpu:36) kommer som självuppdatering 1.0.1 (Carls appvakt-regel 14 dec 11:44).
+- 2026-12-14 · Kom tillbaka-push från servern är avstängd (crons = []): kontot har nått gratisnivåns 5 cron-triggers; appens lokala påminnelser efter 3 och 7 dagar gör samma sak.
+- 2026-12-14 · Appikonen: den lagade väckarklockan på bänken under lampan, med en skruvmejsel, ritad med spelets egen kod.

@@ -27,7 +27,7 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://tinkerlane.8b
 - **`/reg`** ger en sexsiffrig kod som är unik och stabil per id, och noterar «senast sedd». Alla fält utom `id`
   får utelämnas vid senare anrop (då står det gamla kvar).
   - `namn`: smeknamnet ur spelets lista. Servern släpper bara igenom bokstäver, siffror, mellanslag, `'`, `.`, `-`
-    och högst 24 tecken. Saknas det blir det «Frog».
+    och högst 24 tecken. Saknas det blir det «Tinker».
   - `sprak`: `sv` eller `en` (allt annat blir `en`).
   - `tz`: IANA-namn («Europe/Stockholm») eller `getTimezoneOffset()` i minuter.
   - `token`: APNs-enhetskoden (hex). Utelämnad = oförändrad, `null`/`''` = notiserna avstängda. En pushkod hör till
@@ -49,7 +49,7 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://tinkerlane.8b
 Pushens data: `{ djup: 'dagens', typ: 'van' | 'tillbaka' }`, titel «Tinker Lane». Språk efter mottagaren.
 
 - **Kompispush** (vid `/dag`): till kompisar som har pushkod och inte spelat dagens is.
-  «{namn} got {stjarnor} stars on today's ice. Can you slide closer?» / «{namn} fick {stjarnor} stjärnor på dagens
+  «{namn} mended {stjarnor} things in their workshop today. Customers are waiting at yours too!» / «{namn} lagade {stjarnor} saker i sin verkstad i
   is. Kommer du närmare?». Högst en per mottagare och dag (mottagarens datum), aldrig 22–08 i mottagarens tid.
 - **Kom tillbaka** (cron var 20:e minut): en gång efter 3 dagar utan besök och en gång efter 7, sedan tyst tills
   spelaren öppnar spelet igen. Skickas 17–20 i mottagarens tid, högst 40 per varv.

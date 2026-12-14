@@ -35,12 +35,12 @@ const PER_VARV = 40; // gratisnivån: högst 50 utgående anrop per körning
 const TITEL = 'Tinker Lane';
 const TEXT = {
   van: {
-    en: (n, t) => `${n} got ${t} ${t === 1 ? 'star' : 'stars'} on today's ice. Can you slide closer?`,
-    sv: (n, t) => `${n} fick ${t} ${t === 1 ? 'stjärna' : 'stjärnor'} på dagens is. Kommer du närmare?`,
+    en: (n, t) => `${n} mended ${t} ${t === 1 ? 'thing' : 'things'} in their workshop today. Customers are waiting at yours too!`,
+    sv: (n, t) => `${n} lagade ${t} ${t === 1 ? 'sak' : 'saker'} i sin verkstad i dag. Hos dig väntar också kunder!`,
   },
   tillbaka: {
-    en: () => 'The pond froze over again – today\'s ice is waiting, and your rival wants a rematch.',
-    sv: () => 'Dammen har frusit på nytt – dagens is väntar, och din rival vill ha revansch.',
+    en: () => 'The rain has stopped on Tinker Lane, and the villagers have saved broken things for you.',
+    sv: () => 'Regnet har slutat på Tinker Lane, och byborna har sparat trasiga saker åt dig.',
   },
 };
 const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
@@ -133,12 +133,12 @@ async function tillbaka(env, nu) {
 function landning(kod) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-itunes-app" content="app-id=6846817380"><meta name="robots" content="noindex"><title>Tinker Lane</title>
-<style>html,body{height:100%;margin:0}body{background:#0d1730;color:#e9e4d4;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
-main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#b9c1d9}
-.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f2c96b;margin:0 0 28px}
-a.knapp{display:block;background:#f2c96b;color:#0d1730;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
-a.lank{color:#9fb4ee;font-size:15px}</style></head><body><main>
-<h1>Tinker Lane</h1><p>A pond friend wants to compare stones on today's ice.</p>
+<style>html,body{height:100%;margin:0}body{background:#2a2233;color:#f6ecd8;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
+main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#d9c7a8}
+.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f2a03d;margin:0 0 28px}
+a.knapp{display:block;background:#f2a03d;color:#2a2233;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
+a.lank{color:#e8c48a;font-size:15px}</style></head><body><main>
+<h1>Tinker Lane</h1><p>A friend wants you to visit their workshop on Tinker Lane.</p>
 <div class="kod">${kod}</div>
 <a class="knapp" href="tinkerlane://v/${kod}">Open Tinker Lane</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
@@ -153,7 +153,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Tinker Lane – the pond is frozen.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Tinker Lane – the workshop is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -271,7 +271,7 @@ export class Hub extends DurableObject {
     if (!r) {
       r = { kod: this.nyKod() };
       this.sql.exec('INSERT INTO spelare (id, kod, namn, sprak, tz, rang, streak, sedd) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        id, r.kod, p.namn || 'Frog', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
+        id, r.kod, p.namn || 'Tinker', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
     } else {
       this.sql.exec(`UPDATE spelare SET namn = COALESCE(?, namn), sprak = COALESCE(?, sprak), tz = COALESCE(?, tz), rang = COALESCE(?, rang),
         streak = COALESCE(?, streak), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, nu, id);
