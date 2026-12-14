@@ -1,0 +1,29 @@
+# Tinker Lane – servern: kompisar via sexsiffrig kod, dagens resultat, kompispush och kom tillbaka-push.
+# Gratisnivån: Worker + en SQLite-Durable Object + en cron.
+# Driftsätt: bash tools/server-deploy.sh  (första gången med --secrets). Kontraktet står i README.md.
+# Hemligheter: APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J), TEST_NYCKEL = nyckeln för /test/*.
+name = "tinkerlane"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+routes = [{ pattern = "tinkerlane.8bitcat.io", custom_domain = true }]
+
+[vars]
+TEAM_ID = "GYTVJ3CTBJ"
+TOPIC = "io.eightbitcat.tinkerlane"
+APNS_KEY_ID = "LSUKCX663J"
+
+# kom tillbaka-push (cron) är avstängd i 1.0: kontot har nått gratisnivåns gräns på 5 cron-triggers (Cloudflare 10072),
+# och en uppgradering är en ny kostnad. Appens lokala påminnelser (3 och 7 dagar) gör samma sak. Slå på igen med:
+# [triggers]
+# crons = ["7,27,47 * * * *"]
+[triggers]
+crons = []
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]
