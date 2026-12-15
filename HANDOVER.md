@@ -16,7 +16,14 @@ Uppdaterad 2026-12-15 21:35 av sessionen tinker-lane-f0.
   - Innehåll: ny ikon, startbild och butiksbilder i Drömgården-stilen (7b7772a), ljudet inbyggt, What's New på en och sv (9ce53e4).
   - Hos Apple: versionen är skapad (PREPARE_FOR_SUBMISSION). Texter, copyright och AFTER_APPROVAL är satta.
   - **Butiksbilderna** (`asc-app.mjs bilder --om`) avbröts när sessionen startades om. De är kanske inte uppladdade, så kör om.
-  - **Bygget** körs i byggkön som bygg:121 (job-000167), fristående under `jobb.mjs kor`, **PID 109252**, startat 21:34.
+  - **PAUSAD 22:25** (Carl via tornet: «be dem pausa så vi kan flytta allt»).
+    - Bygget **1.1 (2)** är byggt och signerat. Inskickskollen gav 0 fel.
+    - Det stannade på steg 7/8, uppladdningen, eftersom WSL föll: Wsl/Service/E_UNEXPECTED. job-000167 står som FAILED, och ingen av mina processer kör längre.
+    - **ipa:n är kopierad till Windows:** `TinkerLane-1.1-2.ipa` i repots rot (ignoreras av git). Den finns också i WSL på `~/xt/ut-TinkerLane/TinkerLane.ipa`.
+    - **Fortsätt så här, utan WSL:** `node ios-linux/asc-xtool.mjs ladda-upp TinkerLane-1.1-2.ipa 1.1 2 --variant tinkerlane`, sedan `node ios-linux/asc-xtool.mjs bygge 1.1 2 --vanta --variant tinkerlane` tills bygget är VALID.
+    - Om ipa:n inte fungerar: bygg om med `bash ios-linux/bygg.sh tinkerlane 1.1 --bygge 2` i byggkön.
+    - Respektera `_lock/asc-paus.json` och högst 1 ASC-anrop var 3:e sekund.
+  - Bygget körde i byggkön som bygg:121 (job-000167) under `jobb.mjs kor`, PID 109252, startat 21:34.
     - Startskript: `ios-linux/kor-bygg.sh 1.1`. Loggar: `bygg-1.1.log` och `bygg-1.1-kor.log`.
     - Första försöket (21:27) föll eftersom WSL inte startade (HCS_E_CONNECTION_TIMEOUT).
     - Försöket före det (bygg:120) startade aldrig. Start-Process delade upp `bash -c "…"` i flera argument, därför finns kor-bygg.sh.
