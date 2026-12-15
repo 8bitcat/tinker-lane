@@ -8,8 +8,10 @@ Uppdaterad 2026-12-15 14:57 av sessionen tinker-lane-f0.
   - 1.0.1: delning med riktig App Store-länk, och «Fler spel» från appar.8bitcat.io.
   - 1.0.2: all grafik omritad i Drömgården-stilen (089c581, taggen v1.0.2).
 - **AI-ljud (gpu:36 / job-000057):** körs fristående via jobbsystemet.
-  - **PID 52996** (node jobb.mjs kor gpu:36 --utan-heavy …, startad dold med Start-Process 14:56).
-  - Stoppvakten i `kor` (var 5:e s / varje minut) bevakar `ai-ljud/ut-tl` och `ut-tl-sfx.log`.
+  - **PID 121968** (`bash tl_kedja.sh`, startad 14:54). Kedjan fick sin tur 18:16.
+    - `kor`-försöket (PID 52996) föll med `spawn C:\Program ENOENT`, eftersom sökvägen till bash har mellanslag. Använd `C:\PROGRA~1\Git\bin\bash.exe` nästa gång.
+    - Jobbet är taget med `jobb.mjs ta gpu:36 --pid 121968`. En vakt i sessionen skickar `puls` var 5:e minut.
+    - santa_kor har en egen stoppvakt som avbryter ett steg efter 10 minuter utan aktivitet.
   - Loggar: `D:\GamesProjects\ai-ljud\ut-tl-kor.log`, `ut-tl-kedja.log`, `ut-tl-sfx.log`.
   - Klart: 2 låtar och 18 av 31 ljud. Kedjan hoppar över färdiga filer.
   - Första körningen avbröts 14:51 (rc=124). Strength Stretching (gpu:50) tog låset, och vårt jobb stod still. gpu:50 ska inte stoppas.
