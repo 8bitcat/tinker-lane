@@ -11,3 +11,5 @@ bygg-*.log
 assets/_preview/
 app/node_modules/
 app/ios/App/App/public/
+bygg-*-kor.log
+bygg-*-kor.err
