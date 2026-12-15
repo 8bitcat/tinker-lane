@@ -58,3 +58,11 @@ https://8bitcat.github.io/tinker-lane/support.html
 ```
 https://8bitcat.github.io/tinker-lane/
 ```
+
+**What's New** (max 4 000)
+```
+Ny färg på hela gatan:
+• Handritad pixelgrafik överallt – verkstaden, varje lagning, byborna och butikerna på gatan
+• Ny musik i verkstaden och på gatan, och nya ljud för varje skruv, oljedroppe och butiksklocka
+• En ny appikon
+```

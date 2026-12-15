@@ -34,3 +34,5 @@
   - Husen med tegeltak, spröjsade fönster, blomlådor och lykta.
   - Pergamentrutor med hörnprydnader, trä i band och knappar med läpp.
   Utgivning: släppt som självuppdatering 1.0.2. Appikonen och butiksbilderna ligger i själva bygget och följer i nästa riktiga version, tillsammans med AI-ljudet.
+- 2026-12-15 · AI-ljudet (gpu:36) är klart: 2 låtar och 31 ljud. Ljudsteget hängde två gånger. Första gången tog ett annat jobb låset. Andra gången hängde starten, troligen modellens nätkoll, så omkörningen gjordes med HF_HUB_OFFLINE=1. Alla 33 filer avkodas i Chrome (tools/ljudprov.mjs). Släppt som självuppdatering 1.0.3 (96f94ec).
+- 2026-12-15 · Version 1.1 innehåller ikonen, startbilden och butiksbilderna i Drömgården-stilen och har ljudet inbyggt. Den byggs hemma (bygg:120) och skickas in med AFTER_APPROVAL. Inga nya köp, och texterna är oförändrade utom What's New.

@@ -81,3 +81,11 @@ https://8bitcat.github.io/tinker-lane/
 
 7) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention.
 ```
+
+**What's New** (max 4 000)
+```
+A fresh coat of paint for the whole lane:
+• Hand-drawn pixel art everywhere – the workshop, every repair, the villagers and the shops on the lane
+• New music for the workshop and the lane, and new sounds for every screw, drop of oil and shop bell
+• A new app icon
+```
