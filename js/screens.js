@@ -443,24 +443,49 @@ M.friends = (c) => {
   });
   endScroll(c);
 };
-// fler spel från 8bitcat
+// fler spel från 8bitcat: den levande listan från appar.8bitcat.io (flerspel8.hamta, bara våra spel som är ute,
+// utan Tinker Lane). Utan nät används MORE i data.js som reserv, med de inbyggda ikonerna i img/more/.
+const BUNDLE = 'io.eightbitcat.tinkerlane';
+const reservMore = () => MORE.filter((g) => g.id !== APP_STORE_ID && (!g.bara || g.bara === LANG))
+  .map((g) => ({ id: g.id, namn: g[LANG] || g.en || g.sv, ikon: `img/more/${g.id}.jpg`, url: `https://apps.apple.com/app/id${g.id}?pt=129555837&ct=tinkerlane-flerspel&mt=8` }));
+const moreList = { appar: null, busy: false, t: 0 };
+function loadMore() {
+  if (moreList.busy || (moreList.appar && G.t - moreList.t < 600)) return;
+  moreList.busy = true;
+  const reserv = reservMore();
+  Promise.resolve(window.flerspel8 ? window.flerspel8.hamta({ app: 'tinkerlane', bundle: BUNDLE, reserv }) : reserv)
+    .then((a) => { moreList.appar = (a || []).filter((g) => g && String(g.id) !== APP_STORE_ID && g.bundle !== BUNDLE); })
+    .catch(() => { moreList.appar = reserv; })
+    .finally(() => { moreList.busy = false; moreList.t = G.t; });
+}
 const moreIcons = {};
-function moreIcon(id) { if (!(id in moreIcons)) { const i = new Image(); moreIcons[id] = null; i.onload = () => { moreIcons[id] = i; }; i.src = `img/more/${id}.jpg`; } return moreIcons[id]; }
+function moreIcon(g) {
+  const k = g.ikon || `img/more/${g.id}.jpg`;
+  if (!(k in moreIcons)) {
+    const i = new Image(); moreIcons[k] = null;
+    i.onload = () => { moreIcons[k] = i; };
+    i.onerror = () => { if (!k.startsWith('img/')) { const j = new Image(); j.onload = () => { moreIcons[k] = j; }; j.src = `img/more/${g.id}.jpg`; } };
+    i.src = k;
+  }
+  return moreIcons[k];
+}
 M.more = (c) => {
   const r = modal(c, 236, 340, L(['More games', 'Fler spel']), G.close);
-  const list = MORE.filter((g) => g.id !== APP_STORE_ID && (!g.bara || g.bara === LANG));
-  const y0 = r.y + para(c, L(['Other games and apps from 8bitcat. A tap opens the App Store.', 'Andra spel och appar från 8bitcat. Ett tryck öppnar App Store.']), r.x + 2, r.y, r.w - 4, { color: PAL.ink3 }) * LINE + 4;
+  loadMore();
+  const list = moreList.appar || [];
+  const y0 = r.y + para(c, L(['Other games from 8bitcat. A tap opens the App Store.', 'Andra spel från 8bitcat. Ett tryck öppnar App Store.']), r.x + 2, r.y, r.w - 4, { color: PAL.ink3 }) * LINE + 4;
+  if (!list.length) { para(c, L(['Looking for games …', 'Letar efter spel …']), r.x + 6, y0 + 10, r.w - 12, { color: PAL.ink3, align: 'c' }); return; }
   const rowH = 38, off = scroll(c, 'moregames', r.x, y0, r.w, r.y + r.h - y0, list.length * rowH);
   list.forEach((g, i) => {
     const yy = y0 + i * rowH - off;
     if (yy < y0 - rowH || yy > r.y + r.h) return;
     panel(c, r.x, yy, r.w - 4, rowH - 4, 'paper');
-    const im = moreIcon(g.id);
+    const im = moreIcon(g);
     rect(c, r.x + 3, yy + 2, 30, 30, PAL.ink0);
     if (im) { c.save(); c.imageSmoothingEnabled = true; c.drawImage(im, r.x + 4, yy + 3, 28, 28); c.restore(); }
-    para(c, g[LANG] || g.en || g.sv, r.x + 38, yy + 6, r.w - 64, { color: PAL.ink1 });
+    para(c, g.namn || '?', r.x + 38, yy + 6, r.w - 64, { color: PAL.ink1 });
     icon(c, 'play', r.x + r.w - 24, yy + 9);
-    hit(r.x, yy, r.w - 4, rowH - 4, () => { G.st8('fler_spel_tryck'); openUrl(`https://apps.apple.com/app/id${g.id}?pt=129555837&ct=tinkerlane-flerspel&mt=8`); });
+    hit(r.x, yy, r.w - 4, rowH - 4, () => { G.st8('fler_spel_tryck'); openUrl(g.url || `https://apps.apple.com/app/id${g.id}`); });
   });
   endScroll(c);
 };

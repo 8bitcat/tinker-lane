@@ -160,7 +160,7 @@ export const GIFTS = [{ coins: 40 }, { coins: 50 }, { glue: 1 }, { coins: 70 }, 
 export const NICK_A = ['Brass', 'Copper', 'Rainy', 'Tiny', 'Cosy', 'Golden', 'Quiet', 'Lucky', 'Velvet', 'Tin', 'Amber', 'Misty'];
 export const NICK_B = ['Tinker', 'Gear', 'Spring', 'Hammer', 'Bolt', 'Thimble', 'Lantern', 'Kettle', 'Button', 'Needle', 'Sprocket', 'Clock'];
 
-// «Fler spel från 8bitcat» (ikonerna i img/more/<id>.jpg). Appen själv visas aldrig.
+// «Fler spel från 8bitcat»: bara reserv utan nät (listan hämtas från appar.8bitcat.io). Bara spel, ikonerna i img/more/<id>.jpg.
 export const MORE = [
   { id: '6818844405', sv: 'Pixelcity: Familj & husdjur', en: 'Pixelcity: Life Sim' },
   { id: '6844266864', sv: 'Add & Conquer', en: 'Add & Conquer' },
@@ -171,8 +171,4 @@ export const MORE = [
   { id: '6839119728', sv: 'Mobilfabriken: Tycoon', en: 'Smartphone Empire: Tycoon' },
   { id: '6840295031', sv: 'Imperium: Lagar & Nationer', en: 'Imperium: Laws & Nations' },
   { id: '6843678986', sv: '2011 Jupiter Incident Lite', en: '2011 Jupiter Incident Lite' },
-  { id: '6841989640', sv: 'Momiji: Lär dig japanska', en: 'Momiji: Learn Japanese' },
-  { id: '6840662887', sv: 'Strength Stretching', en: 'Strength Stretching' },
-  { id: '6821125548', sv: 'Pixelskolan: Matte & läxor', bara: 'sv' },
-  { id: '6842198520', sv: 'Elprisprognos: Elpris idag', bara: 'sv' },
 ];
