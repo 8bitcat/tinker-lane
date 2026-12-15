@@ -1,6 +1,6 @@
 // Verkstaden: kön vid dörren, kunden vid disken, arbetsbänken med lagningen och dagens slut.
 // Kunden kliver in under ringklockan, berättar om saken, du lagar den med handgrepp och lämnar tillbaka den.
-import { V, PAL, rect, px, disc, ball, ellipse, glow, rainfall, dither, panel, icon, label } from './gfx.js';
+import { V, PAL, SHADOW, rect, px, disc, ball, ellipse, glow, rainfall, dither, panel, icon, label } from './gfx.js';
 import { text, para, wrap, textW, LINE } from './font.js';
 import { button, hit, pointer } from './ui.js';
 import { G } from './app.js';
@@ -72,27 +72,33 @@ export function drawWorkshop(c, dt) {
   const Lo = layout(), { x, w, top, counterY, benchY, benchH } = Lo;
   workshopTick(dt);
   // bakväggen: tapet, hyllor med klockor, fönster med regn, dörren med ringklockan
+  // panelväggen: stående brädor i träets ramp, fog i mörk ton och ljus kant till vänster (ljuset uppifrån vänster)
   rect(c, 0, 0, V.W, counterY + 12, PAL.wood3);
-  for (let yy = top; yy < counterY; yy += 6) rect(c, 0, yy, V.W, 1, PAL.wood4);
-  dither(c, 0, top, V.W, counterY - top, PAL.lamp4, 3);
+  for (let xx = (x % 12) - 12; xx < V.W; xx += 12) { rect(c, xx, top, 1, counterY - top, PAL.wood4); rect(c, xx + 1, top, 1, counterY - top, PAL.wood2); }
+  rect(c, 0, counterY - 14, V.W, 1, PAL.wood4); rect(c, 0, counterY - 13, V.W, 13, PAL.wood2); rect(c, 0, counterY - 13, V.W, 1, PAL.wood1);
+  for (let xx = (x % 12) - 12; xx < V.W; xx += 12) rect(c, xx, counterY - 12, 1, 12, PAL.wood3);
   // fönstret (höger)
   const wx = x + w - 66, wy = top + 8;
-  rect(c, wx - 2, wy - 2, 58, 46, PAL.wood4); rect(c, wx, wy, 54, 42, PAL.rain1);
+  rect(c, wx - 3, wy - 3, 60, 48, PAL.wood4); rect(c, wx - 2, wy - 2, 58, 46, PAL.wood1); rect(c, wx - 2, wy - 2, 58, 1, PAL.wood0); rect(c, wx - 2, wy + 43, 58, 1, PAL.wood3);
+  rect(c, wx - 4, wy + 44, 62, 3, PAL.wood4); rect(c, wx - 3, wy + 44, 60, 1, PAL.wood0); rect(c, wx, wy, 54, 42, PAL.rain1);
   rect(c, wx, wy + 30, 54, 12, PAL.rain0); for (let i = 0; i < 5; i++) rect(c, wx + 4 + i * 11, wy + 24 - (i % 2) * 6, 8, 18 + (i % 2) * 6, PAL.rain2);
   for (let i = 0; i < 5; i++) if ((S.lit + i) % 2 === 0 || i < S.shopIdx) rect(c, wx + 6 + i * 11, wy + 28 - (i % 2) * 6, 3, 3, PAL.lamp1);
   rainfall(c, wx, wy, 54, 42, G.t, 0.6);
-  rect(c, wx + 26, wy, 2, 42, PAL.wood4); rect(c, wx, wy + 20, 54, 2, PAL.wood4);
+  rect(c, wx + 26, wy, 2, 42, PAL.wood1); rect(c, wx, wy + 20, 54, 2, PAL.wood1); rect(c, wx + 27, wy, 1, 42, PAL.wood3); rect(c, wx, wy + 21, 54, 1, PAL.wood3);
+  rect(c, wx + 2, wy + 2, 3, 1, PAL.rain5); rect(c, wx + 2, wy + 3, 1, 3, PAL.rain5);
   // hyllan med lagade saker (en per tack-kort, högst sex)
   rect(c, x + 60, top + 22, w - 132, 3, PAL.wood1); rect(c, x + 60, top + 25, w - 132, 1, PAL.wood4);
   S.cards.slice(-Math.max(1, Math.floor((w - 132) / 20))).forEach((cd, i) => thumb(c, PEOPLE[cd.p].visits[cd.v]?.item || 'klocka', x + 60 + i * 20, top + 4, 18));
   // lampan
-  rect(c, x + w / 2 - 1, top - 2, 2, 8, PAL.ink0); ellipse(c, x + w / 2, top + 9, 9, 4, PAL.ink0); ellipse(c, x + w / 2, top + 8, 8, 3, PAL.lamp3);
-  glow(c, x + w / 2, top + 22, 70, PAL.lamp1, 1.2);
+  rect(c, x + w / 2 - 1, top - 2, 2, 7, PAL.wood4); ellipse(c, x + w / 2, top + 9, 10, 5, PAL.wood4); ellipse(c, x + w / 2, top + 8, 9, 4, PAL.grn2); rect(c, x + w / 2 - 6, top + 6, 5, 1, PAL.grn1); rect(c, x + w / 2 - 4, top + 12, 8, 2, PAL.lamp0);
+  glow(c, x + w / 2, top + 22, 60, PAL.lamp1, 0.7);
   // dörren (vänster) med ringklockan
   const dx = x + 6, dy = top + 18;
-  rect(c, dx - 2, dy - 2, 34, counterY - dy + 2, PAL.wood4); rect(c, dx, dy, 30, counterY - dy, W.phase === 'enter' ? PAL.rain2 : PAL.wood2);
+  rect(c, dx - 3, dy - 3, 36, counterY - dy + 3, PAL.wood4); rect(c, dx - 2, dy - 2, 34, 1, PAL.wood1); rect(c, dx - 2, dy - 2, 1, counterY - dy + 2, PAL.wood1);
+  rect(c, dx, dy, 30, counterY - dy, W.phase === 'enter' ? PAL.rain2 : PAL.wood2);
+  if (W.phase !== 'enter') { rect(c, dx, dy, 30, 1, PAL.wood1); rect(c, dx, dy, 1, counterY - dy, PAL.wood1); rect(c, dx + 29, dy, 1, counterY - dy, PAL.wood3); }
   if (W.phase === 'enter') rainfall(c, dx, dy, 30, counterY - dy, G.t, 0.7);
-  else { rect(c, dx + 4, dy + 4, 22, 18, PAL.lamp3); rect(c, dx + 14, dy + 4, 2, 18, PAL.wood4); rect(c, dx + 24, dy + 34, 3, 3, PAL.brass1); }
+  else { rect(c, dx + 3, dy + 3, 24, 20, PAL.wood4); rect(c, dx + 4, dy + 4, 22, 18, PAL.lamp2); rect(c, dx + 4, dy + 4, 22, 2, PAL.lamp1); rect(c, dx + 14, dy + 4, 2, 18, PAL.wood3); rect(c, dx + 4, dy + 12, 22, 1, PAL.wood3); rect(c, dx + 23, dy + 34, 4, 3, PAL.wood4); rect(c, dx + 23, dy + 34, 3, 2, PAL.brass1); }
   const ring = W.phase === 'enter' && W.t < 0.5 ? Math.round(Math.sin(W.t * 40) * 2) : 0;
   rect(c, dx + 14, dy - 8, 1, 4, PAL.ink0); ball(c, dx + 14 + ring, dy - 2, 3, PAL.brass1);
   // kön: små figurer vid dörren (den som står vid disken räknas inte)
@@ -125,7 +131,8 @@ export function drawWorkshop(c, dt) {
   // lagaren (du) bakom bänken, till höger
   person(c, 'me', x + w - 22, counterY + 2, { s: 9, t: G.t, mood: W.phase === 'done' ? 'glad' : 'hm' });
   // disken
-  rect(c, 0, counterY, V.W, 12, PAL.wood4); rect(c, 0, counterY + 1, V.W, 9, PAL.wood1); rect(c, 0, counterY + 1, V.W, 2, PAL.wood0);
+  rect(c, 0, counterY, V.W, 12, PAL.wood4); rect(c, 0, counterY + 1, V.W, 9, PAL.wood1); rect(c, 0, counterY + 1, V.W, 1, PAL.wood0); rect(c, 0, counterY + 8, V.W, 2, PAL.wood2);
+  rect(c, 0, counterY + 12, V.W, 3, SHADOW);
   // Startpaketet: en låda på disken så länge erbjudandet gäller
   if (offerLeft() > 0 && !owns('startpaket') && W.phase !== 'fix') {
     const bx = x + w / 2 + 6, by = counterY - 14;
@@ -134,10 +141,14 @@ export function drawWorkshop(c, dt) {
     hit(bx - 4, by - 4, 24, 24, () => G.show('offer'));
   }
   // arbetsbänken
-  rect(c, x, benchY, w, benchH, PAL.wood2);
-  for (let yy = benchY + 8; yy < benchY + benchH; yy += 12) rect(c, x, yy, w, 1, PAL.wood3);
-  for (let i = 0; i < 6; i++) rect(c, x + 10 + ((i * 53) % (w - 20)), benchY + 14 + ((i * 37) % (benchH - 30)), 4, 1, PAL.wood3);
-  rect(c, x, benchY, w, 2, PAL.wood0);
+  // arbetsbänken: breda plankor i mellanton (saken ska synas mest), fog i mörk ton med ljus kant under
+  rect(c, x, benchY, w, benchH, '#6a4028');
+  for (let yy = benchY + 22, n = 0; yy < benchY + benchH; yy += 22, n++) {
+    rect(c, x, yy, w, 1, PAL.wood4); rect(c, x, yy + 1, w, 1, PAL.wood3);
+    const j = x + 30 + ((n * 83) % Math.max(1, w - 60)); rect(c, j, yy - 21, 1, 21, PAL.wood4); rect(c, j + 1, yy - 21, 1, 21, PAL.wood3);
+    rect(c, x + 12 + ((n * 47) % Math.max(1, w - 40)), yy - 11, 6, 1, '#5e3822');
+  }
+  rect(c, x, benchY, w, 2, PAL.wood2); rect(c, x, benchY, w, 1, PAL.wood1);
   const box = { x: x + 2, y: benchY + 18, w: w - 4, h: benchH - 20 };
   W.box = box;
   if (W.phase === 'fix' || W.phase === 'done' || (W.phase === 'leave' && repair())) {

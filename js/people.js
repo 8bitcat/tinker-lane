@@ -1,20 +1,29 @@
 // Byborna: runda figurer med stora ögon, ritade med pixlar i koden. person(c, id, x, y, o) där (x, y) är fötterna.
 // o: { s: huvudets radie (11 stor, 6 liten), mood: 'glad'|'hm'|'ledsen', t: tid för gungningen, flip, look: egen look }
-import { PAL, rect, px, disc, ellipse, ball } from './gfx.js';
+import { PAL, rect, px, disc, ellipse, ball, sprite, SHADOW } from './gfx.js';
 import { PEOPLE } from './data.js';
 
 // lagaren (spelaren): skyddsglasögon i pannan och förkläde
-export const ME = { body: '#6B4A2F', dark: '#4b331f', skin: '#f0c7a4', hair: '#8a4d16', acc: 'goggles', hat: 'none', apron: '#c9b083' };
+export const ME = { body: '#a46a3a', dark: '#7c4a2a', skin: '#f4c098', hair: '#96643c', acc: 'goggles', hat: 'none', apron: '#f2e0b8' };
 
+// Figuren ritas på en egen genomskinlig duk och får sel-out-kontur och ljuskant (Drömgården-stilen), sedan läggs den ut.
 export function person(c, id, x, y, o = {}) {
+  if (c.__z) { drawPerson(c, id, x, y, o); return; }
+  const s = o.s || 11, W2 = Math.ceil(s * 2 + 14), H = Math.ceil(s * 4 + 12);
+  const sx = Math.round(x), sy = Math.round(y), fx = x - sx, fy = y - sy;
+  // gungningen räknas på den riktiga platsen, så att figurerna inte gungar i takt
+  sprite(c, sx, sy, W2 * 2, H, W2, H - 4, (g, ax, ay) => drawPerson(g, id, ax + fx, ay + fy, { ...o, _px: sx }));
+  // skuggan ritas utanför duken (den ska inte få kontur)
+}
+function drawPerson(c, id, x, y, o = {}) {
   const L = o.look || (id === 'me' ? ME : PEOPLE[id]?.look) || ME;
   const s = o.s || 11, t = o.t || 0, mood = o.mood || 'hm';
-  const bob = o.still ? 0 : Math.round(Math.sin(t * 3 + (x % 7)) * (s > 8 ? 1 : 0.6));
+  const bob = o.still ? 0 : Math.round(Math.sin(t * 3 + ((o._px ?? x) % 7)) * (s > 8 ? 1 : 0.6));
   x = Math.round(x); y = Math.round(y);
   const bw = Math.round(s * 1.25), bh = Math.round(s * 1.0);
   const by = y - bh, hy = by - Math.round(s * 0.55) + bob;
   // skugga och fötter
-  ellipse(c, x, y, bw + 1, Math.max(1, Math.round(s / 5)), 'rgba(10,12,20,0.35)');
+  ellipse(c, x, y, bw + 1, Math.max(1, Math.round(s / 5)), SHADOW);
   rect(c, x - Math.round(s * 0.6), y - 2, Math.round(s * 0.45), 2, PAL.ink0); rect(c, x + Math.round(s * 0.15), y - 2, Math.round(s * 0.45), 2, PAL.ink0);
   // kroppen (rund)
   ellipse(c, x, by + Math.round(bh / 2), bw + 1, bh / 2 + 1 + 0.5, PAL.ink0);
@@ -35,7 +44,7 @@ export function person(c, id, x, y, o = {}) {
   rect(c, x - Math.round(s * 0.75), hy + Math.round(s * 0.25), Math.max(1, Math.round(s / 4)), Math.max(1, Math.round(s / 6)), PAL.rose1);
   rect(c, x + Math.round(s * 0.75) - Math.max(1, Math.round(s / 4)), hy + Math.round(s * 0.25), Math.max(1, Math.round(s / 4)), Math.max(1, Math.round(s / 6)), PAL.rose1);
   // stora ögon (blinkar ibland)
-  const blink = !o.still && ((t * 0.7 + (x % 5) * 0.37) % 4) < 0.12;
+  const blink = !o.still && ((t * 0.7 + ((o._px ?? x) % 5) * 0.37) % 4) < 0.12;
   const ew = Math.max(2, Math.round(s * 0.36)), eh = Math.max(2, Math.round(s * 0.5)), ex = Math.round(s * 0.42), ey = hy - Math.round(s * 0.2);
   for (const dx of [-ex, ex]) {
     const cx = x + dx - Math.floor(ew / 2);
@@ -43,7 +52,7 @@ export function person(c, id, x, y, o = {}) {
     if (mood === 'glad') { rect(c, cx, ey + 1, ew, 1, PAL.ink0); rect(c, cx - 1, ey + 2, 1, 1, PAL.ink0); rect(c, cx + ew, ey + 2, 1, 1, PAL.ink0); continue; }
     rect(c, cx - 1, ey - 1, ew + 2, eh + 2, PAL.ink0); rect(c, cx, ey, ew, eh, PAL.white);
     const pw = Math.max(1, Math.round(ew * 0.6)), ph = Math.max(1, Math.round(eh * 0.6));
-    rect(c, cx + ew - pw, ey + eh - ph - (mood === 'ledsen' ? 0 : 0), pw, ph, PAL.ink0);
+    rect(c, cx + ew - pw, ey + eh - ph, pw, ph, PAL.ink1);
     if (s > 7) px(c, cx + ew - pw, ey + eh - ph, PAL.white);
     if (mood === 'ledsen') rect(c, cx - 1, ey - 2, ew + 2, 1, PAL.ink0);
   }

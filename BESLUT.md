@@ -25,3 +25,12 @@
 - 2026-12-14 · 1.0 bygge 1 byggt hemma (xtool, inskickskoll 0 fel; varningen om iPad gäller inte, iPad 13"-bilderna finns), VALID, IN_BETA_TESTING i Intern. Carl INVITED, så inbjudan skickades igen.
 - 2026-12-14 · Inskickad till App Review 12:26 UTC med alla tre köpen, AFTER_APPROVAL, inskick 4cfc7ca4-200b-401f-85d2-cd9fda584a4d. Ingen granskningsfilm: spelet är enkelt och noterna beskriver varje knapp.
 - 2026-12-15 · Delningen och Fler spel (tornet 01:24): delningen ger https://apps.apple.com/app/id6846817380 med kompiskoden i texten (flerspel8.dela), och Fler spel läser appar.8bitcat.io. Den inbyggda listan är bara reserv utan nät och har bara spel (Momiji, Strength Stretching, Pixelskolan och Elprisprognos borttagna). Släppt som självuppdatering 1.0.1, inget nytt bygge: ingen ändring i app/, och utan @capacitor/share faller delningen till navigator.share, som fungerar i WKWebView. 1.0 ligger kvar hos Apple. AI-ljudet blir 1.0.2.
+- 2026-12-15 · Grafiken omritad i Drömgården-stilen (Carl: «rätt pixel stil som vi har sagt»). Det är regeln i pixelstil.md, och därför ritas allt i kod, inte med en bildmodell. Ändrat:
+  - En pixelstorlek överallt: bänken ritar saken i full upplösning (c.__z) i stället för att förstora en liten bild.
+  - Varm palett ur Drömgårdens ramper.
+  - Sel-out-kontur och ljuskant/skuggzon på allt som är föremål eller figur (selout i gfx.js).
+  - Platt sken, platt smuts och läder utan brus.
+  - Panelvägg, brädbänk och kullerstensgata.
+  - Husen med tegeltak, spröjsade fönster, blomlådor och lykta.
+  - Pergamentrutor med hörnprydnader, trä i band och knappar med läpp.
+  Utgivning: släppt som självuppdatering 1.0.2. Appikonen och butiksbilderna ligger i själva bygget och följer i nästa riktiga version, tillsammans med AI-ljudet.

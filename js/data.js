@@ -40,7 +40,7 @@ export const ITEM_INFO = {
 export const PEOPLE = {
   elsa: {
     name: ['Grandma Elsa', 'Mormor Elsa'], home: null, voice: 'mellan',
-    look: { body: '#9a7fb0', dark: '#6e5683', skin: '#f2cdb0', hair: '#e8e4dc', acc: 'glasses', hat: 'bun' },
+    look: { body: '#a874d0', dark: '#7a4ca8', skin: '#ffe8d8', hair: '#f0e4cc', acc: 'glasses', hat: 'bun' },
     visits: [
       { item: 'klocka', say: ['This clock woke my Henrik at four every morning for forty years. It stopped the day he did.', 'Den här klockan väckte min Henrik klockan fyra varje morgon i fyrtio år. Den stannade samma dag som han.'], thanks: ['Tick, tock … there he is again. Thank you, dear.', 'Tick, tack … där är han igen. Tack, kära du.'] },
       { item: 'fickur', say: ['Henrik baked bread in the old bakery. This was his watch. The flour got into everything.', 'Henrik bakade bröd i det gamla bageriet. Det här var hans klocka. Mjölet kom in överallt.'], thanks: ['If the bakery opens again, I will buy the first bun.', 'Om bageriet öppnar igen ska jag köpa den första bullen.'] },
@@ -49,7 +49,7 @@ export const PEOPLE = {
   },
   otto: {
     name: ['Otto', 'Otto'], home: null, voice: 'hog',
-    look: { body: '#5ba79b', dark: '#36706a', skin: '#f6d2b5', hair: '#b5652f', acc: 'freckles', hat: 'cap' },
+    look: { body: '#5cb4a8', dark: '#3a7c78', skin: '#ffe0c0', hair: '#b98450', acc: 'freckles', hat: 'cap' },
     visits: [
       { item: 'tag', say: ['My train fell off the kitchen table. Its wheel came off. Please?', 'Mitt tåg ramlade från köksbordet. Hjulet lossnade. Snälla?'], thanks: ['Choo choo! It is faster than before!', 'Tuff tuff! Det är snabbare än förut!'] },
       { item: 'nalle', say: ['Bruno lost his arm on an adventure. He has been on every adventure I ever had.', 'Bruno tappade armen på ett äventyr. Han har varit med på alla äventyr jag haft.'], thanks: ['Bruno says thank you. He is ready for the next one.', 'Bruno säger tack. Han är redo för nästa.'] },
@@ -58,7 +58,7 @@ export const PEOPLE = {
   },
   holm: {
     name: ['Mrs. Holm', 'Fru Holm'], home: null, voice: 'mellan',
-    look: { body: '#c06c6f', dark: '#8a4248', skin: '#eec3a4', hair: '#6b4a2f', acc: 'scarf', hat: 'hat' },
+    look: { body: '#e8604c', dark: '#c23e3a', skin: '#f6d2c0', hair: '#74482c', acc: 'scarf', hat: 'hat' },
     visits: [
       { item: 'kamera', say: ['This camera took every photo in my album. The lane was so bright back then.', 'Den här kameran tog alla bilder i mitt album. Gatan var så ljus på den tiden.'], thanks: ['I will take a new photo of the lane. It is getting bright again.', 'Jag ska ta en ny bild av gatan. Den börjar bli ljus igen.'] },
       { item: 'speldosa', say: ['My music box will not play. My mother gave it to me when I was seven.', 'Min speldosa vill inte spela. Mamma gav mig den när jag var sju.'], thanks: ['The same little song. I am seven again.', 'Samma lilla sång. Jag är sju år igen.'] },
@@ -67,7 +67,7 @@ export const PEOPLE = {
   },
   berg: {
     name: ['Baker Berg', 'Bagare Berg'], home: 'bageri', voice: 'lag',
-    look: { body: '#f4e6c8', dark: '#c9b083', skin: '#f0c19b', hair: '#3d2a1c', acc: 'moustache', hat: 'chef' },
+    look: { body: '#fff4dc', dark: '#e0c890', skin: '#f4c098', hair: '#52301e', acc: 'moustache', hat: 'chef' },
     visits: [
       { item: 'lykta', say: ['The bakery is open again, thanks to you! But the lantern over the door is all bent.', 'Bageriet är öppet igen, tack vare dig! Men lyktan över dörren är alldeles buckig.'], thanks: ['Now people can find the bread before sunrise.', 'Nu hittar folk brödet före soluppgången.'] },
       { item: 'klocka', say: ['My oven timer is an old alarm clock. It rang once and never again.', 'Min ugnstimer är en gammal väckarklocka. Den ringde en gång och aldrig mer.'], thanks: ['No more burnt buns. Have a cinnamon roll!', 'Inga fler brända bullar. Ta en kanelbulle!'] },
@@ -76,7 +76,7 @@ export const PEOPLE = {
   },
   lina: {
     name: ['Lina', 'Lina'], home: 'bokhandel', voice: 'hog',
-    look: { body: '#6aa9d4', dark: '#3e6f95', skin: '#e9b68f', hair: '#2a2230', acc: 'glasses', hat: 'braids' },
+    look: { body: '#5a90dc', dark: '#3d6cb8', skin: '#f0b880', hair: '#3e2c2c', acc: 'glasses', hat: 'braids' },
     visits: [
       { item: 'kamera', say: ['I found Grandma\'s camera behind the shelves. Maybe there is still a film inside?', 'Jag hittade mormors kamera bakom hyllorna. Kanske finns det fortfarande en film i den?'], thanks: ['Click! I will photograph every shop that opens.', 'Klick! Jag ska fotografera varje butik som öppnar.'] },
       { item: 'cykellampa', say: ['I deliver books on my bike, but it gets dark so early now.', 'Jag kör ut böcker på cykeln, men det blir mörkt så tidigt nu.'], thanks: ['Like a little lighthouse on wheels.', 'Som en liten fyr på hjul.'] },
@@ -85,7 +85,7 @@ export const PEOPLE = {
   },
   maja: {
     name: ['Maja', 'Maja'], home: 'blommor', voice: 'mellan',
-    look: { body: '#73ad5a', dark: '#457a43', skin: '#f3cfb3', hair: '#d88a3a', acc: 'flower', hat: 'none' },
+    look: { body: '#86c04a', dark: '#4c8a36', skin: '#ffe0c0', hair: '#d8a030', acc: 'flower', hat: 'none' },
     visits: [
       { item: 'paraply', say: ['It rains every day on Tinker Lane, and my umbrella turned inside out.', 'Det regnar varje dag på Tinker Lane, och mitt paraply vändes ut och in.'], thanks: ['Let it pour! I have flowers to deliver.', 'Låt det ösa! Jag har blommor att leverera.'] },
       { item: 'vas', say: ['My best vase cracked. Flowers deserve a whole home.', 'Min finaste vas sprack. Blommor förtjänar ett helt hem.'], thanks: ['A golden vase for the roses. Come and see!', 'En gyllene vas för rosorna. Kom och titta!'] },
@@ -94,7 +94,7 @@ export const PEOPLE = {
   },
   felix: {
     name: ['Felix', 'Felix'], home: 'kafe', voice: 'mellan',
-    look: { body: '#8d66a0', dark: '#5c3f70', skin: '#c98d66', hair: '#1f1a22', acc: 'apron', hat: 'beret' },
+    look: { body: '#a874d0', dark: '#7a4ca8', skin: '#c88a5c', hair: '#3e2c2c', acc: 'apron', hat: 'beret' },
     visits: [
       { item: 'tekopp', say: ['The café\'s first cup. It cracked, but I could never throw it away.', 'Kaféets första kopp. Den sprack, men jag kunde aldrig slänga den.'], thanks: ['It goes on the top shelf. Coffee is on the house today!', 'Den ska stå på översta hyllan. Kaffet bjuder jag på i dag!'] },
       { item: 'radio', say: ['A café needs music. My radio has lost its voice.', 'Ett kafé behöver musik. Min radio har tappat rösten.'], thanks: ['Listen! The whole café is humming along.', 'Hör! Hela kaféet nynnar med.'] },
@@ -103,7 +103,7 @@ export const PEOPLE = {
   },
   ivar: {
     name: ['Old Ivar', 'Gamle Ivar'], home: 'klocktorn', voice: 'lag',
-    look: { body: '#3B5A7A', dark: '#26384f', skin: '#e2b08a', hair: '#dcdcdc', acc: 'beard', hat: 'beanie' },
+    look: { body: '#4e6e86', dark: '#364e68', skin: '#d8945c', hair: '#d8d0c0', acc: 'beard', hat: 'beanie' },
     visits: [
       { item: 'radio', say: ['Fifty years at sea, and this radio told me every storm. Now it says nothing.', 'Femtio år till sjöss, och den här radion berättade om varje storm. Nu säger den ingenting.'], thanks: ['Calm seas tonight, says the radio. Good.', 'Lugnt hav i natt, säger radion. Bra.'] },
       { item: 'kompass', say: ['My compass brought me home through the fog. Now it points everywhere.', 'Min kompass tog mig hem genom dimman. Nu pekar den åt alla håll.'], thanks: ['Home is that way. It always was.', 'Hem är ditåt. Det har det alltid varit.'] },
@@ -112,7 +112,7 @@ export const PEOPLE = {
   },
   nils: {
     name: ['Nils the postman', 'Brevbäraren Nils'], home: 'musik', voice: 'mellan',
-    look: { body: '#cc4b3c', dark: '#8e2f27', skin: '#f0c7a4', hair: '#7a4b25', acc: 'bag', hat: 'postcap' },
+    look: { body: '#e8604c', dark: '#c23e3a', skin: '#f4c098', hair: '#96643c', acc: 'bag', hat: 'postcap' },
     visits: [
       { item: 'cykellampa', say: ['Letters do not wait for daylight. My lamp does not shine.', 'Brev väntar inte på dagsljus. Min lampa lyser inte.'], thanks: ['There is a letter for you, by the way. From the lighthouse.', 'Det finns förresten ett brev till dig. Från fyren.'] },
       { item: 'fiol', say: ['The music shop is open, and I want to learn the fiddle. This one was my father\'s.', 'Musikaffären är öppen, och jag vill lära mig fiol. Den här var pappas.'], thanks: ['Squeak! Well … it is in tune. I am not, yet.', 'Gnissel! Tja … den är stämd. Det är inte jag, än.'] },
@@ -121,7 +121,7 @@ export const PEOPLE = {
   },
   svea: {
     name: ['Captain Svea', 'Kapten Svea'], home: 'posten', voice: 'lag',
-    look: { body: '#26384f', dark: '#15151d', skin: '#d9a27c', hair: '#f4e6c8', acc: 'medal', hat: 'captain' },
+    look: { body: '#364e68', dark: '#3e2c2c', skin: '#a86a40', hair: '#fff4dc', acc: 'medal', hat: 'captain' },
     visits: [
       { item: 'lykta', say: ['I kept the lighthouse for thirty years. This little lantern lit the stairs.', 'Jag skötte fyren i trettio år. Den här lilla lyktan lyste upp trappan.'], thanks: ['The stairs are bright. Now the top.', 'Trappan är ljus. Nu toppen.'] },
       { item: 'kompass', say: ['The great lens needs a steady hand and a true needle. Start with this.', 'Den stora linsen behöver en stadig hand och en rätt nål. Börja med den här.'], thanks: ['True north. You are ready for the lighthouse.', 'Rätt norr. Du är redo för fyren.'] },
@@ -143,14 +143,14 @@ export const NEED_TOOL = [['I can wait until you have the right tool. I will com
 // ---------- gatan: butikerna i ordning från verkstaden bort mot fyren ----------
 // need = antal lagade saker medan butiken är nästa på tur, cost = mynt för renoveringen, rare = sällsynta reservdelar
 export const SHOPS = [
-  { id: 'bageri', name: ['The Bakery', 'Bageriet'], need: 4, cost: 100, rare: 0, col: '#e0898c', roof: '#a95561', sign: '#f4e6c8', about: ['Fresh bread, warm windows.', 'Nybakat bröd och varma fönster.'] },
-  { id: 'bokhandel', name: ['The Bookshop', 'Bokhandeln'], need: 6, cost: 180, rare: 0, col: '#5ba79b', roof: '#36706a', sign: '#f7e4a0', about: ['Stories on every shelf.', 'Berättelser på varje hylla.'] },
-  { id: 'blommor', name: ['The Florist', 'Blomsterhandeln'], need: 8, cost: 280, rare: 0, col: '#b5d98f', roof: '#457a43', sign: '#f6c2bf', about: ['Colour for a rainy lane.', 'Färg till en regnig gata.'] },
-  { id: 'kafe', name: ['The Café', 'Kaféet'], need: 10, cost: 400, rare: 0, col: '#c6a4d6', roof: '#5c3f70', sign: '#f4e6c8', about: ['Coffee and fiddle music on Fridays.', 'Kaffe och fiolmusik på fredagar.'] },
-  { id: 'klocktorn', name: ['The Clock Tower', 'Klocktornet'], need: 12, cost: 520, rare: 1, col: '#c9b083', roof: '#6B4A2F', sign: '#f7e4a0', about: ['The whole lane keeps time again.', 'Hela gatan går rätt igen.'] },
-  { id: 'musik', name: ['The Music Shop', 'Musikaffären'], need: 14, cost: 650, rare: 0, col: '#f9c46a', roof: '#c47322', sign: '#24283a', about: ['Strings, horns and a piano in the window.', 'Strängar, horn och ett piano i fönstret.'] },
-  { id: 'posten', name: ['The Post Office', 'Postkontoret'], need: 16, cost: 800, rare: 1, col: '#ee8b74', roof: '#8e2f27', sign: '#f4e6c8', about: ['Letters, parcels and news from afar.', 'Brev, paket och nyheter långt bortifrån.'] },
-  { id: 'fyren', name: ['The Lighthouse', 'Fyren'], need: 20, cost: 1100, rare: 2, col: '#f4e6c8', roof: '#cc4b3c', sign: '#3B5A7A', about: ['The light at the end of Tinker Lane.', 'Ljuset längst bort på Tinker Lane.'] },
+  { id: 'bageri', name: ['The Bakery', 'Bageriet'], need: 4, cost: 100, rare: 0, col: '#ec8c8c', roof: '#b25466', sign: '#fff4dc', about: ['Fresh bread, warm windows.', 'Nybakat bröd och varma fönster.'] },
+  { id: 'bokhandel', name: ['The Bookshop', 'Bokhandeln'], need: 6, cost: 180, rare: 0, col: '#5cb4a8', roof: '#3a7c78', sign: '#f2dca0', about: ['Stories on every shelf.', 'Berättelser på varje hylla.'] },
+  { id: 'blommor', name: ['The Florist', 'Blomsterhandeln'], need: 8, cost: 280, rare: 0, col: '#a8d65a', roof: '#4c8a36', sign: '#ffc8c0', about: ['Colour for a rainy lane.', 'Färg till en regnig gata.'] },
+  { id: 'kafe', name: ['The Café', 'Kaféet'], need: 10, cost: 400, rare: 0, col: '#e0b8f0', roof: '#7a4ca8', sign: '#fff4dc', about: ['Coffee and fiddle music on Fridays.', 'Kaffe och fiolmusik på fredagar.'] },
+  { id: 'klocktorn', name: ['The Clock Tower', 'Klocktornet'], need: 12, cost: 520, rare: 1, col: '#e0c890', roof: '#7c4a2a', sign: '#f2dca0', about: ['The whole lane keeps time again.', 'Hela gatan går rätt igen.'] },
+  { id: 'musik', name: ['The Music Shop', 'Musikaffären'], need: 14, cost: 650, rare: 0, col: '#f6d050', roof: '#b8702a', sign: '#3e2c2c', about: ['Strings, horns and a piano in the window.', 'Strängar, horn och ett piano i fönstret.'] },
+  { id: 'posten', name: ['The Post Office', 'Postkontoret'], need: 16, cost: 800, rare: 1, col: '#ff9a84', roof: '#c23e3a', sign: '#fff4dc', about: ['Letters, parcels and news from afar.', 'Brev, paket och nyheter långt bortifrån.'] },
+  { id: 'fyren', name: ['The Lighthouse', 'Fyren'], need: 20, cost: 1100, rare: 2, col: '#fff4dc', roof: '#e8604c', sign: '#4e6e86', about: ['The light at the end of Tinker Lane.', 'Ljuset längst bort på Tinker Lane.'] },
 ];
 
 // ---------- dagens belöning: sju kort, ett per dag man spelar. En missad dag tar inte bort något ----------

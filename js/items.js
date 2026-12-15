@@ -2,7 +2,7 @@
 // Varje sak har: body (själva saken), inner (det som syns när locket är av), cover (locket), fixed (hur den ser ut när
 // den fungerar igen) och steps: handgreppen i ordning. Positionerna i stegen är i rutans koordinater.
 // Stegtyperna (steps.js): skruv, lossa, ta_ur, satt_i, olja, putsa, sy, guld, pussla, loda, knacka, stam.
-import { PAL, rect, px, disc, ball, ellipse, line, glow, dither, rnd } from './gfx.js';
+import { PAL, rect, px, disc, ball, ellipse, line, glow, dither, rnd, selout, clear, hole } from './gfx.js';
 import { text } from './font.js';
 
 const P = PAL;
@@ -35,7 +35,7 @@ export const PARTS = {
   fjader: (c, x, y) => { for (let i = 0; i < 6; i++) { line(c, x - 6, y - 10 + i * 4, x + 6, y - 8 + i * 4, P.ink0, 2); line(c, x - 5, y - 10 + i * 4, x + 5, y - 8 + i * 4, P.grey0); } },
   kugge_trasig: (c, x, y) => { gear(c, x, y, 7, P.grey2, 8, 2); line(c, x - 2, y - 6, x + 3, y + 2, P.ink0); },
   kugge: (c, x, y) => gear(c, x, y, 7, P.brass1, 8),
-  hjul_trasigt: (c, x, y) => { ball(c, x, y, 8, P.grey2); disc(c, x, y, 3, P.ink1); line(c, x - 7, y - 3, x + 2, y + 7, P.ink0, 2); rect(c, x + 3, y - 8, 5, 5, P.rain0); },
+  hjul_trasigt: (c, x, y) => { ball(c, x, y, 8, P.grey2); disc(c, x, y, 3, P.ink1); line(c, x - 7, y - 3, x + 2, y + 7, P.ink0, 2); clear(c, x + 3, y - 8, 5, 5); },
   hjul: (c, x, y) => { ball(c, x, y, 8, P.red1); disc(c, x, y, 5, P.red2); for (let a = 0; a < 4; a++) line(c, x, y, x + Math.cos(a * 1.57) * 6, y + Math.sin(a * 1.57) * 6, P.brass1); disc(c, x, y, 2, P.brass1); },
   lins_sprucken: (c, x, y) => { ball(c, x, y, 9, P.grey1); line(c, x - 6, y - 5, x + 1, y + 1, P.white); line(c, x + 1, y + 1, x + 6, y - 2, P.white); line(c, x + 1, y + 1, x - 1, y + 8, P.white); },
   lins: (c, x, y) => { ball(c, x, y, 9, P.rain3); disc(c, x, y, 6, P.sky1); rect(c, x - 4, y - 5, 3, 2, P.white); px(c, x + 3, y + 3, P.sky0); },
@@ -102,7 +102,7 @@ export const ITEMS = {
   },
   kamera: {
     body(c, o, x, y) {
-      rect(c, x + 12, y + 30, 72, 48, P.ink0); rect(c, x + 13, y + 31, 70, 46, P.ink2); dither(c, x + 13, y + 40, 70, 30, P.ink1, 6);
+      rect(c, x + 12, y + 30, 72, 48, P.ink0); rect(c, x + 13, y + 31, 70, 46, P.ink2); rect(c, x + 13, y + 40, 70, 30, P.ink1); for (let i = 0; i < 14; i++) { px(c, x + 15 + i * 5, y + 41, P.ink3); px(c, x + 15 + i * 5, y + 68, P.ink3); }
       rect(c, x + 13, y + 31, 70, 8, P.grey1); rect(c, x + 30, y + 22, 24, 10, P.ink0); rect(c, x + 31, y + 23, 22, 8, P.grey1); rect(c, x + 66, y + 24, 10, 7, P.ink0); rect(c, x + 67, y + 25, 8, 5, P.grey0);
       ball(c, x + 48, y + 56, 17, P.grey0); disc(c, x + 48, y + 56, 13, P.ink1);
     },
@@ -127,7 +127,7 @@ export const ITEMS = {
   cykellampa: {
     body(c, o, x, y) { rect(c, x + 40, y + 74, 16, 14, P.ink0); rect(c, x + 42, y + 75, 12, 12, P.grey2); ball(c, x + 48, y + 48, 30, P.red1); rect(c, x + 26, y + 24, 10, 2, P.red0); },
     inner(c, o, x, y) { ball(c, x + 48, y + 48, 24, P.grey0); disc(c, x + 48, y + 48, 18, P.grey1); disc(c, x + 48, y + 48, 10, P.ink1); },
-    cover(c, o, x, y) { ball(c, x + 48, y + 48, 25, P.grey0); disc(c, x + 48, y + 48, 21, P.sky0); dither(c, x + 30, y + 30, 36, 36, P.white, 3); rect(c, x + 36, y + 34, 6, 2, P.white); },
+    cover(c, o, x, y) { ball(c, x + 48, y + 48, 25, P.grey0); disc(c, x + 48, y + 48, 21, P.sky0); disc(c, x + 42, y + 42, 9, P.sky0); rect(c, x + 33, y + 36, 3, 6, P.white); rect(c, x + 36, y + 34, 6, 2, P.white); },
     grab: [22, 22, 52, 52],
     fixedFx(c, o, x, y, t) { glow(c, x + 48, y + 48, 40 + Math.sin(t * 4) * 2, P.lamp0, 2.5); },
     steps: [
@@ -144,7 +144,7 @@ export const ITEMS = {
       ball(c, x + 48, y + 10, 5, P.ink0); disc(c, x + 48, y + 10, 3, P.rain2);
       rect(c, x + 28, y + 16, 40, 8, P.ink0); rect(c, x + 29, y + 17, 38, 6, P.ink2);
       rect(c, x + 26, y + 24, 44, 50, P.ink0); rect(c, x + 29, y + 26, 38, 46, o.fixed ? P.lamp0 : P.rain1);
-      dither(c, x + 29, y + 26, 38, 46, o.fixed ? P.lamp1 : P.rain2, 6);
+      rect(c, x + 33, y + 30, 30, 38, o.fixed ? P.lamp1 : P.rain2); rect(c, x + 33, y + 30, 30, 4, o.fixed ? P.lamp0 : P.rain3);
       rect(c, x + 47, y + 24, 2, 50, P.ink0); rect(c, x + 24, y + 74, 48, 8, P.ink0); rect(c, x + 25, y + 75, 46, 6, P.ink2);
       if (o.fixed) { const f = Math.sin(t * 12) > 0 ? 1 : 0; disc(c, x + 48, y + 50 - f, 5, P.lamp2); disc(c, x + 48, y + 49 - f, 3, P.lamp0); }
     },
@@ -213,7 +213,7 @@ export const ITEMS = {
       rect(c, x + 8, y + 44, 80, 3, P.ink0);
       for (let i = 0; i < 5; i++) { const a = Math.PI + i / 4 * Math.PI; line(c, x + 48, y + 44, x + 48 + Math.cos(a) * 40, y + 44 + Math.sin(a) * 30, P.ink0); }
       rect(c, x + 47, y + 10, 2, 74, P.ink0); line(c, x + 47, y + 84, x + 40, y + 90, P.wood2, 3); rect(c, x + 46, y + 8, 4, 4, P.brass1);
-      if (!o.fixed) { rect(c, x + 56, y + 22, 10, 12, P.rain0); }
+      if (!o.fixed) { clear(c, x + 56, y + 22, 10, 12); }
     },
     steps: [
       { t: 'knacka', pts: [[16, 40], [80, 40]] },
@@ -234,7 +234,7 @@ export const ITEMS = {
     },
     cover(c, o, x, y, t) {
       rect(c, x + 14, y + 26, 68, 50, P.ink0); rect(c, x + 15, y + 27, 66, 48, P.wood2);
-      rect(c, x + 20, y + 30, 36, 30, P.ink0); rect(c, x + 21, y + 31, 34, 28, P.cream2); dither(c, x + 21, y + 31, 34, 28, P.cream3, 8);
+      rect(c, x + 20, y + 30, 36, 30, P.ink0); rect(c, x + 21, y + 31, 34, 28, P.cream2); for (let i = 0; i < 4; i++) rect(c, x + 23, y + 35 + i * 6, 30, 1, P.cream3);
       rect(c, x + 60, y + 32, 16, 10, P.ink0); rect(c, x + 61, y + 33, 14, 8, P.lamp0); rect(c, x + 66, y + 33, 1, 8, P.red1);
       ball(c, x + 64, y + 54, 4, P.brass2); ball(c, x + 74, y + 54, 4, P.brass2);
       if (o.fixed) { const k = Math.sin(t * 10) > 0 ? 1 : 0; rect(c, x + 26 - k, y + 36 - k, 24 + k * 2, 18 + k * 2, 'rgba(201,162,74,0.25)'); }
@@ -252,8 +252,8 @@ export const ITEMS = {
   tekopp: {
     body(c, o, x, y, t) {
       ellipse(c, x + 48, y + 80, 38, 8, P.ink0); ellipse(c, x + 48, y + 80, 37, 7, P.paper); ellipse(c, x + 48, y + 79, 22, 4, P.cream2);
-      ball(c, x + 78, y + 50, 10, P.paper); disc(c, x + 78, y + 50, 6, P.ink0); disc(c, x + 78, y + 50, 5, 'rgba(0,0,0,0)');
-      rect(c, x + 20, y + 30, 56, 4, P.ink0); ellipse(c, x + 48, y + 52, 29, 28, P.ink0); ellipse(c, x + 48, y + 52, 28, 27, P.paper); rect(c, x + 19, y + 24, 58, 10, P.rain0);
+      ball(c, x + 78, y + 50, 10, P.paper); hole(c, x + 78, y + 50, 5);
+      rect(c, x + 20, y + 30, 56, 4, P.ink0); ellipse(c, x + 48, y + 52, 29, 28, P.ink0); ellipse(c, x + 48, y + 52, 28, 27, P.paper); clear(c, x + 17, y + 22, 62, 12);
       ellipse(c, x + 48, y + 33, 28, 5, P.ink0); ellipse(c, x + 48, y + 33, 27, 4, P.wood2);
       for (let i = 0; i < 5; i++) { disc(c, x + 30 + i * 9, y + 50 + (i % 2) * 6, 2, P.rain3); px(c, x + 30 + i * 9, y + 50 + (i % 2) * 6, P.sky0); }
       if (o.fixed) steam(c, x + 48, y + 26, t);
@@ -289,36 +289,33 @@ export const ITEMS = {
 
 // porslinsbitarna: saken ritas på en egen canvas och skärs i bitar längs polygonerna (cachas per sak)
 const shardCache = new Map();
-export function shardImages(id) {
-  if (shardCache.has(id)) return shardCache.get(id);
-  const it = ITEMS[id];
-  const full = document.createElement('canvas'); full.width = full.height = 96;
-  const fc = full.getContext('2d'); fc.imageSmoothingEnabled = false;
-  it.body(fc, { fixed: false }, 0, 0, 0);
-  const cut = (poly, keep) => {
-    const k = document.createElement('canvas'); k.width = k.height = 96;
+export function shardImages(id, z = 1) {
+  const key = id + '@' + z;
+  if (shardCache.has(key)) return shardCache.get(key);
+  const it = ITEMS[id], S = Math.ceil(96 * z);
+  const full = document.createElement('canvas'); full.width = full.height = S;
+  const fc = full.getContext('2d'); fc.imageSmoothingEnabled = false; fc.__z = z;
+  it.body(fc, { fixed: false }, 0, 0, 0); fc.__z = 0;
+  const path = (g, poly) => { g.beginPath(); poly.forEach(([px2, py], i) => (i ? g.lineTo(px2 * z, py * z) : g.moveTo(px2 * z, py * z))); g.closePath(); g.fill(); };
+  const hard = (g) => { const d = g.getImageData(0, 0, S, S); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 127 ? 255 : 0; g.putImageData(d, 0, 0); };
+  const cut = (poly) => {
+    const k = document.createElement('canvas'); k.width = k.height = S;
     const g = k.getContext('2d');
     g.drawImage(full, 0, 0);
-    g.globalCompositeOperation = keep ? 'destination-in' : 'destination-out';
-    g.beginPath(); poly.forEach(([px2, py], i) => (i ? g.lineTo(px2, py) : g.moveTo(px2, py))); g.closePath(); g.fill();
-    // hårda pixelkanter: halvgenomskinliga kanter blir hela eller inget
-    const d = g.getImageData(0, 0, 96, 96);
-    for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 127 ? 255 : 0;
-    g.putImageData(d, 0, 0);
-    return k;
+    g.globalCompositeOperation = 'destination-in'; path(g, poly);
+    hard(g); return k;
   };
   let base = full;
-  const pieces = (it.shards || []).filter((s) => s.poly).map((s) => cut(s.poly, true));
+  const pieces = (it.shards || []).filter((s) => s.poly).map((s) => cut(s.poly));
   if (pieces.length) {
-    base = document.createElement('canvas'); base.width = base.height = 96;
+    base = document.createElement('canvas'); base.width = base.height = S;
     const bg = base.getContext('2d'); bg.drawImage(full, 0, 0);
-    for (const s of it.shards) { bg.globalCompositeOperation = 'destination-out'; bg.beginPath(); s.poly.forEach(([px2, py], i) => (i ? bg.lineTo(px2, py) : bg.moveTo(px2, py))); bg.closePath(); bg.fill(); }
-    const d = bg.getImageData(0, 0, 96, 96);
-    for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 127 ? 255 : 0;
-    bg.putImageData(d, 0, 0);
+    bg.globalCompositeOperation = 'destination-out';
+    for (const s of it.shards) if (s.poly) path(bg, s.poly);
+    hard(bg);
   }
   const out = { base, pieces };
-  shardCache.set(id, out);
+  shardCache.set(key, out);
   return out;
 }
 
@@ -350,6 +347,7 @@ export function thumb(c, id, x, y, size = 24) {
       const j = (yy * 24 + xx) * 4; for (let q = 0; q < 4; q++) dst.data[j + q] = src.data[bi + q];
     }
     s.putImageData(dst, 0, 0);
+    selout(k, 0, 0, 24, 24, false);
     thumbs.set(id, k);
   }
   c.drawImage(k, Math.round(x), Math.round(y), size, size);

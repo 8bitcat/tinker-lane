@@ -1,7 +1,7 @@
 // Lagningen: handgreppen på arbetsbänken. startRepair(kund) lägger saken på bänken; drawRepair(c, box, dt) ritar
 // saken, tar emot fingret och flyttar fram genom stegen. Allt sker med pekskärmen: rita cirklar (skruva), dra (lock,
 // delar, porslinsbitar, trådar), håll (olja), gnugga (putsa), följ en linje (sy, guldfog), knacka och skjut (stämma).
-import { PAL, V, rect, px, disc, ball, line, glow, dither, ellipse, rnd } from './gfx.js';
+import { PAL, V, rect, px, disc, ball, line, glow, dither, ellipse, rnd, selout, sprite } from './gfx.js';
 import { text, wrap, textW, LINE } from './font.js';
 import { pointer as P0 } from './ui.js';
 // fingret i bänkens egna (uppförstorade) koordinater medan lagningen ritas
@@ -132,21 +132,23 @@ function next() {
 }
 
 // ---------- ritningen och fingret ----------
-// Bänken ritas i en egen liten duk som förstoras (z ≈ 1,5–2), så att saken fyller bänken och handgreppen blir stora
-// nog för ett finger. z väljs så att varje bildpunkt blir ett helt antal skärmpunkter.
+// Bänken ritas på en egen genomskinlig duk i full upplösning: koordinaterna är bänkens (saken i en 96-ruta), men duken
+// har __z = z, så gfx-funktionerna räknar om dem och varje bildpunkt blir lika stor som i resten av spelet
+// (Drömgården-regel 1). Sedan får allt på duken sel-out-kontur (selout) och läggs på bänken.
 let off = null;
 export function drawRepair(c, box, dt) {
   if (!R) return;
-  let z = Math.min(box.w / 140, box.h / 144);
-  z = Math.max(1, Math.min(2.4, Math.floor(z * V.S) / V.S));
-  const w = Math.floor(box.w / z), h = Math.floor(box.h / z);
+  const z = Math.max(1, Math.min(2.4, Math.min(box.w / 140, box.h / 144)));
+  const w = box.w / z, h = box.h / z;
   if (!off) off = document.createElement('canvas');
-  if (off.width !== w || off.height !== h) { off.width = w; off.height = h; }
-  const o = off.getContext('2d'); o.clearRect(0, 0, w, h); o.imageSmoothingEnabled = false;
+  if (off.width !== box.w || off.height !== box.h) { off.width = box.w; off.height = box.h; }
+  const o = off.getContext('2d'); o.clearRect(0, 0, box.w, box.h); o.imageSmoothingEnabled = false;
   P = { x: (P0.x - box.x) / z, y: (P0.y - box.y) / z, down: P0.down, pressN: P0.pressN };
   R.view = { x: box.x, y: box.y, z, w, h };
-  try { drawBench(o, { x: 0, y: 0, w, h }, dt); } finally { P = P0; }
-  c.drawImage(off, 0, 0, w, h, box.x, box.y, Math.round(w * z), Math.round(h * z));
+  o.__z = z;
+  try { drawBench(o, { x: 0, y: 0, w, h }, dt); } finally { P = P0; o.__z = 0; }
+  selout(off);
+  c.drawImage(off, box.x, box.y);
 }
 function drawBench(c, box, dt) {
   R.t += dt; R.idle += dt;
@@ -166,13 +168,13 @@ function drawBench(c, box, dt) {
   const porcelain = it.porcelain && s && R.steps.slice(0, R.i + 1).some((q) => q.t === 'pussla') && R.steps.find((q) => q.t === 'pussla')?.pieces.some((q) => !q.placed);
   const pz = R.steps.find((q) => q.t === 'pussla');
   if (it.porcelain && pz && pz.pieces.some((q) => !q.placed)) {
-    const im = shardImages(R.id);
-    c.drawImage(im.base, ox, oy);
+    const im = shardImages(R.id, c.__z || 1);
+    c.drawImage(im.base, Math.round(ox * (c.__z || 1)), Math.round(oy * (c.__z || 1)));
   } else it.body(c, st, ox, oy, R.t);
   void porcelain;
   // nallens lösa arm och andra bitar som ritas med egen funktion
   if (pz) for (const p of pz.pieces) {
-    if (p.poly) { if (!p.placed) c.drawImage(shardImages(R.id).pieces[pz.pieces.indexOf(p)], Math.round(ox + p.x), Math.round(oy + p.y)); }
+    if (p.poly) { if (!p.placed) { const zz = c.__z || 1; c.drawImage(shardImages(R.id, zz).pieces[pz.pieces.indexOf(p)], Math.round((ox + p.x) * zz), Math.round((oy + p.y) * zz)); } }
     else p.draw(c, ox + p.at[0] + (p.placed ? 0 : p.x), oy + p.at[1] + (p.placed ? 0 : p.y));
   }
   // det inre (när locket är av) och delarna
@@ -186,8 +188,8 @@ function drawBench(c, box, dt) {
   for (const q of R.steps) if (q.t === 'skruv') for (const sc of q.screws) drawScrew(c, ox + sc.x, oy + sc.y, sc, dt);
   // smuts, bucklor, sömmar, guldfogar, trådar
   for (const q of R.steps) {
-    if (q.t === 'putsa') for (const d of q.spots) if (d.hp > 0) { dither(c, ox + d.x - d.r, oy + d.y - d.r * 0.7, d.r * 2, d.r * 1.4, 'rgba(92,74,52,0.85)', Math.ceil(d.hp * 9)); }
-    if (q.t === 'knacka') for (const d of q.dents) if (d.taps < 3) { const r = 7 - d.taps * 2; ellipse(c, ox + d.x, oy + d.y, r, r * 0.6, 'rgba(20,20,30,0.45)'); rect(c, ox + d.x - r + 1, oy + d.y - 1, r, 1, 'rgba(255,255,255,0.35)'); }
+    if (q.t === 'putsa') for (const d of q.spots) if (d.hp > 0) { const m = Math.ceil(d.hp * 6); for (let j = 0; j < m; j++) { const a = j * 2.4 + d.x, rr = d.r * (0.25 + (j % 3) * 0.22); ellipse(c, ox + d.x + Math.cos(a) * rr, oy + d.y + Math.sin(a) * rr * 0.7, 1.6 + (j % 2), 1.2 + (j % 2) * 0.6, j % 3 ? 'rgba(124,74,42,0.9)' : 'rgba(86,50,30,0.9)'); } }
+    if (q.t === 'knacka') for (const d of q.dents) if (d.taps < 3) { const r = 7 - d.taps * 2; ellipse(c, ox + d.x, oy + d.y, r, r * 0.6, 'rgba(42,28,30,0.4)'); rect(c, ox + d.x - r + 1, oy + d.y - 1, r, 1, 'rgba(255,248,236,0.45)'); }
     if (q.t === 'sy' || q.t === 'guld') drawSeam(c, ox, oy, q, q === s);
     if (q.t === 'loda') drawWires(c, ox, oy, q, q === s);
   }
@@ -442,12 +444,16 @@ function drawHint(c, s, ox, oy, box) {
 
 // ---------- verktygen, ritade i 16×16 (verktygsraden, butiken och vid fingret) ----------
 export function toolIcon(c, id, x, y) {
+  if (!c.__z) { sprite(c, Math.round(x), Math.round(y), 20, 20, 2, 2, (g, ax, ay) => drawTool(g, id, ax, ay), 't:' + id); return; }
+  drawTool(c, id, x, y);
+}
+function drawTool(c, id, x, y) {
   x = Math.round(x); y = Math.round(y);
   switch (id) {
     case 'mejsel': line(c, x + 3, y + 13, x + 9, y + 7, PAL.ink0, 4); line(c, x + 3, y + 13, x + 8, y + 8, PAL.red1, 2); line(c, x + 9, y + 7, x + 14, y + 2, PAL.ink0, 2); line(c, x + 10, y + 6, x + 13, y + 3, PAL.grey0); break;
     case 'tang': line(c, x + 3, y + 14, x + 8, y + 7, PAL.ink0, 3); line(c, x + 13, y + 14, x + 8, y + 7, PAL.ink0, 3); line(c, x + 4, y + 13, x + 7, y + 9, PAL.lamp2); line(c, x + 12, y + 13, x + 9, y + 9, PAL.lamp2); rect(c, x + 6, y + 1, 4, 7, PAL.ink0); rect(c, x + 7, y + 2, 2, 5, PAL.grey0); break;
     case 'olja': ball(c, x + 6, y + 10, 4, PAL.brass2); line(c, x + 9, y + 8, x + 14, y + 3, PAL.ink0, 2); rect(c, x + 2, y + 6, 2, 4, PAL.ink0); rect(c, x + 4, y + 4, 4, 2, PAL.ink0); break;
-    case 'duk': rect(c, x + 2, y + 4, 12, 9, PAL.ink0); rect(c, x + 3, y + 5, 10, 7, PAL.sky0); dither(c, x + 3, y + 5, 10, 7, PAL.sky1, 5); rect(c, x + 3, y + 11, 10, 1, PAL.rain3); break;
+    case 'duk': rect(c, x + 2, y + 4, 12, 9, PAL.ink0); rect(c, x + 3, y + 5, 10, 7, PAL.sky0); rect(c, x + 3, y + 8, 10, 1, PAL.sky1); rect(c, x + 7, y + 5, 1, 7, PAL.sky1); rect(c, x + 3, y + 11, 10, 1, PAL.rain3); break;
     case 'hammare': rect(c, x + 3, y + 2, 10, 5, PAL.ink0); rect(c, x + 4, y + 3, 8, 3, PAL.grey0); rect(c, x + 7, y + 6, 3, 9, PAL.ink0); rect(c, x + 8, y + 7, 1, 7, PAL.wood0); break;
     case 'stamgaffel': rect(c, x + 7, y + 9, 2, 6, PAL.ink0); rect(c, x + 4, y + 2, 2, 9, PAL.ink0); rect(c, x + 10, y + 2, 2, 9, PAL.ink0); rect(c, x + 4, y + 9, 8, 2, PAL.ink0); rect(c, x + 5, y + 3, 1, 7, PAL.grey0); rect(c, x + 11, y + 3, 1, 7, PAL.grey0); break;
     case 'symaskin': rect(c, x + 1, y + 12, 14, 3, PAL.ink0); rect(c, x + 2, y + 3, 4, 10, PAL.ink0); rect(c, x + 2, y + 3, 12, 4, PAL.ink0); rect(c, x + 3, y + 4, 10, 2, PAL.teal1); rect(c, x + 3, y + 6, 2, 6, PAL.teal1); rect(c, x + 11, y + 7, 1, 5, PAL.grey0); rect(c, x + 2, y + 13, 12, 1, PAL.wood0); break;
