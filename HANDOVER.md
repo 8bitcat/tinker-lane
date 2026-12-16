@@ -1,6 +1,8 @@
 # Tinker Lane – överlämning
 
-Uppdaterad 2026-12-15 21:35 av sessionen tinker-lane-f0.
+Uppdaterad 2026-12-16 av sessionen «Tinker Lane väckt».
+
+**16 dec:** ljudrättningen för iPhone (status 0) är släppt som självuppdatering 1.0.4 (4204e55). 1.1 bygge 3 med rättningen är VALID och inskickat till App Review med AFTER_APPROVAL (inskick 70d432af). Det som återstår är Apples beslut och att Carl lyssnar på telefonen. Prov: `tools/status0prov.mjs`. Avsnittet nedan om pausen och bygge 2 är historik.
 
 ## Läge
 - **App Store:** 1.0 är ute (Apple ID 6846817380, `io.eightbitcat.tinkerlane`).
