@@ -110,4 +110,4 @@ export function setSfx(on) { S.sfx = !!on; persist(); if (ac) { ambGain.gain.set
 // iOS: ljudet får starta först efter ett tryck
 export function unlock() { if (ctxOk()) preload(); }
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
-export const _sound = { SFX, MUSIC };
+export const _sound = { SFX, MUSIC, laddade: () => bufs.size, saknas: () => missing.size }; // för proven (tools/status0prov.mjs)
