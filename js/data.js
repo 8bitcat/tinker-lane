@@ -41,6 +41,10 @@ export const ITEM_INFO = {
   cykelklocka: { name: ['Bicycle bell', 'Cykelklocka'], fel: ['Dented and rusty: it only clonks', 'Bucklig och rostig: den bara klonkar'], tools: ['hammare'], pay: 50 },
   kaffekvarn: { name: ['Coffee grinder', 'Kaffekvarn'], fel: ['A cog is worn down', 'En kugge är nednött'], tools: [], pay: 55 },
   dockskap: { name: ['Dollhouse', 'Dockskåp'], fel: ['Loose boards and the lights are out', 'Lösa brädor och lamporna är släckta'], tools: ['hammare', 'lodkolv'], pay: 80 },
+  skeppsklocka: { name: ["Ship's clock", 'Skeppsklocka'], fel: ['Green with salt, and the spring has snapped', 'Grön av salt, och fjädern har brustit'], tools: [], pay: 70 },
+  sextant: { name: ['Sextant', 'Sextant'], fel: ['The arc is bent and the arm is stiff', 'Bågen är bucklig och armen kärvar'], tools: ['hammare'], pay: 75 },
+  fyrlykta: { name: ['Lighthouse lamp', 'Fyrlykta'], fel: ['Dented, and the wick has burnt out', 'Bucklig, och veken har brunnit ut'], tools: ['hammare'], pay: 70 },
+  spelur: { name: ['Musical clock', 'Spelur'], fel: ['A cog is broken and the tune is off-key', 'En kugge är trasig och melodin låter falskt'], tools: ['stamgaffel'], pay: 80 },
   snurra: { name: ['Spinning top', 'Snurra'], fel: ['Dented, it wobbles and falls', 'Bucklig, den vinglar och faller'], tools: ['hammare'], pay: 40 },
 };
 
@@ -138,8 +142,45 @@ export const PEOPLE = {
       { item: 'fickur', say: ['The lighthouse turned at the stroke of every hour, timed by this watch.', 'Fyren vände vid varje timslag, efter den här klockan.'], thanks: ['When the light turns again, the whole lane will see it.', 'När ljuset vänder igen kommer hela gatan att se det.'] },
     ],
   },
+  // ---------- Hamnen (rapportens s2) ----------
+  greta: {
+    name: ['Fisher Greta', 'Fiskar-Greta'], home: 'sjobod', voice: 'mellan',
+    look: { body: '#f6d050', dark: '#b8702a', skin: '#f4c098', hair: '#b98450', acc: 'scarf', hat: 'beanie' },
+    visits: [
+      { item: 'skeppsklocka', say: ['This clock hung in my father\'s boat. It kept time through every storm, until the last one.', 'Den här klockan hängde i pappas båt. Den gick rätt genom varje storm, ända till den sista.'], thanks: ['Tick, tock … like waves on the hull. Thank you.', 'Tick, tack … som vågor mot skrovet. Tack.'] },
+      { item: 'paraply', say: ['The wind at the harbour eats umbrellas. This one has fought bravely.', 'Vinden i hamnen äter paraplyer. Det här har kämpat tappert.'], thanks: ['Let the wind try again tomorrow.', 'Nu får vinden försöka igen i morgon.'] },
+      { item: 'radio', say: ['I listen to the shipping forecast every morning. Now it only crackles.', 'Jag lyssnar på sjörapporten varje morgon. Nu bara knastrar den.'], thanks: ['Fresh breeze, good visibility. A fine day for the boats.', 'Frisk bris och god sikt. En fin dag för båtarna.'] },
+    ],
+  },
+  bo: {
+    name: ['Sailor Bo', 'Sjömannen Bo'], home: 'segel', voice: 'lag',
+    look: { body: '#364e68', dark: '#1c2a3e', skin: '#ffe0c0', hair: '#3e2c2c', acc: 'beard', hat: 'cap' },
+    visits: [
+      { item: 'sextant', say: ['I found my way home by the stars with this. Now the arm will not move.', 'Jag hittade hem efter stjärnorna med den här. Nu går armen inte att röra.'], thanks: ['The North Star, right where it should be.', 'Polstjärnan, precis där den ska vara.'] },
+      { item: 'kompass', say: ['A sailor never trusts one compass. This was my second.', 'En sjöman litar aldrig på en enda kompass. Det här var min andra.'], thanks: ['Two true needles. I sleep better already.', 'Två rätta nålar. Jag sover redan bättre.'] },
+      { item: 'fiol', say: ['We played this on deck on long nights. Someone sat on it.', 'Vi spelade den här på däck under långa nätter. Någon satte sig på den.'], thanks: ['Tonight the inn gets a song.', 'I kväll får krogen en visa.'] },
+    ],
+  },
+  ruth: {
+    name: ['Customs officer Ruth', 'Tullaren Ruth'], home: 'tull', voice: 'mellan',
+    look: { body: '#7a4ca8', dark: '#3e2c2c', skin: '#ffe8d8', hair: '#56403a', acc: 'glasses', hat: 'postcap' },
+    visits: [
+      { item: 'spelur', say: ['A captain left this musical clock as payment in 1952. It has not played since.', 'En kapten lämnade det här speluret som betalning 1952. Det har inte spelat sedan dess.'], thanks: ['A waltz! Nobody in the office has heard it before.', 'En vals! Ingen på kontoret har hört den förut.'] },
+      { item: 'skrivmaskin', say: ['Every ship is written down here. The letter E has given up.', 'Varje skepp skrivs upp här. Bokstaven E har gett upp.'], thanks: ['E, e, e. The ledger is in order again.', 'E, e, e. Liggaren är i ordning igen.'] },
+      { item: 'kamera', say: ['I photograph every new ship. The last pictures came out all grey.', 'Jag fotograferar varje nytt skepp. De senaste bilderna blev helt grå.'], thanks: ['Smile, harbour!', 'Le, hamnen!'] },
+    ],
+  },
+  arvid: {
+    name: ['Shipwright Arvid', 'Varvsbyggaren Arvid'], home: 'varv', voice: 'lag',
+    look: { body: '#a46a3a', dark: '#7c4a2a', skin: '#f4c098', hair: '#d8d0c0', acc: 'moustache', hat: 'hat' },
+    visits: [
+      { item: 'fyrlykta', say: ['Before the lighthouse, this lamp hung on the pier. Svea says it should shine again.', 'Före fyren hängde den här lampan på piren. Svea säger att den ska lysa igen.'], thanks: ['The pier has its light back. The ferry will find home.', 'Piren har fått tillbaka sitt ljus. Färjan hittar hem.'] },
+      { item: 'jordglob', say: ['I mark every harbour our boats have reached. The globe has stopped turning.', 'Jag märker ut varje hamn som våra båtar har nått. Jordgloben har slutat snurra.'], thanks: ['There is still so much sea left.', 'Det finns så mycket hav kvar.'] },
+      { item: 'dockskap', say: ['I built this dollhouse for my granddaughter. The lights went out in the storm.', 'Jag byggde det här dockskåpet åt mitt barnbarn. Lamporna slocknade i stormen.'], thanks: ['She will see the windows from across the harbour.', 'Hon kommer att se fönstren från andra sidan hamnen.'] },
+    ],
+  },
 };
-export const PEOPLE_ORDER = ['elsa', 'otto', 'holm', 'berg', 'lina', 'maja', 'felix', 'ivar', 'nils', 'svea'];
+export const PEOPLE_ORDER = ['elsa', 'otto', 'holm', 'berg', 'lina', 'maja', 'felix', 'ivar', 'nils', 'svea', 'greta', 'bo', 'ruth', 'arvid'];
 // repliker när en bybo kommer igen efter sina tre berättelser
 export const AGAIN = [
   [['Me again! Something else broke. It always does.', 'Det är jag igen! Något annat gick sönder. Det gör det alltid.'], ['Good as new. Better, even.', 'Som ny. Bättre, till och med.']],
@@ -156,7 +197,7 @@ export const WINTER_GOAL = 5;
 // Veckans önskemål (rapportens s5): tre mål i veckan, valda ur listan efter veckans nummer. Pris i ordning: guldlim,
 // reservdel, guldlim. items = saker som räknas; utan items räknas det som id säger (state.js wishCount).
 export const WISHES = [
-  { id: 'klockor', n: 3, items: ['klocka', 'fickur'], text: ['Mend {0} clocks', 'Laga {0} klockor'] },
+  { id: 'klockor', n: 3, items: ['klocka', 'fickur', 'skeppsklocka', 'spelur'], text: ['Mend {0} clocks', 'Laga {0} klockor'] },
   { id: 'special', n: 2, text: ['Finish {0} special orders', 'Gör klart {0} specialbeställningar'] },
   { id: 'butik', n: 1, text: ['Light up a new shop on the lane', 'Tänd en ny butik på gatan'] },
   { id: 'lagningar', n: 10, text: ['Mend {0} things', 'Laga {0} saker'] },
@@ -192,6 +233,13 @@ export const SHOPS = [
   { id: 'musik', name: ['The Music Shop', 'Musikaffären'], need: 14, cost: 650, rare: 0, col: '#f6d050', roof: '#b8702a', sign: '#3e2c2c', about: ['Strings, horns and a piano in the window.', 'Strängar, horn och ett piano i fönstret.'] },
   { id: 'posten', name: ['The Post Office', 'Postkontoret'], need: 16, cost: 800, rare: 1, col: '#ff9a84', roof: '#c23e3a', sign: '#fff4dc', about: ['Letters, parcels and news from afar.', 'Brev, paket och nyheter långt bortifrån.'] },
   { id: 'fyren', name: ['The Lighthouse', 'Fyren'], need: 20, cost: 1100, rare: 2, col: '#fff4dc', roof: '#e8604c', sign: '#4e6e86', about: ['The light at the end of Tinker Lane.', 'Ljuset längst bort på Tinker Lane.'] },
+  // Hamnen (rapportens s2): en andra gata nedanför fyren, öppnas en butik i taget efter fyren
+  { id: 'sjobod', hamn: 1, name: ['The Boathouse', 'Sjöboden'], need: 22, cost: 1300, rare: 1, col: '#c23e3a', roof: '#3e2c2c', sign: '#fff4dc', about: ['Nets, oars and the smell of tar.', 'Nät, åror och doften av tjära.'] },
+  { id: 'fisk', hamn: 1, name: ['The Fishmonger', 'Fiskaffären'], need: 24, cost: 1500, rare: 0, col: '#a8e4f0', roof: '#364e68', sign: '#fff4dc', about: ['Herring on Fridays, gossip every day.', 'Sill på fredagar, skvaller varje dag.'] },
+  { id: 'segel', hamn: 1, name: ['The Sailmaker', 'Segelmakaren'], need: 26, cost: 1700, rare: 1, col: '#f2e0b8', roof: '#3a7c78', sign: '#3e2c2c', about: ['Canvas, rope and a sail for every boat.', 'Segelduk, rep och ett segel till varje båt.'] },
+  { id: 'tull', hamn: 1, name: ['The Customs House', 'Tullhuset'], need: 28, cost: 1900, rare: 1, col: '#e2c27e', roof: '#56321e', sign: '#fff4dc', about: ['Every ship that docks is written down here.', 'Varje skepp som lägger till skrivs upp här.'] },
+  { id: 'varv', hamn: 1, name: ['The Boatyard', 'Varvet'], need: 30, cost: 2200, rare: 1, col: '#6a8ea4', roof: '#2a1c1e', sign: '#f6d050', about: ['A new boat takes shape on the slipway.', 'En ny båt tar form på slipen.'] },
+  { id: 'krog', hamn: 1, name: ['The Anchor Inn', 'Krogen Ankaret'], need: 32, cost: 2600, rare: 2, col: '#86c04a', roof: '#386c2e', sign: '#fff4dc', about: ['Songs by the fire when the ferry comes in.', 'Sång vid brasan när färjan kommer in.'] },
 ];
 
 // ---------- dagens belöning: sju kort, ett per dag man spelar. En missad dag tar inte bort något ----------

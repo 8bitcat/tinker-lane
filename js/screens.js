@@ -141,13 +141,26 @@ export function drawLane(c, dt) {
   rect(c, 0, top, V.W, bot - top, PAL.rain1);
   rainfall(c, 0, top, V.W, bot - top, G.t, 0.35);
   const rowH = 86, n = SHOPS.length;
-  const contentH = (n + 1) * rowH + 30;
+  // Hamnen (rapportens s2): butikerna med hamn ligger ovanför fyren, med vatten, en brygga och en skylt emellan
+  const firstH = SHOPS.findIndex((q) => q.hamn), GAP = firstH >= 0 ? 30 : 0;
+  const contentH = (n + 1) * rowH + 30 + GAP;
   const off = scroll(c, 'lane', 0, top, V.W, bot - top, contentH);
+  const rowY = (i) => top + 20 + (n - 1 - i) * rowH + (firstH >= 0 && i < firstH ? GAP : 0) - off;
   // kullerstensgatan i mitten
   for (let yy = top - (off % 8) - 8, r = Math.floor(off / 8); yy < bot; yy += 8, r++) for (let xx = x + w / 2 - 16 + (r % 2) * 4; xx < x + w / 2 + 14; xx += 8) { rect(c, xx, yy, 7, 6, PAL.rain0); rect(c, xx, yy, 6, 5, PAL.rain3); rect(c, xx, yy, 6, 1, PAL.rain4); rect(c, xx + 5, yy + 1, 1, 4, PAL.rain2); }
+  if (firstH >= 0) {
+    // vattnet och bryggan bakom hamnens butiker
+    const h0 = Math.max(top, rowY(n - 1) - 20), h1 = Math.min(bot, rowY(firstH) + rowH + 4);
+    if (h1 > h0) {
+      rect(c, 0, h0, V.W, h1 - h0, PAL.rain0);
+      for (let yy = h0 + ((Math.floor(G.t * 6) + off) % 10); yy < h1; yy += 10) for (let xx = (yy * 7) % 23; xx < V.W; xx += 23) rect(c, xx, yy, 6, 1, PAL.rain2);
+      rect(c, x + w / 2 - 16, h0, 32, h1 - h0, PAL.wood3);
+      for (let yy = h0 - ((off) % 6); yy < h1; yy += 6) { if (yy < h0) continue; rect(c, x + w / 2 - 15, yy, 30, 4, PAL.wood2); rect(c, x + w / 2 - 15, yy, 30, 1, PAL.wood1); }
+    }
+  }
   // överst fyren, nederst verkstaden
   for (let i = n - 1; i >= -1; i--) {
-    const yy = top + 20 + (n - 1 - i) * rowH - off;
+    const yy = rowY(i);
     if (yy > bot || yy + rowH < top) continue;
     const left = i % 2 === 0, fx = left ? x + 6 : x + w - 102, ix = left ? x + 112 : x + 6, iw = w - 118;
     if (i === -1) {
@@ -175,13 +188,25 @@ export function drawLane(c, dt) {
       if (sh.rare) icon(c, 'rare', ix + iw - 22, yy + 16);
     } else { icon(c, 'lock', ix + iw - 20, yy + 4); para(c, L(['Opens after {0}.', 'Öppnar efter {0}.'], L(SHOPS[i - 1].name).toLowerCase()), ix + 6, yy + 22, iw - 12, { color: PAL.ink4 }); }
   }
+  if (firstH >= 0) {
+    // skylten mellan fyren och hamnen
+    const yb = rowY(firstH) + rowH - 6;
+    if (yb > top - 30 && yb < bot) {
+      const msg = S.open.fyren ? L(['The Harbour', 'Hamnen']) : L(['The Harbour · opens when the lighthouse shines', 'Hamnen · öppnar när fyren lyser']);
+      const bw = textW(msg) + 30; panel(c, V.W / 2 - bw / 2, yb + 4, bw, 18, 'wood');
+      // ett litet ankare i pixlar
+      const ax = V.W / 2 - bw / 2 + 8, ay = yb + 7;
+      rect(c, ax + 3, ay, 2, 10, PAL.brass1); rect(c, ax, ay + 2, 8, 2, PAL.brass1); rect(c, ax, ay + 8, 2, 3, PAL.brass1); rect(c, ax + 6, ay + 8, 2, 3, PAL.brass1); rect(c, ax + 1, ay + 10, 6, 2, PAL.brass1); disc(c, ax + 4, ay - 1, 1.5, PAL.brass1);
+      text(c, msg, ax + 13, yb + 9, { color: PAL.paper });
+    }
+  }
   endScroll(c);
   // Vinterveckan: en skylt överst på gatan med hur många vintersaker som är lagade
   if (snowing()) {
     const n = Math.min(WINTER_GOAL, S.winterN | 0), msg = S.winterPrize ? L(['Winter week: the winter lantern is lit!', 'Vinterveckan: vinterlyktan lyser!']) : L(['Winter week: {0}/{1} winter things mended', 'Vinterveckan: {0}/{1} vintersaker lagade'], n, WINTER_GOAL);
     const bw = textW(msg) + 16; panel(c, V.W / 2 - bw / 2, top + 4, bw, 15, 'brass'); text(c, msg, V.W / 2, top + 8, { align: 'c', color: PAL.ink0 });
   }
-  if (!G.data?.scrolled) { G.data = { ...(G.data || {}), scrolled: 1 }; scrollTo('lane', Math.max(0, (n - 1 - S.shopIdx) * rowH - 40)); }
+  if (!G.data?.scrolled) { G.data = { ...(G.data || {}), scrolled: 1 }; scrollTo('lane', Math.max(0, (n - 1 - Math.min(S.shopIdx, n - 1)) * rowH + (firstH >= 0 && S.shopIdx < firstH ? GAP : 0) - 40)); }
 }
 function doRenovate() {
   const sh = renovate();

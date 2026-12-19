@@ -60,7 +60,8 @@ function nextVisit(p, seed) {
   const n = S.visits[p] | 0, P = PEOPLE[p];
   if (n < P.visits.length) return { p, item: P.visits[n].item, v: n };
   const items = Object.keys(ITEM_INFO).filter((it) => !ITEM_INFO[it].winter && canFix(it) && (!ITEM_INFO[it].glue || S.glue > 0));
-  return { p, item: items[(seed + n) % items.length] || 'klocka', v: n };
+  // olika bybor får olika saker samma dag (förut kom alla med samma sak när de hade lika många besök)
+  return { p, item: items[(seed + n + PEOPLE_ORDER.indexOf(p) * 5) % items.length] || 'klocka', v: n };
 }
 // betalningen: sakens pris + 5 mynt per öppen butik, och dubbelt för dagens specialbeställning
 export const payFor = (cust) => Math.round(((ITEM_INFO[cust.item]?.pay || 40) + 5 * openShops()) * (cust.special ? 1.5 : 1));
