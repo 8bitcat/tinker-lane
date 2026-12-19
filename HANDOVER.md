@@ -1,44 +1,46 @@
-# Tinker Lane – överlämning
+# Tinker Lane (Fix It Shop) – överlämning
 
-Uppdaterad 2026-12-19 av sessionen «Tinker Lane väckt» (rapporten och alla 34 förslag).
+Uppdaterad 2026-12-19 kl. 21 av sessionen kingensdator-lucky-tarjan, uppdraget «Bygg om Fix It Shop» (start-1797699858345.txt).
 
 ## Läget nu
-Inget arbete pågår, och inga loopar, vakter eller köjobb körs. Det enda som återstår är att Apple granskar.
+- **1.2 (bygge 4)** väntar fortfarande på App Review (WAITING_FOR_REVIEW, inskick `692e7605`). Den dras inte tillbaka.
+- **Bygget 1.3 (5)** är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. Det har Stationen, 15 språk, Game Center (plugin + rättighet) och djuplänken till Stationen.
+- **Självuppdateringar:** 1.0.12 (Stationen: E1–E4, E6) och 1.0.13 (15 språk) är ute.
+- **Game Center** är skapat i ASC: 14 prestationer och 3 topplistor på 15 språk, med bilder (`asc/asc-gamecenter.mjs`). Bilderna laddades upp under kvällen, långsamt på grund av tornets ASC-paus.
+- **Köpen (E4)** och **eventet «Stationen öppnar» (E5, `station26`)** skapas i ASC av en kedja som körs efter Game Center.
+  - Kolla med `node asc/asc-iap.mjs lista` och `node asc/asc-event.mjs lage`.
+  - Saknas något: kör `node asc/asc-iap.mjs allt`, `node asc/asc-event.mjs skapa station26` och `node asc/asc-event.mjs bilder station26 app/store/event/station26`.
 
-## Klart
-- **Rapport:** https://kingensdator.taildec823.ts.net/rapport/tinker-lane/ (källa `D:\GamesProjects\kontrolltorn\app\rapporter\tinker-lane\index.html`). Alla förslag är bockade: framsteg 34/34. p7 hoppades över eftersom det ändrar priset på ett köp som redan är ute.
-- **1.2 (bygge 4)** är inskickat till App Review med AFTER_APPROVAL, inskick `692e7605`.
-  - Nytt namn (NAMNVAL): «Fix It Shop: Cozy Repair Game» på en-US och sv.
-  - Undertitel på en: «Restoration story simulator». sv behåller «Mysig lagningsverkstad».
-  - Nya butiksbilder med rubrik görs med `tools/storebilder.mjs`.
-  - TestFlight: IN_BETA_TESTING, Carl INSTALLED.
-  - Likhetskollen gav högst 22 %.
-- **In-App Event «Vinterveckan på gatan»:** id `6849453812`, inskick `1399d849`. Publiceras 20 dec och pågår 21 dec–7 jan. Verktyget är `asc/asc-event.mjs` och bilderna görs med `tools/event-bilder.mjs`.
-- **Självuppdateringar** (`tools/slapp.mjs`), alla bekräftade på Pages:
+## Nästa steg (i den här ordningen)
+1. **Eventet station26:** när bilderna står COMPLETE (`asc-event.mjs lage`), kör `node asc/asc-event.mjs skicka station26`. Det granskas för sig och visas från 21 dec.
+2. **När 1.2 är godkänd** (inte före, och 1.2 dras inte tillbaka):
+   1. `node asc/asc-app.mjs nyversion 1.3`, sedan `info` (namn och undertitel på 15 språk) och `version` (texter och «Nyheter i versionen» på 15 språk).
+   2. `node asc/asc-app.mjs bilder` laddar upp 15 språk × 18 bilder ur `app/store/skarmbilder/<spelspråk>/`. Det tar tid, så kör det i bakgrunden.
+   3. Koppla bygge 5: `node asc/asc-app.mjs bygge` (läs funktionen först). Kör sedan `granskning`.
+   4. `node asc/asc-gamecenter.mjs koppla 1.3`.
+   5. Kör inskickskollen och bocka av mot `D:\GamesProjects\APPLE-FEL.md`.
+   6. Skicka in med AFTER_APPROVAL, och lägg de fyra nya köpen (`inAppPurchaseVersion`) i samma reviewSubmission som 1.3. Se `skicka` i asc-app.mjs och APPSTORE-AUTOMATION.md.
+3. **E6:** när 1.3 är ute, kör pushen «Ny värld öppen!» till spelare som slutat:
+   - först torrt: `POST /test/nyvarld {nyckel, torr: true}` mot tinkerlane-servern;
+   - sedan på riktigt.
+   - Nyckeln läses från `C:/Users/palss/.secrets/tinkerlane-test.txt` och skrivs aldrig ut.
+4. **PPO-test** av ikon och skärmbilder (bonus): görs när en version är godkänd, med `asc-ppo.mjs` kopierad från Santa Surfer.
 
-  | Version | Innehåll |
-  |---|---|
-  | 1.0.7 | Veckans önskemål |
-  | 1.0.8 | Stjärnor och dricks, boken «Lagade saker» |
-  | 1.0.9 | Åtta nya saker |
-  | 1.0.10 | Hälsa på kompisar och ge guldlim i gåva (servern deployad, version 727a29b9) |
-  | 1.0.11 | Hamnen: sex butiker, fyra bybor, fyra saker |
-
-- **Servern** skickar nu rätt pushtext för vänner. Innan kom texten från ett annat spel.
-
-## Väntar på
-- **Apple:** granskning av 1.2 (692e7605) och av eventet (1399d849).
-
-## Nästa steg när tornet väcker mig
-1. När 1.2 är godkänd: starta ett PPO-test där de nya butiksbilderna testas mot de gamla (förslag p5). Det kräver en godkänd version.
-2. Kolla att eventet går live den 20 dec.
-3. Blir något avvisat: läs Apples svar, rätta och skicka in igen enligt `D:\GamesProjects\APPLE-FEL.md`.
+## Klart i det här uppdraget
+| Del | Vad | Bevis |
+|---|---|---|
+| Grundregel 15 språk | spelet, butikstexter, skärmbilder, Game Center, köp och event på en, sv, da, de, es, fi, fr, it, nb, nl, pl, pt, cs, tr och id | `tools/sprak.mjs` → «saknade tecken: inga», `tools/sprakkoll.mjs` OK på alla |
+| E1 Stationen | sex butiker, kravet stiger från 34 till 45 lagningar | 1.0.12, `tools/stationsprov.mjs` 0 fel på 8 språk |
+| E2 | fyra bybor med tre berättelser var | 1.0.12 |
+| E3 | fem saker, fyra samlingar med pris och pokal, ny inredning | 1.0.12, stegprov `--drag` 0 fel |
+| E4 | fyra köp (10/29/39/249 kr); gamla priser orörda | `asc/asc-iap.mjs`, granskningsbild `app/store/iap/granskning.jpg` |
+| E5 | 14 prestationer, 3 topplistor, eventet station26 | `asc/asc-gamecenter.mjs`, `asc/asc-event.mjs`, `tools/event-station.mjs` |
+| E6 | NYTT-märken, rutan «Nytt på Tinker Lane», pushen «Ny värld öppen!» (servern f679e931), Nyheter i versionen på 15 språk | `server/test.mjs` |
 
 ## Öppna frågor
-- Påminnelsen «kom tillbaka efter 3 dagar» är avstängd, eftersom cron behövs och servern ska hålla sig på gratisnivån. Den kan slås på bara om Carl säger ja till en ny kostnad.
-- `server/test.mjs` misslyckas därför på just det testet. Det är väntat och inget fel.
+- Påminnelsen «kom tillbaka efter 3 dagar» är avstängd. Den behöver cron, och servern ska hålla sig på gratisnivån. Den slås på bara om Carl säger ja till en ny kostnad. `server/test.mjs` misslyckas därför på just det testet, och det är väntat.
 
 ## Bevis
-- BESLUT.md har en rad per del, med versioner och prov.
-- Git: taggarna v1.0.7–v1.0.11, och commiten 40f3e9e är den senaste före den här filen.
-- Prov: `tools/guideprov.mjs` och `tools/stegprov` (med `--drag`) gav 0 fel per version, liksom spelprovet.
+- BESLUT.md har en del per steg.
+- Git: 507f8ad (Stationen), b463ae6 (språken och servern), 31f0818 (typsnittet, Game Center och köpen), e53d0a6 (1.0.13), 08662be (eventet).
+- Bygget: `bygg-1.3.log` (VALID, bygge c3763085).
