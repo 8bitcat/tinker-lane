@@ -63,3 +63,11 @@
 - Bilderna (tools/event-bilder.mjs) är utsnitt ur spelets egen grafik i 1×, förstorade ×6 och ×10 utan text: verkstaden med
   vinterlyktan i fönstret och en snöglob på bänken. Verktyget: asc/asc-event.mjs (högst ett anrop per 3 s, respekterar asc-paus).
 - Händelsen gick att skicka i ett eget inskick (1399d849) fast 1.2 redan väntar på granskning.
+
+## 2026-12-19 – 1.0.7 Veckans önskemål (rapportens s5)
+- Tre mål i veckan (måndag–söndag) väljs efter veckans nummer bland de mål som går att nå med spelarens verktyg: klockor,
+  specialbeställningar, en ny butik, tio lagningar, leksaker, musiksaker, lampor/kameror eller tre öppna dagar.
+- Rekommenderat val för priserna: guldlim, reservdel, guldlim (rapporten sa «reservdel eller guldlim»). Priset ges direkt.
+- Rutan visas själv en gång i veckan från dag 3 efter guiden, och finns under Mer → Veckans önskemål (x/3).
+- Händelser: onskan_visad, onskan_oppnad, onskan_<mål>, onskan_alla.
+- Prov: eget önskemålsprov (tre klockor ger priset, ny vecka ger nya mål), spelprov 4 dagar och guideprov. 0 fel.
