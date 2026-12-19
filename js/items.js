@@ -47,6 +47,9 @@ export const PARTS = {
   strang: (c, x, y, tray) => { if (tray) { for (let a = 0; a < 16; a++) px(c, x + Math.cos(a / 2.5) * 6, y + Math.sin(a / 2.5) * 6, P.brass1); disc(c, x, y, 2, P.brass2); return; } line(c, x, y - 30, x, y + 30, P.brass0); },
   knappoga: (c, x, y) => { ball(c, x, y, 3, P.ink1); px(c, x - 1, y - 1, P.grey1); px(c, x + 1, y + 1, P.grey1); },
   nal_gammal: (c, x, y) => { line(c, x, y - 6, x + 1, y + 6, P.grey2, 2); },
+  // skrivmaskinens typarm: böjd och hel
+  typarm_bojd: (c, x, y) => { line(c, x - 8, y + 8, x - 1, y - 1, P.ink0, 3); line(c, x - 1, y - 1, x + 7, y + 2, P.ink0, 3); line(c, x - 8, y + 8, x - 1, y - 1, P.grey2); line(c, x - 1, y - 1, x + 7, y + 2, P.grey2); rect(c, x + 6, y, 4, 4, P.ink1); },
+  typarm: (c, x, y) => { line(c, x - 8, y + 8, x + 6, y - 6, P.ink0, 3); line(c, x - 8, y + 8, x + 6, y - 6, P.grey0); rect(c, x + 5, y - 9, 5, 5, P.ink0); rect(c, x + 6, y - 8, 3, 3, P.brass1); },
 };
 
 // ---------- sakerna ----------
@@ -327,6 +330,205 @@ export const ITEMS = {
       { t: 'putsa', area: [20, 10, 56, 78], n: 3 },
     ],
   },
+  // ---------- rapportens s3: åtta nya saker ----------
+  skrivmaskin: {
+    body(c, o, x, y, t) {
+      // pappersrullen med ett ark, sedan kroppen i svart lack med tangentrader
+      rect(c, x + 14, y + 18, 68, 10, P.ink0); rect(c, x + 15, y + 19, 66, 8, P.grey3); rect(c, x + 15, y + 19, 66, 2, P.grey1);
+      ball(c, x + 12, y + 23, 4, P.grey1); ball(c, x + 84, y + 23, 4, P.grey1);
+      rect(c, x + 28, y + 4, 40, 16, P.ink0); rect(c, x + 29, y + 5, 38, 15, P.paper);
+      if (o.fixed) for (let i = 0; i < 3; i++) rect(c, x + 32, y + 8 + i * 3, 18 + ((i * 7) % 12), 1, P.ink2);
+      rect(c, x + 8, y + 30, 80, 56, P.ink0); rect(c, x + 9, y + 31, 78, 54, P.ink1); rect(c, x + 9, y + 31, 78, 2, P.grey3); rect(c, x + 9, y + 82, 78, 3, P.black);
+      rect(c, x + 34, y + 33, 28, 4, P.brass2); rect(c, x + 35, y + 34, 10, 1, P.brass0);
+      for (let r = 0; r < 4; r++) for (let i = 0; i < 8; i++) {
+        const kx = x + 16 + r * 3 + i * 8, ky = y + 52 + r * 8;
+        if (r === 3) { rect(c, x + 30, ky, 36, 5, P.ink0); rect(c, x + 31, ky, 34, 4, P.grey1); break; }
+        ball(c, kx + 3, ky + 2, 3, P.grey0);
+      }
+    },
+    inner(c, o, x, y, t) {
+      rect(c, x + 16, y + 34, 64, 16, P.black);
+      for (let i = 0; i < 9; i++) { const a = -0.6 + i * 0.15; line(c, x + 48 + Math.cos(a - 1.57) * 4, y + 48, x + 48 + Math.cos(a - 1.57) * 22, y + 48 + Math.sin(a - 1.57) * 12, P.grey1); }
+      disc(c, x + 48, y + 48, 3, P.brass2);
+    },
+    cover(c, o, x, y) { rect(c, x + 14, y + 33, 68, 18, P.ink0); rect(c, x + 15, y + 34, 66, 16, P.ink1); rect(c, x + 15, y + 34, 66, 2, P.grey3); rect(c, x + 34, y + 38, 28, 6, P.brass2); rect(c, x + 35, y + 39, 26, 1, P.brass0); },
+    grab: [14, 33, 68, 18],
+    fixedFx(c, o, x, y, t) { if (Math.sin(t * 7) > 0.7) { rect(c, x + 80, y + 2, 2, 6, P.lamp1); rect(c, x + 78, y + 4, 6, 2, P.lamp1); } },
+    steps: [
+      { t: 'putsa', area: [8, 30, 80, 56], n: 4 },
+      { t: 'skruv', pts: [[20, 42], [76, 42]] },
+      { t: 'lossa' },
+      { t: 'ta_ur', part: 'typarm_bojd', at: [62, 42] },
+      { t: 'satt_i', part: 'typarm', at: [62, 42] },
+      { t: 'olja', pts: [[48, 47]] },
+    ],
+  },
+  grammofon: {
+    body(c, o, x, y, t) {
+      // lådan i valnöt, skivan, armen och den stora tratten i mässing
+      rect(c, x + 6, y + 60, 60, 28, P.ink0); rect(c, x + 7, y + 61, 58, 26, P.wood2); rect(c, x + 7, y + 61, 58, 2, P.wood1); rect(c, x + 7, y + 84, 58, 3, P.wood3);
+      rect(c, x + 12, y + 66, 48, 16, P.wood3); rect(c, x + 13, y + 67, 46, 1, P.wood1);
+      ellipse(c, x + 34, y + 58, 26, 7, P.ink0); ellipse(c, x + 34, y + 58, 25, 6, P.black);
+      const rot = o.fixed ? t * 4 : 0; for (let i = 0; i < 3; i++) px(c, x + 34 + Math.cos(rot + i * 2.1) * 16, y + 58 + Math.sin(rot + i * 2.1) * 4, P.grey3);
+      ellipse(c, x + 34, y + 58, 6, 2, P.red1);
+      rect(c, x + 64, y + 64, 6, 4, P.ink0); line(c, x + 70, y + 66, x + 78, y + 72, P.ink0, 3); line(c, x + 70, y + 66, x + 78, y + 72, P.brass2); ball(c, x + 79, y + 74, 3, P.wood1);
+      line(c, x + 56, y + 56, x + 60, y + 40, P.ink0, 4); line(c, x + 56, y + 56, x + 60, y + 40, P.brass2, 2);
+      // tratten
+      for (let i = 0; i < 8; i++) { const r = 3 + i * 2.6; ellipse(c, x + 60 + i * 1.8, y + 40 - i * 3.4, r + 1, r * 0.55 + 1, P.ink0); }
+      for (let i = 0; i < 8; i++) { const r = 3 + i * 2.6; ellipse(c, x + 60 + i * 1.8, y + 40 - i * 3.4, r, r * 0.55, i % 2 ? P.brass1 : P.brass2); }
+      ellipse(c, x + 74, y + 12, 22, 11, P.ink0); ellipse(c, x + 74, y + 12, 21, 10, P.brass2); ellipse(c, x + 74, y + 13, 16, 6, P.lamp4); ellipse(c, x + 67, y + 8, 5, 2, P.brass0);
+    },
+    inner(c, o, x, y, t) { rect(c, x + 12, y + 66, 48, 16, P.ink1); gear(c, x + 24, y + 74, 6, P.brass1, 8, -1, o.fixed ? t * 2 : 0); gear(c, x + 48, y + 74, 5, P.brass2, 7, -1, o.fixed ? -t * 2.4 : 0); },
+    cover(c, o, x, y) { rect(c, x + 12, y + 66, 48, 16, P.ink0); rect(c, x + 13, y + 67, 46, 14, P.wood1); rect(c, x + 13, y + 67, 46, 2, P.wood0); rect(c, x + 30, y + 72, 12, 4, P.brass2); },
+    grab: [12, 66, 48, 16],
+    fixedFx(c, o, x, y, t) { notes(c, x + 74, y + 12, t); },
+    steps: [
+      { t: 'putsa', area: [52, 0, 44, 44], n: 3 },
+      { t: 'skruv', pts: [[16, 74], [56, 74]] },
+      { t: 'lossa' },
+      { t: 'ta_ur', part: 'fjader_trasig', at: [36, 74] },
+      { t: 'satt_i', part: 'fjader', at: [36, 74] },
+      { t: 'olja', pts: [[24, 74], [48, 74]] },
+      { t: 'stam', kind: 'ton' },
+    ],
+  },
+  jordglob: {
+    body(c, o, x, y, t) {
+      // foten, meridianringen i mässing och klotet med länder som snurrar när det är lagat
+      rect(c, x + 30, y + 84, 36, 6, P.ink0); rect(c, x + 31, y + 85, 34, 4, P.wood2); rect(c, x + 31, y + 85, 34, 1, P.wood1);
+      rect(c, x + 45, y + 74, 6, 11, P.ink0); rect(c, x + 46, y + 74, 4, 11, P.wood1);
+      ball(c, x + 48, y + 42, 30, P.sky1); disc(c, x + 48, y + 42, 28, P.sky1);
+      const off = o.fixed ? t * 10 : 6;
+      for (const [lx, ly, w, h] of [[0, -16, 14, 8], [10, -4, 10, 14], [26, -12, 12, 10], [36, 6, 8, 12], [-12, 8, 10, 8]]) {
+        const cx = ((lx + off) % 56 + 56) % 56 - 28;
+        if (Math.abs(cx) + w / 2 > 26) continue;
+        const sq = Math.cos(cx / 28 * 1.4);
+        ellipse(c, x + 48 + cx, y + 42 + ly, Math.max(1, w / 2 * sq), h / 2, P.grn1); px(c, x + 48 + cx - 1, y + 42 + ly - 1, P.grn0);
+      }
+      disc(c, x + 38, y + 30, 5, 'rgba(255,255,255,0.35)');
+      // ringen
+      for (let a = -2.4; a < 2.4; a += 0.05) { rect(c, x + 48 + Math.sin(a) * 34, y + 42 - Math.cos(a) * 34, 2, 2, P.ink0); }
+      for (let a = -2.4; a < 2.4; a += 0.05) { px(c, x + 48 + Math.sin(a) * 34, y + 42 - Math.cos(a) * 34, P.brass1); }
+      rect(c, x + 46, y + 6, 4, 4, P.ink0); rect(c, x + 47, y + 7, 2, 2, P.brass0); rect(c, x + 46, y + 74, 4, 3, P.brass2);
+      if (!o.fixed) { line(c, x + 30, y + 22, x + 38, y + 34, P.ink2); line(c, x + 38, y + 34, x + 34, y + 44, P.ink2); }
+    },
+    fixedFx(c, o, x, y, t) { if (Math.sin(t * 5) > 0.5) { px(c, x + 22, y + 18, P.lamp0); px(c, x + 76, y + 28, P.lamp0); } },
+    steps: [
+      { t: 'skruv', pts: [[48, 8], [48, 76]] },
+      { t: 'olja', pts: [[48, 8], [48, 76]] },
+      { t: 'putsa', area: [18, 12, 60, 60], n: 4 },
+    ],
+  },
+  spegel: {
+    body(c, o, x, y, t) {
+      // en bordsspegel: ram i förgyllt trä på en fot med två vridtappar
+      rect(c, x + 18, y + 84, 60, 6, P.ink0); rect(c, x + 19, y + 85, 58, 4, P.wood2); rect(c, x + 19, y + 85, 58, 1, P.wood1);
+      for (const sx of [16, 76]) { rect(c, x + sx, y + 40, 4, 46, P.ink0); rect(c, x + sx + 1, y + 40, 2, 45, P.wood1); }
+      ellipse(c, x + 48, y + 44, 27, 36, P.ink0); ellipse(c, x + 48, y + 44, 26, 35, P.brass2); ellipse(c, x + 48, y + 44, 23, 32, P.brass1);
+      ellipse(c, x + 48, y + 44, 20, 29, P.ink1); ellipse(c, x + 48, y + 44, 19, 28, o.fixed ? P.sky0 : P.grey1);
+      if (o.fixed) { line(c, x + 38, y + 26, x + 46, y + 18, P.white, 2); line(c, x + 40, y + 34, x + 52, y + 22, P.white); ellipse(c, x + 52, y + 56, 8, 10, '#c4e8ee'); }
+      else for (let i = 0; i < 5; i++) disc(c, x + 38 + (i * 13) % 22, y + 28 + (i * 17) % 34, 3, P.grey2);
+      for (const sx of [18, 78]) { ball(c, x + sx, y + 44, 3, P.brass2); }
+      rect(c, x + 46, y + 8, 4, 3, P.brass0);
+    },
+    fixedFx(c, o, x, y, t) { const k = (t * 0.5) % 1; c.save(); c.globalAlpha = 0.6 * Math.sin(k * Math.PI); line(c, x + 32 + k * 30, y + 64 - k * 40, x + 38 + k * 30, y + 58 - k * 40, P.white, 2); c.restore(); },
+    steps: [
+      { t: 'skruv', pts: [[18, 44], [78, 44]] },
+      { t: 'olja', pts: [[18, 44], [78, 44]] },
+      { t: 'putsa', area: [30, 16, 36, 56], n: 5 },
+    ],
+  },
+  cykelklocka: {
+    body(c, o, x, y, t) {
+      // klämman runt styret, sedan klockans kupa och tummen
+      rect(c, x + 6, y + 70, 84, 10, P.ink0); rect(c, x + 7, y + 71, 82, 8, P.grey2); rect(c, x + 7, y + 71, 82, 2, P.grey0);
+      rect(c, x + 40, y + 62, 16, 20, P.ink0); rect(c, x + 41, y + 63, 14, 18, P.grey1);
+      const shake = o.fixed && Math.sin(t * 30) > 0.6 ? 1 : 0;
+      ball(c, x + 48 + shake, y + 40, 28, o.fixed ? P.grey0 : P.grey1);
+      ellipse(c, x + 48 + shake, y + 62, 30, 6, P.ink0); ellipse(c, x + 48 + shake, y + 61, 28, 4, o.fixed ? P.grey1 : P.grey2);
+      disc(c, x + 38 + shake, y + 26, 6, P.white); rect(c, x + 34 + shake, y + 22, 3, 2, P.white);
+      if (!o.fixed) for (let i = 0; i < 5; i++) rect(c, x + 28 + (i * 11) % 38, y + 32 + (i * 7) % 20, 3, 2, '#a0583a');
+      rect(c, x + 74, y + 54, 14, 8, P.ink0); rect(c, x + 75, y + 55, 12, 6, P.red1); rect(c, x + 75, y + 55, 12, 1, P.red0);
+      rect(c, x + 46, y + 10, 4, 4, P.ink0); rect(c, x + 47, y + 11, 2, 2, P.grey0);
+    },
+    fixedFx(c, o, x, y, t) { if (Math.sin(t * 6) > 0.3) for (const [dx, dy] of [[-30, -6], [30, -10], [-26, 8], [28, 6]]) rect(c, x + 48 + dx, y + 40 + dy, 3, 1, P.lamp1); },
+    steps: [
+      { t: 'knacka', pts: [[30, 40], [66, 46]] },
+      { t: 'skruv', pts: [[48, 12]] },
+      { t: 'olja', pts: [[80, 58]] },
+      { t: 'stam', kind: 'ton' },
+    ],
+  },
+  kaffekvarn: {
+    body(c, o, x, y, t) {
+      // lådan i bok med en liten låda, skålen i mässing och veven
+      rect(c, x + 18, y + 40, 60, 48, P.ink0); rect(c, x + 19, y + 41, 58, 46, P.wood1); rect(c, x + 19, y + 41, 58, 2, P.wood0); rect(c, x + 19, y + 84, 58, 3, P.wood2);
+      rect(c, x + 26, y + 66, 44, 14, P.ink0); rect(c, x + 27, y + 67, 42, 12, P.wood2); rect(c, x + 44, y + 71, 8, 3, P.brass1);
+      ellipse(c, x + 48, y + 40, 26, 6, P.ink0); ellipse(c, x + 48, y + 39, 24, 5, P.brass2);
+      const a = o.fixed ? t * 5 : 0.6;
+      rect(c, x + 46, y + 18, 4, 20, P.ink0); rect(c, x + 47, y + 18, 2, 20, P.grey1);
+      line(c, x + 48, y + 18, x + 48 + Math.cos(a) * 20, y + 18 + Math.sin(a) * 5, P.ink0, 3); line(c, x + 48, y + 18, x + 48 + Math.cos(a) * 20, y + 18 + Math.sin(a) * 5, P.grey1);
+      ball(c, x + 48 + Math.cos(a) * 20, y + 14 + Math.sin(a) * 5, 4, P.wood2);
+      ball(c, x + 48, y + 18, 3, P.brass1);
+    },
+    inner(c, o, x, y, t) { rect(c, x + 24, y + 46, 48, 16, P.wood3); gear(c, x + 40, y + 54, 7, P.grey1, 10, -1, o.fixed ? t * 3 : 0); gear(c, x + 58, y + 54, 5, P.brass2, 8, -1, o.fixed ? -t * 4 : 0); for (let i = 0; i < 6; i++) px(c, x + 30 + i * 6, y + 60, P.wood4); },
+    cover(c, o, x, y) { rect(c, x + 24, y + 46, 48, 16, P.ink0); rect(c, x + 25, y + 47, 46, 14, P.wood2); rect(c, x + 25, y + 47, 46, 2, P.wood1); },
+    grab: [24, 46, 48, 16],
+    fixedFx(c, o, x, y, t) { steam(c, x + 70, y + 64, t); },
+    steps: [
+      { t: 'skruv', pts: [[28, 54], [68, 54]] },
+      { t: 'lossa' },
+      { t: 'ta_ur', part: 'kugge_trasig', at: [40, 54] },
+      { t: 'satt_i', part: 'kugge', at: [40, 54] },
+      { t: 'olja', pts: [[48, 18]] },
+      { t: 'putsa', area: [18, 36, 60, 52], n: 3 },
+    ],
+  },
+  dockskap: {
+    body(c, o, x, y, t) {
+      // ett litet hus i två våningar med tak, fönster som tänds och en dörr
+      for (let i = 0; i < 12; i++) rect(c, x + 48 - 4 - i * 3.6, y + 8 + i * 2, 8 + i * 7.2, 2, P.ink0);
+      for (let i = 0; i < 11; i++) rect(c, x + 48 - 3 - i * 3.5, y + 9 + i * 2, 6 + i * 7, 2, i % 3 === 0 ? P.red2 : P.red1);
+      rect(c, x + 10, y + 32, 76, 56, P.ink0); rect(c, x + 11, y + 33, 74, 54, P.rose1); rect(c, x + 11, y + 33, 74, 2, P.rose0); rect(c, x + 11, y + 58, 74, 2, P.rose2);
+      for (const [wx, wy] of [[20, 38], [58, 38], [20, 64]]) {
+        rect(c, x + wx, y + wy, 16, 14, P.ink0); rect(c, x + wx + 1, y + wy + 1, 14, 12, o.fixed ? P.lamp1 : P.rain2);
+        rect(c, x + wx + 7, y + wy + 1, 1, 12, P.ink0); rect(c, x + wx + 1, y + wy + 6, 14, 1, P.ink0);
+        if (o.fixed) rect(c, x + wx + 2, y + wy + 2, 4, 3, P.lamp0);
+      }
+      rect(c, x + 58, y + 64, 16, 23, P.ink0); rect(c, x + 59, y + 65, 14, 22, P.wood2); px(c, x + 70, y + 76, P.brass1);
+      if (!o.fixed) { rect(c, x + 12, y + 46, 6, 2, P.wood3); line(c, x + 84, y + 40, x + 80, y + 50, P.ink2); }
+    },
+    fixedFx(c, o, x, y, t) { for (const [wx, wy] of [[28, 45], [66, 45], [28, 71]]) glow(c, x + wx, y + wy, 12 + Math.sin(t * 3 + wx) * 1.5, P.lamp0, 0.9); },
+    steps: [
+      { t: 'knacka', pts: [[16, 46], [82, 44]] },
+      { t: 'skruv', pts: [[14, 36], [82, 36]] },
+      { t: 'loda', wires: [{ from: [22, 82], to: [34, 72] }] },
+      { t: 'putsa', area: [10, 8, 76, 80], n: 4 },
+    ],
+  },
+  snurra: {
+    body(c, o, x, y, t) {
+      // en snurra i trä med färgade band; den snurrar och lutar lite när den är lagad
+      const sp = o.fixed ? t * 12 : 0, tilt = o.fixed ? Math.sin(t * 2) * 2 : 4;
+      rect(c, x + 46 + tilt * 0.5, y + 8, 4, 16, P.ink0); rect(c, x + 47 + tilt * 0.5, y + 9, 2, 15, P.wood1);
+      ellipse(c, x + 48 + tilt * 0.3, y + 26, 18, 5, P.ink0); ellipse(c, x + 48 + tilt * 0.3, y + 25, 17, 4, P.wood0);
+      for (let i = 0; i < 9; i++) {
+        const w = 34 - i * 3.4, yy = y + 28 + i * 6, cx = x + 48 + tilt * (0.2 + i * 0.1);
+        rect(c, cx - w - 1, yy, w * 2 + 2, 7, P.ink0);
+        const cols = [P.red1, P.lamp1, P.teal1, P.plum1], k = (Math.floor(sp) + i) % 4;
+        rect(c, cx - w, yy, w * 2, 6, cols[k]); rect(c, cx - w, yy, w * 0.5, 6, 'rgba(255,248,236,0.35)');
+      }
+      rect(c, x + 46 + tilt, y + 82, 4, 6, P.ink0); rect(c, x + 47 + tilt, y + 82, 2, 5, P.grey1);
+      if (!o.fixed) { line(c, x + 30, y + 34, x + 38, y + 48, P.ink0); line(c, x + 60, y + 40, x + 66, y + 34, P.ink0); }
+    },
+    fixedFx(c, o, x, y, t) { for (let i = 0; i < 3; i++) { const a = t * 6 + i * 2.1; px(c, x + 48 + Math.cos(a) * 40, y + 50 + Math.sin(a) * 8, P.lamp0); } },
+    steps: [
+      { t: 'knacka', pts: [[34, 42], [62, 38]] },
+      { t: 'olja', pts: [[48, 86]] },
+      { t: 'putsa', area: [12, 24, 72, 60], n: 4 },
+    ],
+  },
+
 };
 
 // porslinsbitarna: saken ritas på en egen canvas och skärs i bitar längs polygonerna (cachas per sak)

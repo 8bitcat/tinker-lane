@@ -34,6 +34,14 @@ export const ITEM_INFO = {
   snoglob: { name: ['Snow globe', 'Snöglob'], fel: ['Cloudy, and the base is loose', 'Grumlig, och foten har lossnat'], tools: [], pay: 55, winter: 1 },
   julgransfot: { name: ['Christmas tree stand', 'Julgransfot'], fel: ['Bent and rusty', 'Bucklig och rostig'], tools: ['hammare'], pay: 60, winter: 1 },
   vas: { name: ['Vase', 'Vas'], fel: ['Smashed to pieces', 'Krossad i bitar'], tools: ['guldlim'], pay: 70, glue: 1 },
+  skrivmaskin: { name: ['Typewriter', 'Skrivmaskin'], fel: ['A type bar is bent', 'En typarm har böjts'], tools: [], pay: 55 },
+  grammofon: { name: ['Gramophone', 'Grammofon'], fel: ['The spring motor is broken', 'Fjädermotorn har gått sönder'], tools: ['stamgaffel'], pay: 75 },
+  jordglob: { name: ['Globe', 'Jordglob'], fel: ['Stiff and dusty, it will not spin', 'Stel och dammig, den vill inte snurra'], tools: [], pay: 45 },
+  spegel: { name: ['Mirror', 'Spegel'], fel: ['Dull, and it will not tilt', 'Matt, och den går inte att vinkla'], tools: [], pay: 45 },
+  cykelklocka: { name: ['Bicycle bell', 'Cykelklocka'], fel: ['Dented and rusty: it only clonks', 'Bucklig och rostig: den bara klonkar'], tools: ['hammare'], pay: 50 },
+  kaffekvarn: { name: ['Coffee grinder', 'Kaffekvarn'], fel: ['A cog is worn down', 'En kugge är nednött'], tools: [], pay: 55 },
+  dockskap: { name: ['Dollhouse', 'Dockskåp'], fel: ['Loose boards and the lights are out', 'Lösa brädor och lamporna är släckta'], tools: ['hammare', 'lodkolv'], pay: 80 },
+  snurra: { name: ['Spinning top', 'Snurra'], fel: ['Dented, it wobbles and falls', 'Bucklig, den vinglar och faller'], tools: ['hammare'], pay: 40 },
 };
 
 // ---------- byborna. home = butiken som måste vara öppen innan de kommer (null = från start) ----------
@@ -152,8 +160,8 @@ export const WISHES = [
   { id: 'special', n: 2, text: ['Finish {0} special orders', 'Gör klart {0} specialbeställningar'] },
   { id: 'butik', n: 1, text: ['Light up a new shop on the lane', 'Tänd en ny butik på gatan'] },
   { id: 'lagningar', n: 10, text: ['Mend {0} things', 'Laga {0} saker'] },
-  { id: 'leksaker', n: 2, items: ['tag', 'nalle'], text: ['Mend {0} toys', 'Laga {0} leksaker'] },
-  { id: 'musik', n: 2, items: ['speldosa', 'fiol', 'radio'], text: ['Make {0} things play again', 'Få {0} saker att spela igen'] },
+  { id: 'leksaker', n: 2, items: ['tag', 'nalle', 'snurra', 'dockskap'], text: ['Mend {0} toys', 'Laga {0} leksaker'] },
+  { id: 'musik', n: 2, items: ['speldosa', 'fiol', 'radio', 'grammofon'], text: ['Make {0} things play again', 'Få {0} saker att spela igen'] },
   { id: 'ljus', n: 2, items: ['lykta', 'cykellampa', 'kamera'], text: ['Mend {0} lamps or cameras', 'Laga {0} lampor eller kameror'] },
   { id: 'dagar', n: 3, text: ['Open the workshop {0} days', 'Öppna verkstaden {0} dagar'] },
 ];

@@ -59,7 +59,7 @@ const eligible = (p) => !PEOPLE[p].home || !!S.open[PEOPLE[p].home];
 function nextVisit(p, seed) {
   const n = S.visits[p] | 0, P = PEOPLE[p];
   if (n < P.visits.length) return { p, item: P.visits[n].item, v: n };
-  const items = Object.keys(ITEM_INFO).filter((it) => canFix(it) && (!ITEM_INFO[it].glue || S.glue > 0));
+  const items = Object.keys(ITEM_INFO).filter((it) => !ITEM_INFO[it].winter && canFix(it) && (!ITEM_INFO[it].glue || S.glue > 0));
   return { p, item: items[(seed + n) % items.length] || 'klocka', v: n };
 }
 // betalningen: sakens pris + 5 mynt per öppen butik, och dubbelt för dagens specialbeställning
@@ -101,7 +101,8 @@ function makeQueue0() {
     q.push(v);
   }
   // fyll på med återkomster om byn är liten: en bybo kommer igen med en mindre sak som går att laga nu
-  const fixable = Object.keys(ITEM_INFO).filter((it) => canFix(it) && !ITEM_INFO[it].glue);
+  // vintersakerna kommer bara med Vinterveckans kunder (addWinter), aldrig som vanliga återbesök
+  const fixable = Object.keys(ITEM_INFO).filter((it) => !ITEM_INFO[it].winter && canFix(it) && !ITEM_INFO[it].glue);
   let k = 0;
   while (q.length < want && k < 30) {
     const p = PEOPLE_ORDER[(day * 3 + k++) % PEOPLE_ORDER.length];
