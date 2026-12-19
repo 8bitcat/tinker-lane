@@ -81,3 +81,14 @@
 - Stjärnorna är ritade i pixelstil (13×13 och 7×7 i boken), inte som textglyf.
 - Händelser: stjarnor_1/2/3, dricks, bok_oppnad. Prov: eget stjärnprov (snabb ger 3 och dricks, långsam ger 1), stegprov
   --drag på alla 16 saker, spelprov och guideprov. 0 fel.
+
+## 2026-12-19 – 1.0.9 Åtta nya saker att laga (rapportens s3)
+- Skrivmaskin (byt typarm), grammofon (fjädermotor + stämning), jordglob (skruv, olja, damm), spegel (vridtappar och
+  glaset), cykelklocka (bucklor, olja, stämning), kaffekvarn (kugge), dockskåp (spikar, gångjärn, löd lamporna) och snurra.
+  Alla ritade i kod i spelets stil, med eget lagat läge (grammofonen spelar, jordgloben snurrar, dockskåpet lyser).
+- Rekommenderat val: de nya sakerna kommer med återbesöken, inte som nya berättelser, så att inga tack-kort ändras.
+  Fyra kräver inga nya verktyg; grammofonen kräver stämgaffel, cykelklocka och snurra hammare, dockskåpet hammare och lödkolv.
+- Rättning: snöglob och julgransfot kunde dyka upp som vanliga återbesök utanför Vinterveckan (från 1.0.6). Nu bara via
+  Vinterveckans kunder.
+- Önskemålen räknar snurra och dockskåp som leksaker och grammofonen som musik.
+- Prov: stegprov --drag på de åtta nya (alla steg klara), spelprov 4 dagar. 0 fel.
