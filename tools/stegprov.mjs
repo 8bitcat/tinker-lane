@@ -15,7 +15,7 @@ await pg.route('**/tinkerlane.8bitcat.io/**', (r) => r.fulfill({ status: 200, co
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await pg.goto(`http://127.0.0.1:8993/?lang=${lang}&notch`);
 await pg.waitForTimeout(800);
-const saker = bara.length ? bara : ['klocka', 'fickur', 'tag', 'kamera', 'kompass', 'cykellampa', 'lykta', 'speldosa', 'fiol', 'nalle', 'paraply', 'radio', 'tekopp', 'vas'];
+const saker = bara.length ? bara : ['klocka', 'fickur', 'tag', 'kamera', 'kompass', 'cykellampa', 'lykta', 'speldosa', 'fiol', 'nalle', 'paraply', 'radio', 'tekopp', 'vas', 'snoglob', 'julgransfot'];
 await pg.evaluate(() => { const t = window.__tl; t.S.seen.guide = 99; for (const v of ['hammare', 'stamgaffel', 'symaskin', 'lodkolv', 'guldlim']) t.S.tools[v] = 1; t.S.glue = 20; t.persist(); });
 for (const sak of saker) {
   await pg.evaluate((sak) => { const t = window.__tl; t.G.modal = null; t.S.served = 0; t.S.queue = [{ p: 'otto', item: sak, v: 9, again: true }]; t.W.phase = 'idle'; t.W.cust = null; t.W.t = 1; }, sak);

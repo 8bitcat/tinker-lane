@@ -1,7 +1,7 @@
 // Skärmarna och rutorna: överraden, flikraden (Verkstad, Gatan, Butik, Mer), gatan, butiken, «Mer» och rutorna
 // (dagens belöning, startpaketet, verktyget som fattas, belöningar, dagens slut, notisfrågan, guiden, kompisar,
 // fler spel och tack-korten). Allt ritas som mässingsskyltar och etiketter på trälådor.
-import { V, PAL, SHADOW, rect, px, disc, ball, ellipse, line, glow, rainfall, dither, panel, icon, label, sprite } from './gfx.js';
+import { V, PAL, SHADOW, rect, px, disc, ball, ellipse, line, glow, rainfall, dither, panel, icon, label, sprite, snowing } from './gfx.js';
 import { text, para, wrap, textW, LINE } from './font.js';
 import { button, iconButton, hit, modal, scroll, endScroll, scrollTo, dot } from './ui.js';
 import { G, say1 } from './app.js';
@@ -10,8 +10,8 @@ import { play, setMusic, setSfx, musicOn, soundOn } from './sound.js';
 import { person, silhouette } from './people.js';
 import { thumb } from './items.js';
 import { toolIcon, repair } from './steps.js';
-import { TOOLS, ITEM_INFO, PEOPLE, SHOPS, GIFTS, MORE, GLUE_COST } from './data.js';
-import { S, persist, hasTool, buyTool, buyGlue, nextShop, canRenovate, renovate, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, offerLeft, nick, rollNick, today, capacity } from './state.js';
+import { TOOLS, ITEM_INFO, PEOPLE, SHOPS, GIFTS, MORE, GLUE_COST, WINTER_GOAL, DECOR } from './data.js';
+import { buyDecor, S, persist, hasTool, buyTool, buyGlue, nextShop, canRenovate, renovate, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, offerLeft, nick, rollNick, today, capacity } from './state.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
@@ -106,6 +106,8 @@ function drawFacade(c, shop, x, y, w, h, state, t, frac) {
   for (let i = 0; i < 12; i++) rect(c, x + 6 - i * 0.6, y + i - 1, w - 12 + i * 1.2, 1, i === 0 ? K : i % 3 === 1 ? ramp(roof, 0.28) : i % 3 === 0 ? ramp(roof, -0.22) : roof);
   for (let i = 0; i < 4; i++) for (let xx = x + 8 + (i % 2) * 4; xx < x + w - 8; xx += 8) rect(c, xx - i * 2, y + i * 3 + 1, 1, 2, ramp(roof, -0.25));
   rect(c, x - 2, y + 10, w + 4, 2, K); rect(c, x - 1, y + 10, w + 2, 1, ramp(roof, -0.3));
+  // snö på taket under Vinterveckan
+  if (snowing()) { for (let i = 0; i < 3; i++) rect(c, x + 6 - i * 0.6, y + i, w - 12 + i * 1.2, 1, i === 2 ? '#d8e4ec' : '#fff8ec'); for (let xx = x + 8; xx < x + w - 8; xx += 9) rect(c, xx, y + 3, 3, 1, '#fff8ec'); }
   rect(c, x + 1, y + 12, w - 2, 2, ramp(wall, -0.28));
   if (!open && shop.id !== 'verkstad') { // rök syns bara över öppna hus
   } else { const k = (t * 0.4) % 1; c.save(); c.globalAlpha = 0.55 * (1 - k); ellipse(c, x + w - 20 + k * 4, y - 9 - k * 10, 2 + k * 2, 2 + k, '#f0e4cc'); c.restore(); }
@@ -174,6 +176,11 @@ export function drawLane(c, dt) {
     } else { icon(c, 'lock', ix + iw - 20, yy + 4); para(c, L(['Opens after {0}.', 'Öppnar efter {0}.'], L(SHOPS[i - 1].name).toLowerCase()), ix + 6, yy + 22, iw - 12, { color: PAL.ink4 }); }
   }
   endScroll(c);
+  // Vinterveckan: en skylt överst på gatan med hur många vintersaker som är lagade
+  if (snowing()) {
+    const n = Math.min(WINTER_GOAL, S.winterN | 0), msg = S.winterPrize ? L(['Winter week: the winter lantern is lit!', 'Vinterveckan: vinterlyktan lyser!']) : L(['Winter week: {0}/{1} winter things mended', 'Vinterveckan: {0}/{1} vintersaker lagade'], n, WINTER_GOAL);
+    const bw = textW(msg) + 16; panel(c, V.W / 2 - bw / 2, top + 4, bw, 15, 'brass'); text(c, msg, V.W / 2, top + 8, { align: 'c', color: PAL.ink0 });
+  }
   if (!G.data?.scrolled) { G.data = { ...(G.data || {}), scrolled: 1 }; scrollTo('lane', Math.max(0, (n - 1 - S.shopIdx) * rowH - 40)); }
 }
 function doRenovate() {
@@ -212,7 +219,7 @@ export function drawShop(c) {
   const mark = G.data?.mark, pitch = G.data?.pitch;
   const tools = TOOLS.filter((t) => t.cost);
   const rowH = 48, pitchH = pitch ? 30 : 0;
-  const contentH = pitchH + 18 + tools.length * rowH + rowH + 26 + ORDER.length * 72 + 70;
+  const contentH = pitchH + 18 + tools.length * rowH + rowH + 26 + 22 + DECOR.length * rowH + ORDER.length * 72 + 70;
   const off = scroll(c, 'shop', 0, top, V.W, bot - top, contentH);
   let y = top + 4 - off;
   if (pitch) { panel(c, x, y, w, 26, 'brass'); para(c, pitch, x + 8, y + 5, w - 16, { color: PAL.ink0 }); y += pitchH; }
@@ -236,6 +243,21 @@ export function drawShop(c) {
   para(c, L(['One tube mends one piece of china.', 'En tub lagar en sak av porslin.']), x + 28, y + 17, w - 116, { color: PAL.ink3, lh: 9 });
   button(c, x + w - 76, y + 7, 70, 22, String(GLUE_COST), () => { if (buyGlue()) play('kop'); else { play('fel'); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= GLUE_COST ? 'lamp' : 'dark', icon: 'coin' });
   y += rowH + 6;
+  // inredningen för mynt
+  heading(c, L(['Decorate the workshop', 'Inred verkstaden']), x, y); y += 16;
+  for (const d of DECOR) {
+    const own = !!S.decor[d.id], on = d.tapet ? S.decor.tapet === d.id : own;
+    panel(c, x, y, w, rowH - 4, own ? 'paper' : 'crate');
+    if (!own) label(c, x + 4, y + 4, w - 84, rowH - 10);
+    if (d.tapet) { rect(c, x + 8, y + 9, 16, 16, PAL.ink0); for (let i = 0; i < 7; i++) rect(c, x + 9 + i * 2, y + 10, 2, 14, d.tapet[i % 2]); } else decorIcon(c, d.id, x + 8, y + 9);
+    text(c, L(d.name), x + 28, y + 7, { color: PAL.ink1 });
+    para(c, L(d.about), x + 28, y + 17, w - 116, { color: PAL.ink3, lh: 9 });
+    if (own && !d.tapet) text(c, '✓ ' + L(['In the workshop', 'I verkstaden']), x + w - 8, y + 13, { align: 'r', color: PAL.grn2 });
+    else if (own) button(c, x + w - 76, y + 7, 70, 22, on ? L(['In use', 'Används']) : L(['Use', 'Använd']), () => { buyDecor(d); play('klick'); }, { kind: on ? 'green' : 'cream' });
+    else button(c, x + w - 76, y + 7, 70, 22, String(d.cost), () => { if (buyDecor(d)) { play('kop'); G.st8('inred_' + d.id); G.show('reward', { icon: 'workshop', title: L(d.name), body: L(d.about) + ' ' + L(['Have a look in the workshop!', 'Titta i verkstaden!']) }); } else { play('fel'); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= d.cost ? 'lamp' : 'dark', icon: 'coin' });
+    y += rowH;
+  }
+  y += 6;
   heading(c, L(['Workshop extras', 'Verkstadens extra']), x, y); y += 16;
   for (const k of ORDER) {
     const own = owns(k), hl = mark === k;
@@ -253,7 +275,16 @@ export function drawShop(c) {
   button(c, x + 30, y + 2, w - 60, 22, L(['Restore purchases', 'Återställ köp']), doRestore, { kind: 'cream', icon: 'restore' });
   para(c, L(['One-time purchases – no subscriptions. Purchases follow your Apple account. Every shop on the lane can be opened without paying.', 'Engångsköp – inga prenumerationer. Köpen följer ditt Apple-konto. Alla butiker på gatan går att öppna utan att betala.']), x + 6, y + 30, w - 12, { color: PAL.cream2, align: 'c' });
   endScroll(c);
-  if (mark && !G.data.scrolled) { G.data.scrolled = 1; const i = ORDER.indexOf(mark); if (i >= 0) scrollTo('shop', pitchH + 18 + tools.length * rowH + rowH + 22 + i * 66 - 30); const ti = tools.findIndex((t) => t.id === mark); if (ti >= 0) scrollTo('shop', pitchH + ti * rowH); }
+  if (mark && !G.data.scrolled) { G.data.scrolled = 1; const i = ORDER.indexOf(mark); if (i >= 0) scrollTo('shop', pitchH + 18 + tools.length * rowH + rowH + 22 + 22 + DECOR.length * rowH + 6 + i * 66 - 30); const ti = tools.findIndex((t) => t.id === mark); if (ti >= 0) scrollTo('shop', pitchH + ti * rowH); }
+}
+// små bilder av inredningen i butiken
+function decorIcon(c, id, x, y) {
+  rect(c, x, y, 16, 16, PAL.ink0); rect(c, x + 1, y + 1, 14, 14, PAL.cream2);
+  if (id === 'krukor') { rect(c, x + 5, y + 9, 6, 5, '#b25a3a'); rect(c, x + 4, y + 8, 8, 2, '#c86c48'); rect(c, x + 6, y + 3, 2, 5, PAL.grn2); rect(c, x + 8, y + 4, 3, 4, PAL.grn1); rect(c, x + 4, y + 5, 2, 3, PAL.grn1); }
+  else if (id === 'katt') { ellipse(c, x + 8, y + 11, 5, 3, PAL.lamp2); ball(c, x + 5, y + 8, 3, PAL.lamp2); rect(c, x + 3, y + 4, 1, 2, PAL.lamp3); rect(c, x + 6, y + 4, 1, 2, PAL.lamp3); rect(c, x + 4, y + 8, 2, 1, PAL.ink0); }
+  else if (id === 'lampa') { rect(c, x + 7, y + 2, 1, 4, PAL.ink0); ellipse(c, x + 8, y + 8, 5, 3, PAL.brass2); rect(c, x + 5, y + 10, 6, 2, PAL.lamp0); }
+  else if (id === 'skylt') { rect(c, x + 2, y + 5, 12, 7, PAL.wood3); rect(c, x + 3, y + 6, 10, 5, PAL.brass1); rect(c, x + 5, y + 8, 6, 1, PAL.ink1); }
+  else if (id === 'vaggur') { ball(c, x + 8, y + 6, 4, PAL.wood2); disc(c, x + 8, y + 6, 3, PAL.paper); rect(c, x + 8, y + 4, 1, 2, PAL.ink0); rect(c, x + 7, y + 10, 2, 5, PAL.brass2); }
 }
 function heading(c, s, x, y) { text(c, s, x + 2, y + 3, { color: PAL.brass1, shadow: PAL.ink0 }); rect(c, x + textW(s) + 8, y + 7, V.cw - textW(s) - 20, 1, PAL.brass3); }
 export async function doBuy(k) {

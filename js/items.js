@@ -267,6 +267,48 @@ export const ITEMS = {
       { t: 'putsa', area: [12, 28, 72, 60], n: 3 },
     ],
   },
+  // ---------- Vinterveckan ----------
+  snoglob: {
+    body(c, o, x, y, t) {
+      // foten i trä med en mässingsplatta
+      rect(c, x + 20, y + 64, 56, 24, P.ink0); rect(c, x + 21, y + 65, 54, 22, P.wood2); rect(c, x + 21, y + 65, 54, 2, P.wood0); rect(c, x + 21, y + 84, 54, 3, P.wood3);
+      rect(c, x + 38, y + 72, 20, 7, P.ink0); rect(c, x + 39, y + 73, 18, 5, P.brass1); rect(c, x + 39, y + 73, 18, 1, P.brass0);
+      // glaskulan med ett litet hus, en gran och snö
+      ball(c, x + 48, y + 38, 28, P.sky0); disc(c, x + 48, y + 38, 26, '#cfe8ee');
+      ellipse(c, x + 48, y + 58, 22, 6, P.white);
+      rect(c, x + 36, y + 40, 16, 14, P.ink0); rect(c, x + 37, y + 41, 14, 13, P.red1); rect(c, x + 34, y + 36, 20, 5, P.ink0); rect(c, x + 35, y + 36, 18, 3, P.white);
+      rect(c, x + 42, y + 46, 4, 8, P.wood3); rect(c, x + 39, y + 43, 3, 3, P.lamp1);
+      for (let i = 0; i < 4; i++) rect(c, x + 59 - i, y + 34 + i * 5, 3 + i * 2, 5, i % 2 ? P.grn2 : P.grn1); rect(c, x + 60, y + 54, 2, 3, P.wood3);
+      rect(c, x + 32, y + 20, 6, 3, P.white); rect(c, x + 31, y + 22, 2, 5, P.white);
+      // snön i kulan: ligger stilla när den är trasig, virvlar när den är lagad
+      for (let i = 0; i < 12; i++) { const a = i * 2.4 + (o.fixed ? t * (0.6 + (i % 3) * 0.2) : 0), r = 6 + (i * 7) % 18; const fx = x + 48 + Math.cos(a) * r, fy = o.fixed ? y + 38 + Math.sin(a * 1.3) * r * 0.8 : y + 56 - (i % 3); rect(c, fx, fy, 1, 1, P.white); }
+    },
+    steps: [
+      { t: 'skruv', pts: [[28, 76], [68, 76]] },
+      { t: 'putsa', area: [22, 12, 52, 50], n: 5 },
+      { t: 'olja', pts: [[48, 75]] },
+    ],
+  },
+  julgransfot: {
+    body(c, o, x, y, t) {
+      // stammen
+      rect(c, x + 41, y + 8, 14, 56, P.ink0); rect(c, x + 42, y + 9, 12, 55, P.wood2); rect(c, x + 42, y + 9, 3, 55, P.wood1); rect(c, x + 43, y + 8, 10, 3, P.wood0);
+      // tre ben och skålen i grönt gjutjärn
+      for (const [lx, d] of [[20, -1], [76, 1]]) { line(c, x + 48 + d * 18, y + 72, x + lx, y + 88, P.ink0, 5); line(c, x + 48 + d * 18, y + 72, x + lx, y + 88, o.fixed ? P.grn2 : '#6a6a5a', 2); }
+      line(c, x + 48, y + 76, x + 48, y + 90, P.ink0, 5); line(c, x + 48, y + 76, x + 48, y + 90, o.fixed ? P.grn2 : '#6a6a5a', 2);
+      ellipse(c, x + 48, y + 66, 32, 14, P.ink0); ellipse(c, x + 48, y + 66, 30, 12, o.fixed ? P.grn2 : '#7a7a68'); ellipse(c, x + 48, y + 62, 26, 6, o.fixed ? P.grn1 : '#8a8a76');
+      rect(c, x + 26, y + 62, 6, 2, o.fixed ? P.grn0 : '#a0a090');
+      if (!o.fixed) for (let i = 0; i < 6; i++) rect(c, x + 26 + (i * 11) % 44, y + 66 + (i * 5) % 8, 3, 2, '#a0583a');
+      // vingskruvarna som håller stammen
+      for (const sx of [26, 70]) { rect(c, x + sx - 3, y + 52, 6, 3, P.ink0); rect(c, x + sx - 2, y + 53, 4, 1, P.brass1); }
+    },
+    fixedFx(c, o, x, y, t) { const k = Math.sin(t * 4) > 0 ? 1 : 0; rect(c, x + 47, y + 1, 2, 6, P.lamp1); rect(c, x + 45, y + 3, 6, 2, P.lamp1); glow(c, x + 48, y + 4, 10 + k * 3, P.lamp0, 1); },
+    steps: [
+      { t: 'knacka', pts: [[34, 68], [60, 70]] },
+      { t: 'skruv', pts: [[26, 53], [70, 53]] },
+      { t: 'olja', pts: [[26, 53], [70, 53]] },
+    ],
+  },
   vas: {
     body(c, o, x, y, t) {
       ellipse(c, x + 48, y + 16, 12, 4, P.ink0); ellipse(c, x + 48, y + 16, 11, 3, P.teal2);

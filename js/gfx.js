@@ -159,8 +159,22 @@ export function dither(c, x, y, w, h, col, level = 8) {
 
 // ---------- regn (en lista med droppar som återanvänds) ----------
 const drops = Array.from({ length: 70 }, (_, i) => ({ x: rnd(i * 7 + 1) * 400, y: rnd(i * 13 + 2) * 700, s: 0.7 + rnd(i * 3 + 5) * 0.6, l: 3 + Math.floor(rnd(i * 17) * 4) }));
+let snow = false;
+export const setSnow = (b) => { snow = !!b; };
+export const snowing = () => snow;
 export function rainfall(c, x, y, w, h, t, alpha = 0.55, col = PAL.rain5) {
-  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.globalAlpha = alpha; c.fillStyle = col;
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  if (snow) {
+    // Vinterveckan: flingor på 1–2 bildpunkter som singlar ner och driver i sidled
+    c.globalAlpha = Math.min(1, alpha + 0.3); c.fillStyle = '#fff8ec';
+    for (const d of drops) {
+      const fx = x + ((((d.x + Math.sin(t * 1.3 + d.y) * 6 - t * 6 * d.s) % w) + w) % w);
+      const fy = y + (((d.y + t * 22 * d.s) % (h + 20)) + h + 20) % (h + 20) - 10;
+      const z = d.l > 4 ? 2 : 1; c.fillRect(Math.round(fx), Math.round(fy), z, z);
+    }
+    c.restore(); return;
+  }
+  c.globalAlpha = alpha; c.fillStyle = col;
   for (const d of drops) {
     const fx = x + ((((d.x - t * 18 * d.s) % w) + w) % w);
     const fy = y + (((d.y + t * 150 * d.s) % (h + 20)) + h + 20) % (h + 20) - 10;

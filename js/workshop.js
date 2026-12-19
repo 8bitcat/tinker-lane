@@ -1,6 +1,6 @@
 // Verkstaden: kön vid dörren, kunden vid disken, arbetsbänken med lagningen och dagens slut.
 // Kunden kliver in under ringklockan, berättar om saken, du lagar den med handgrepp och lämnar tillbaka den.
-import { V, PAL, SHADOW, rect, px, disc, ball, ellipse, glow, rainfall, dither, panel, icon, label } from './gfx.js';
+import { V, PAL, SHADOW, rect, px, disc, ball, ellipse, glow, rainfall, dither, panel, icon, label, snowing } from './gfx.js';
 import { text, para, wrap, textW, LINE } from './font.js';
 import { button, hit, pointer } from './ui.js';
 import { G } from './app.js';
@@ -8,8 +8,8 @@ import { L } from './i18n.js';
 import { play, blip } from './sound.js';
 import { person } from './people.js';
 import { thumb } from './items.js';
-import { PEOPLE, ITEM_INFO, AGAIN, NEED_TOOL, SHOPS } from './data.js';
-import { S, persist, ensureQueue, dayOver, capacity, finishRepair, sendWaiting, canFix, missingTools, toolOf, autoPolish, owns, offerLeft, nextShop, payFor, hasTool, canRenovate } from './state.js';
+import { PEOPLE, ITEM_INFO, AGAIN, NEED_TOOL, SHOPS, WINTER_LINES, DECOR } from './data.js';
+import { nick, S, persist, ensureQueue, dayOver, capacity, finishRepair, sendWaiting, canFix, missingTools, toolOf, autoPolish, owns, offerLeft, nextShop, payFor, hasTool, canRenovate } from './state.js';
 import { startRepair, drawRepair, previewRepair, progress, stepLabel, stepNow, repair, clearRepair, stepTool, toolIcon } from './steps.js';
 
 // W: verkstadens läge. phase: idle → enter → talk → fix → done → leave → idle
@@ -21,6 +21,7 @@ export const layout = () => {
   return { top, wallH, counterY, benchY, benchH, infoY: benchY + benchH + 2, tabsY, x: V.cx, w: V.cw };
 };
 const line2 = (cust) => {
+  if (cust.winter && WINTER_LINES[cust.item]) { const [say, thanks] = WINTER_LINES[cust.item]; return { say, thanks }; }
   const P = PEOPLE[cust.p], vis = P.visits[cust.v];
   if (vis && !cust.again && vis.item === cust.item) return vis;
   const a = AGAIN[(cust.v + cust.p.length) % AGAIN.length];
@@ -79,7 +80,14 @@ export function drawWorkshop(c, dt) {
   // bakväggen: tapet, hyllor med klockor, fönster med regn, dörren med ringklockan
   // panelväggen: stående brädor i träets ramp, fog i mörk ton och ljus kant till vänster (ljuset uppifrån vänster)
   rect(c, 0, 0, V.W, counterY + 12, PAL.wood3);
-  for (let xx = (x % 12) - 12; xx < V.W; xx += 12) { rect(c, xx, top, 1, counterY - top, PAL.wood4); rect(c, xx + 1, top, 1, counterY - top, PAL.wood2); }
+  const tp = S.decor?.tapet && DECOR.find((d) => d.id === S.decor.tapet)?.tapet;
+  if (tp) {
+    // tapeten: ränder i två toner, en mörk list upptill
+    rect(c, 0, top, V.W, counterY - top - 14, tp[0]);
+    for (let xx = (x % 8) - 8; xx < V.W; xx += 8) rect(c, xx, top, 3, counterY - top - 14, tp[1]);
+    for (let xx = (x % 8) - 6, yy = top + 6; xx < V.W; xx += 8) rect(c, xx + 3, yy + ((xx >> 3) % 2) * 9, 1, 1, PAL.cream2);
+    rect(c, 0, top, V.W, 1, PAL.wood4);
+  } else for (let xx = (x % 12) - 12; xx < V.W; xx += 12) { rect(c, xx, top, 1, counterY - top, PAL.wood4); rect(c, xx + 1, top, 1, counterY - top, PAL.wood2); }
   rect(c, 0, counterY - 14, V.W, 1, PAL.wood4); rect(c, 0, counterY - 13, V.W, 13, PAL.wood2); rect(c, 0, counterY - 13, V.W, 1, PAL.wood1);
   for (let xx = (x % 12) - 12; xx < V.W; xx += 12) rect(c, xx, counterY - 12, 1, 12, PAL.wood3);
   // fönstret (höger)
@@ -91,14 +99,18 @@ export function drawWorkshop(c, dt) {
   if (W.litFx > 0) { W.litFx += dt; const k = Math.min(1, W.litFx / 1.6), i = S.repaired % 5, lx = wx + 6 + i * 11, ly = wy + 28 - (i % 2) * 6;
     rect(c, lx, ly, 3, 3, PAL.lamp0); glow(c, lx + 1, ly + 1, 6 + 14 * Math.sin(k * Math.PI), PAL.lamp0, 1.4 * (1 - k * 0.6)); if (k >= 1) W.litFx = 0; }
   rainfall(c, wx, wy, 54, 42, G.t, 0.6);
+  if (snowing()) rect(c, wx, wy + 39, 54, 3, '#fff8ec');
+  // vinterlyktan (Vinterveckans pris) hänger i fönstret
+  if (S.winterPrize) { rect(c, wx + 40, wy, 1, 8, PAL.ink0); rect(c, wx + 37, wy + 8, 7, 9, PAL.ink0); rect(c, wx + 38, wy + 9, 5, 7, PAL.lamp1); rect(c, wx + 38, wy + 9, 5, 2, PAL.lamp0); rect(c, wx + 36, wy + 17, 9, 1, PAL.red1); glow(c, wx + 40, wy + 12, 12 + Math.sin(G.t * 3), PAL.lamp0, 1.2); }
   rect(c, wx + 26, wy, 2, 42, PAL.wood1); rect(c, wx, wy + 20, 54, 2, PAL.wood1); rect(c, wx + 27, wy, 1, 42, PAL.wood3); rect(c, wx, wy + 21, 54, 1, PAL.wood3);
   rect(c, wx + 2, wy + 2, 3, 1, PAL.rain5); rect(c, wx + 2, wy + 3, 1, 3, PAL.rain5);
   // hyllan med lagade saker (en per tack-kort, högst sex)
   rect(c, x + 60, top + 22, w - 132, 3, PAL.wood1); rect(c, x + 60, top + 25, w - 132, 1, PAL.wood4);
-  S.cards.slice(-Math.max(1, Math.floor((w - 132) / 20))).forEach((cd, i) => thumb(c, PEOPLE[cd.p].visits[cd.v]?.item || 'klocka', x + 60 + i * 20, top + 4, 18));
+  S.cards.slice(-Math.max(1, Math.floor((w - 132 - (S.decor?.vaggur ? 24 : 0)) / 20))).forEach((cd, i) => thumb(c, PEOPLE[cd.p].visits[cd.v]?.item || 'klocka', x + 60 + i * 20, top + 4, 18));
   // lampan
   rect(c, x + w / 2 - 1, top - 2, 2, 7, PAL.wood4); ellipse(c, x + w / 2, top + 9, 10, 5, PAL.wood4); ellipse(c, x + w / 2, top + 8, 9, 4, PAL.grn2); rect(c, x + w / 2 - 6, top + 6, 5, 1, PAL.grn1); rect(c, x + w / 2 - 4, top + 12, 8, 2, PAL.lamp0);
-  glow(c, x + w / 2, top + 22, 60, PAL.lamp1, 0.7);
+  glow(c, x + w / 2, top + 22, S.decor?.lampa ? 80 : 60, PAL.lamp1, S.decor?.lampa ? 0.9 : 0.7);
+  drawDecor(c, x, w, top, counterY);
   // dörren (vänster) med ringklockan
   const dx = x + 6, dy = top + 18;
   const leaveK0 = W.phase === 'leave' ? Math.max(0, (W.t - (repair()?.done ? HAND : 0)) / (LEAVE - (repair()?.done ? HAND : 0))) : 0;
@@ -216,6 +228,39 @@ export function drawWorkshop(c, dt) {
   drawInfo(c, Lo);
 }
 
+// inredningen som köpts för mynt (data.js DECOR)
+function drawDecor(c, x, w, top, counterY) {
+  const D = S.decor || {};
+  if (D.lampa) { const lx = x + 46; rect(c, lx, top - 2, 1, 10, PAL.ink0); ellipse(c, lx, top + 11, 7, 4, PAL.ink0); ellipse(c, lx, top + 10, 6, 3, PAL.brass2); rect(c, lx - 4, top + 9, 4, 1, PAL.brass0); rect(c, lx - 3, top + 13, 6, 1, PAL.lamp0); glow(c, lx, top + 20, 34, PAL.lamp1, 0.6); }
+  if (D.vaggur) {
+    const cx = x + w - 80, cy = top + 12, sw = Math.sin(G.t * 3.2) * 4;
+    rect(c, cx - 4, cy + 5, 8, 16, PAL.ink0); rect(c, cx - 3, cy + 5, 6, 15, PAL.wood3);
+    rect(c, Math.round(cx + sw), cy + 8, 1, 9, PAL.brass3); ball(c, Math.round(cx + sw), cy + 17, 2, PAL.brass1);
+    ball(c, cx, cy, 8, PAL.wood2); disc(c, cx, cy, 6, PAL.paper);
+    const m = G.t * 0.5, h = G.t * 0.04; rect(c, cx, cy - 1, 1, 1, PAL.ink0);
+    for (let i = 1; i < 5; i++) rect(c, Math.round(cx + Math.sin(m) * i), Math.round(cy - Math.cos(m) * i), 1, 1, PAL.ink0);
+    for (let i = 1; i < 4; i++) rect(c, Math.round(cx + Math.sin(h) * i), Math.round(cy - Math.cos(h) * i), 1, 1, PAL.ink1);
+  }
+  if (D.skylt) {
+    const name = nick() || 'Tinker Lane', tw = textW(name) + 10, sx = x + 4;
+    rect(c, sx + 6, top + 1, 1, 3, PAL.ink0); rect(c, sx + tw - 7, top + 1, 1, 3, PAL.ink0);
+    panel(c, sx, top + 4, tw, 12, 'brass'); text(c, name, sx + tw / 2, top + 6, { align: 'c', color: PAL.ink0 });
+  }
+  if (D.krukor) {
+    const pot = (px2, py, big) => { rect(c, px2 - 4, py - 6, 9, 7, PAL.ink0); rect(c, px2 - 3, py - 5, 7, 5, '#b25a3a'); rect(c, px2 - 4, py - 7, 9, 2, '#c86c48');
+      rect(c, px2 - 1, py - 14 - big, 2, 8 + big, PAL.grn2); rect(c, px2 + 1, py - 12 - big, 4, 4, PAL.grn1); rect(c, px2 - 5, py - 11, 4, 3, PAL.grn1); rect(c, px2 - 2, py - 16 - big, 4, 3, PAL.grn0); };
+    pot(x + w - 58, top + 52, 0); pot(x + w - 8, counterY, 3);
+  }
+  if (D.katt) {
+    // katten ligger i fönstret och sover; den lyfter huvudet när klockan ringer
+    const kx = x + w - 30, ky = top + 8 + 44, awake = W.phase === 'enter' || (W.phase === 'leave' && W.t > 0.8);
+    ellipse(c, kx, ky - 3, 9, 4, PAL.ink0); ellipse(c, kx, ky - 3, 8, 3, PAL.lamp2); rect(c, kx - 6, ky - 5, 10, 1, PAL.lamp1);
+    const hy = ky - (awake ? 9 : 5), hx = kx - 8;
+    ball(c, hx, hy, 4, PAL.lamp2); rect(c, hx - 4, hy - 5, 2, 3, PAL.lamp3); rect(c, hx + 2, hy - 5, 2, 3, PAL.lamp3);
+    if (awake) { rect(c, hx - 2, hy - 1, 1, 2, PAL.ink0); rect(c, hx + 1, hy - 1, 1, 2, PAL.ink0); } else { rect(c, hx - 3, hy, 2, 1, PAL.ink0); rect(c, hx + 1, hy, 2, 1, PAL.ink0); }
+    rect(c, kx + 7, ky - 4 + Math.round(Math.sin(G.t * 2)), 4, 2, PAL.lamp3);
+  }
+}
 function drawStory(c, Lo, cust) {
   const vis = line2(cust);
   const need = W.phase === 'talk' && !canFix(cust.item);

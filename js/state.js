@@ -1,13 +1,13 @@
 // Sparläget (tinkerlane.save) och köpen (tinkerlane.kop, för sig så att inget i spelet kan ta bort ett köp).
 // Här bor spelets regler: dagens kö, verktygen, gatan, sviten, dagens belöning och köpen.
-import { TOOLS, BASE_TOOLS, ITEM_INFO, PEOPLE, PEOPLE_ORDER, SHOPS, GIFTS, NICK_A, NICK_B, GLUE_COST } from './data.js';
+import { TOOLS, BASE_TOOLS, ITEM_INFO, PEOPLE, PEOPLE_ORDER, SHOPS, GIFTS, NICK_A, NICK_B, GLUE_COST, WINTER_GOAL } from './data.js';
 
 const KEY = 'tinkerlane.save', KOP_KEY = 'tinkerlane.kop';
 const fresh = () => ({
   v: 1, day: 1, coins: 30, glue: 0, rare: 0, tools: Object.fromEntries(BASE_TOOLS.map((t) => [t, 1])),
   repaired: 0, shopIdx: 0, shopProg: 0, open: {}, visits: {}, cards: [], queue: null, served: 0, waiting: [],
   special: '', gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, days: [], sessions: 0,
-  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), teaseDay: 0, lit: 0,
+  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), teaseDay: 0, lit: 0, decor: {},
 });
 function read() { try { const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.tools = { ...fresh().tools, ...s.tools }; return s; } catch { return fresh(); } }
 export const S = read();
@@ -19,6 +19,8 @@ export const dateStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth(
 let fake = null;
 try { const q = new URLSearchParams(location.search).get('dag'); if (/^\d{4}-\d\d-\d\d$/.test(q || '')) fake = q; } catch { /* ok */ }
 export const today = () => fake || dateStr();
+// Vinterveckan: 15 december–7 januari
+export const isWinter = () => { const md = today().slice(5); return md >= '12-15' || md <= '01-07'; };
 export const addDays = (date, n) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); return dateStr(d); };
 export function weekOf(date) { const d = new Date(date + 'T12:00:00'); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day + 3); const w1 = new Date(d.getFullYear(), 0, 4); return `${d.getFullYear()}-W${pad(1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7))}`; }
 export function markDay() { const t = today(); if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 400) S.days.shift(); persist(); } }
@@ -36,6 +38,13 @@ export function buyTool(id) {
   if (!t || hasTool(id) || S.coins < t.cost) return false;
   S.coins -= t.cost; S.tools[id] = 1;
   if (id === 'guldlim') S.glue += 2;
+  persist(); return true;
+}
+// inredningen: köp för mynt; en tapet väljs när den köps (och kan väljas igen senare)
+export function buyDecor(d) {
+  if (S.decor[d.id]) { if (d.tapet) { S.decor.tapet = S.decor.tapet === d.id ? '' : d.id; persist(); } return true; }
+  if (S.coins < d.cost) return false;
+  S.coins -= d.cost; S.decor[d.id] = 1; if (d.tapet) S.decor.tapet = d.id;
   persist(); return true;
 }
 export function buyGlue() { if (S.coins < GLUE_COST) return false; S.coins -= GLUE_COST; S.glue++; persist(); return true; }
@@ -57,6 +66,20 @@ function nextVisit(p, seed) {
 export const payFor = (cust) => Math.round(((ITEM_INFO[cust.item]?.pay || 40) + 5 * openShops()) * (cust.special ? 1.5 : 1));
 
 export function makeQueue() {
+  const q0 = makeQueue0();
+  return addWinter(q0);
+}
+// under Vinterveckan kommer en bybo med en vintersak varje dag (från dag 2), i stället för den sista i kön
+function addWinter(q) {
+  if (!isWinter() || S.day < 2 || !q.length) return q;
+  const it = S.day % 2 && canFix('julgransfot') ? 'julgransfot' : 'snoglob';
+  const p = PEOPLE_ORDER.filter((x) => eligible(x) && !q.some((c) => c.p === x))[S.day % 3] || PEOPLE_ORDER.find((x) => eligible(x) && !q.some((c) => c.p === x));
+  if (!p) return q;
+  if (q.length >= (S.day >= 4 ? 4 : 3)) q.pop();
+  q.splice(Math.min(1, q.length), 0, { p, item: it, v: 0, again: true, winter: true });
+  return q;
+}
+function makeQueue0() {
   const day = S.day, seed = day * 7 + S.repaired;
   // dag 1: Mormor Elsa, Otto och Fru Holm, med saker som går att laga med grundverktygen
   if (day === 1 && !S.repaired) return [nextVisit('elsa', seed), nextVisit('otto', seed), nextVisit('holm', seed)];
@@ -107,17 +130,20 @@ export function finishRepair(cust) {
   if (S.shopIdx < SHOPS.length) S.shopProg = Math.min(SHOPS[S.shopIdx].need, S.shopProg + 1);
   const story = (S.visits[cust.p] | 0) < PEOPLE[cust.p].visits.length && !cust.again;
   if (story) { S.visits[cust.p] = (S.visits[cust.p] | 0) + 1; S.cards.push({ p: cust.p, v: cust.v }); }
-  else S.visits[cust.p] = (S.visits[cust.p] | 0) + 1;
+  else if (!cust.winter) S.visits[cust.p] = (S.visits[cust.p] | 0) + 1;
+  // Vinterveckan: fem lagade vintersaker ger priset (en reservdel, två tuber guldlim och vinterlyktan i fönstret)
+  let winterPrize = false;
+  if (cust.winter) { S.winterN = (S.winterN | 0) + 1; if (S.winterN === WINTER_GOAL && !S.winterPrize) { S.winterPrize = today(); S.rare++; S.glue += 2; winterPrize = true; } }
   let rare = 0;
   if (cust.special) { S.rare++; rare = 1; S.special = today(); }
   if (ITEM_INFO[cust.item]?.glue) S.glue = Math.max(0, S.glue - 1);
   S.queue = S.queue.filter((c) => c !== cust);
   persist();
-  return { pay, story, rare };
+  return { pay, story, rare, winterPrize };
 }
 // dagen stängs: de som inte hann få hjälp kommer först i morgon
 export function closeDay() {
-  for (const c of S.queue || []) if (!c.special && !S.waiting.some((w) => w.p === c.p)) S.waiting.push({ p: c.p, item: c.item, v: c.v, again: c.again });
+  for (const c of S.queue || []) if (!c.special && !S.waiting.some((w) => w.p === c.p)) S.waiting.push({ p: c.p, item: c.item, v: c.v, again: c.again, winter: c.winter });
   S.day++; S.served = 0;
   S.queue = makeQueue();
   persist();

@@ -1,10 +1,10 @@
 // Tinker Lane – start, huvudloop och spelets flöde: lagad sak → betalning → dagens slut → erbjudanden,
 // notisfrågan och betygsfrågan i tur och ordning (aldrig mitt i en lagning).
-import { cv, ctx, resize, V } from './gfx.js';
+import { cv, ctx, resize, V, setSnow } from './gfx.js';
 import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
-import { canRenovate, renovate, buyTool, dayOver, S, isNew, persist, markDay, markSession, touch, bumpStreak, closeDay, owns, offerLeft, ensureQueue, capacity, toolOf } from './state.js';
+import { isWinter, canRenovate, renovate, buyTool, dayOver, S, isNew, persist, markDay, markSession, touch, bumpStreak, closeDay, owns, offerLeft, ensureQueue, capacity, toolOf } from './state.js';
 import { PEOPLE } from './data.js';
 import { drawScreen, drawModal, productName, toolName } from './screens.js';
 import { W, _w } from './workshop.js';
@@ -36,6 +36,8 @@ G.onPaid = (cust, res) => {
   markDay();
   G.st8(S.repaired === 1 ? 'intro_klar' : 'lagning_klar');
   if (S.repaired === 1) G.st8('forsta_vinst');
+  if (cust.winter) G.st8('vinter_sak');
+  if (res.winterPrize) { G.st8('vinter_pris'); G.show('reward', { icon: 'rare', title: L(['Winter week', 'Vinterveckan']), body: L(['Five winter things mended! You get a rare spare part, two tubes of gold glue and the winter lantern for your window.', 'Fem vintersaker lagade! Du får en sällsynt reservdel, två tuber guldlim och vinterlyktan till fönstret.']) }); }
   if (res.rare) G.show('reward', { icon: 'rare', title: L(['Special order done!', 'Specialbeställningen klar!']), body: L(['{0} gives you a rare spare part. Rare parts open the bigger shops on the lane.', '{0} ger dig en sällsynt reservdel. Sällsynta delar öppnar de större butikerna på gatan.'], L(PEOPLE[cust.p].name)) });
   // sviten förklaras första gången lågan tänds en andra dag (rapporten m16)
   if (!st.milestone && !S.seen.streakInfo && S.days.length >= 2 && st.n >= 1) { S.seen.streakInfo = 1; persist(); G.show('streak', { first: true }); G.st8('svit_forklarad'); }
@@ -87,6 +89,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { ma
 
 function boot() {
   ready = true;
+  setSnow(isWinter());
   markSession(); markDay();
   ensureQueue();
   startShop((k) => { if (k) G.onBought(k); });

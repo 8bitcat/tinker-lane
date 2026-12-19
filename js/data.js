@@ -31,6 +31,8 @@ export const ITEM_INFO = {
   paraply: { name: ['Umbrella', 'Paraply'], fel: ['Bent and torn', 'Bucklig och riven'], tools: ['symaskin', 'hammare'], pay: 55 },
   radio: { name: ['Radio', 'Radio'], fel: ['Only static: a wire came loose', 'Bara brus: en tråd har lossnat'], tools: ['lodkolv'], pay: 70 },
   tekopp: { name: ['Teacup', 'Tekopp'], fel: ['Broken into pieces', 'Sprucken i bitar'], tools: ['guldlim'], pay: 65, glue: 1 },
+  snoglob: { name: ['Snow globe', 'Snöglob'], fel: ['Cloudy, and the base is loose', 'Grumlig, och foten har lossnat'], tools: [], pay: 55, winter: 1 },
+  julgransfot: { name: ['Christmas tree stand', 'Julgransfot'], fel: ['Bent and rusty', 'Bucklig och rostig'], tools: ['hammare'], pay: 60, winter: 1 },
   vas: { name: ['Vase', 'Vas'], fel: ['Smashed to pieces', 'Krossad i bitar'], tools: ['guldlim'], pay: 70, glue: 1 },
 };
 
@@ -136,6 +138,24 @@ export const AGAIN = [
   [['Could you take a look at this? No rush.', 'Kan du titta på den här? Ingen brådska.'], ['You make it look easy.', 'Du får det att se lätt ut.']],
   [['The whole lane talks about your workshop.', 'Hela gatan pratar om din verkstad.'], ['I will tell everyone.', 'Jag ska berätta för alla.']],
   [['It rattles. It should not rattle.', 'Den skramlar. Den ska inte skramla.'], ['Not a single rattle. Wonderful.', 'Inte ett enda skrammel. Underbart.']],
+];
+// Vinterveckan (15 dec–7 jan): repliker för vintersakerna (ingen berättelsedel, inget tack-kort)
+export const WINTER_LINES = {
+  snoglob: [['My snow globe will not snow any more. It has stood in my window every winter.', 'Min snöglob vill inte snöa längre. Den har stått i mitt fönster varje vinter.'], ['It snows again! Just like when I was little.', 'Det snöar igen! Precis som när jag var liten.']],
+  julgransfot: [['The tree stand wobbles. Last year the whole tree fell over during dinner.', 'Julgransfoten vinglar. I fjol föll hela granen mitt under middagen.'], ['Steady as a rock. The tree can come in now.', 'Stadig som en sten. Nu kan granen komma in.']],
+};
+export const WINTER_GOAL = 5;
+
+// ---------- inredningen: verkstaden inredd för mynt (ger mynten ett mål när verktygen är köpta) ----------
+// tapeterna är ett val (den senast köpta eller valda syns), resten syns så fort de är köpta
+export const DECOR = [
+  { id: 'tapet_gron', icon: 'workshop', cost: 150, tapet: ['#5e8a4c', '#4e7a3e'], name: ['Green wallpaper', 'Grön tapet'], about: ['Leafy green stripes on the wall.', 'Gröna ränder på väggen.'] },
+  { id: 'tapet_rosa', icon: 'workshop', cost: 150, tapet: ['#c48a82', '#ac7470'], name: ['Rose wallpaper', 'Rosa tapet'], about: ['Soft rose stripes on the wall.', 'Mjuka rosa ränder på väggen.'] },
+  { id: 'krukor', icon: 'workshop', cost: 250, name: ['Potted plants', 'Krukväxter'], about: ['Green leaves on the counter and the shelf.', 'Gröna blad på disken och hyllan.'] },
+  { id: 'katt', icon: 'workshop', cost: 400, name: ['A cat in the window', 'En katt i fönstret'], about: ['She sleeps on the windowsill and wakes when the bell rings.', 'Hon sover i fönstret och vaknar när klockan ringer.'] },
+  { id: 'lampa', icon: 'workshop', cost: 500, name: ['Brass lamp', 'Mässingslampa'], about: ['A second lamp: the whole workshop glows warmer.', 'En lampa till: hela verkstaden lyser varmare.'] },
+  { id: 'skylt', icon: 'workshop', cost: 600, name: ['Name sign', 'Namnskylt'], about: ['Your workshop name over the door.', 'Verkstadens namn över dörren.'] },
+  { id: 'vaggur', icon: 'workshop', cost: 800, name: ['Wall clock', 'Väggur'], about: ['A big ticking clock with a pendulum.', 'Ett stort väggur med pendel som tickar.'] },
 ];
 // när en sak kräver ett verktyg spelaren inte har
 export const NEED_TOOL = [['I can wait until you have the right tool. I will come back!', 'Jag kan vänta tills du har rätt verktyg. Jag kommer tillbaka!']];
