@@ -71,3 +71,13 @@
 - Rutan visas själv en gång i veckan från dag 3 efter guiden, och finns under Mer → Veckans önskemål (x/3).
 - Händelser: onskan_visad, onskan_oppnad, onskan_<mål>, onskan_alla.
 - Prov: eget önskemålsprov (tre klockor ger priset, ny vecka ger nya mål), spelprov 4 dagar och guideprov. 0 fel.
+
+## 2026-12-19 – 1.0.8 Stjärnor, dricks och boken «Lagade saker» (rapportens s4)
+- Varje lagning får 1–3 stjärnor. Tre stjärnor: klar inom 3 s + 4 s per handgrepp och utan att stå still över 5 s.
+  Två: inom dubbla tiden och högst ett sådant stopp. Första lagningen (med handen som visar) ger alltid tre.
+- Rekommenderat val för dricksen: 15 % av betalningen, minst 3 mynt, bara vid tre stjärnor. Den syns som «+N dricks» bredvid
+  stjärnorna och ingår i «Lämna tillbaka · N».
+- Boken under Mer → Lagade saker (n/16) visar varje sak med bästa betyget; olagade saker är skuggor med «?».
+- Stjärnorna är ritade i pixelstil (13×13 och 7×7 i boken), inte som textglyf.
+- Händelser: stjarnor_1/2/3, dricks, bok_oppnad. Prov: eget stjärnprov (snabb ger 3 och dricks, långsam ger 1), stegprov
+  --drag på alla 16 saker, spelprov och guideprov. 0 fel.
