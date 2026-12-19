@@ -92,3 +92,17 @@
   Vinterveckans kunder.
 - Önskemålen räknar snurra och dockskåp som leksaker och grammofonen som musik.
 - Prov: stegprov --drag på de åtta nya (alla steg klara), spelprov 4 dagar. 0 fel.
+
+## 2026-12-19 – 1.0.10 Hälsa på en kompis gata (rapportens s7)
+- Varje kompis i Vänner har knappen «Hälsa på». Den visar kompisens senast öppnade butiker (högst fyra, upplysta i
+  regnet), «N av 8 butiker öppna», verkstadens inredning, tapeten och hur många saker kompisen lagat.
+- «Lämna en tub guldlim»: en gång per kompis och dag. Rekommenderat val: gåvan kostar inte givaren något, så att den
+  blir en vana. Mottagaren får tuben nästa gång spelet startar eller kompislistan uppdateras, med rutan «En gåva från en kompis».
+- Servern (Cloudflare Worker, gratisnivån) fick kolumnen gata, tabellen gavor och vägarna /gava och /gavor. Kontraktet
+  står i server/README.md. Driftsatt version 727a29b9.
+- Upptäckt vid driftsättningen: den driftsatta servern skickade kompispushen «… solved today's case with 2 hints» från ett
+  annat spel. Koden hade redan Tinker Lanes text, men den hade aldrig driftsatts. Nu går rätt text ut.
+- Servertestet: alla nya prov OK. Kvar som förut: «kom tillbaka efter 3 dagar», eftersom cronen är avstängd
+  (gratisnivåns gräns, se wrangler.toml).
+- Händelser: besok, gava_till_kompis, gava_fran_kompis. Prov: besöksprov mot en låtsasserver (riktigt tryck på gåvoknappen),
+  spelprov och guideprov. 0 fel.
