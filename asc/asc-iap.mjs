@@ -27,8 +27,12 @@ function jwt() {
 }
 const API = 'https://api.appstoreconnect.apple.com';
 // 429 (för många anrop): vänta och försök igen
+let senast = 0;   // högst ett anrop per 3 s, och tornets gemensamma paus (D:/GamesProjects/_lock/asc-paus.json)
 async function call(method, p, body) {
   for (let n = 0; ; n++) {
+    for (;;) { let till = 0; try { till = JSON.parse(fs.readFileSync('D:/GamesProjects/_lock/asc-paus.json', 'utf8')).till || 0; } catch { /* ingen paus */ } if (Date.now() >= till) break; await new Promise((res) => setTimeout(res, Math.min(till - Date.now() + 1000, 60000))); }
+    const vanta = senast + 3000 - Date.now(); if (vanta > 0) await new Promise((res) => setTimeout(res, vanta));
+    senast = Date.now();
     const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
     const txt = await r.text();
     if (r.status === 429 && n < 8) { const w = 60 + 30 * n; console.log(`(429, väntar ${w} s)`); await new Promise((res) => setTimeout(res, w * 1000)); continue; }
