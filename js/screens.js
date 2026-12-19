@@ -5,7 +5,7 @@ import { V, PAL, SHADOW, rect, px, disc, ball, ellipse, line, glow, rainfall, di
 import { text, para, wrap, textW, LINE } from './font.js';
 import { button, iconButton, hit, modal, scroll, endScroll, scrollTo, dot } from './ui.js';
 import { G, say1 } from './app.js';
-import { L, LANG, setLang } from './i18n.js';
+import { L, LANG, LANG_NAMES, nextLang } from './i18n.js';
 import { play, setMusic, setSfx, musicOn, soundOn } from './sound.js';
 import { person, silhouette } from './people.js';
 import { thumb } from './items.js';
@@ -415,7 +415,7 @@ export function drawMore(c) {
   toggle(c, x + 6, y, w - 12, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), musicOn() ? 'music' : 'music_off'); y += ROW;
   toggle(c, x + 6, y, w - 12, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), soundOn() ? 'sound' : 'sound_off'); y += ROW;
   toggle(c, x + 6, y, w - 12, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), notisOn() ? 'bell' : 'bell_off'); y += ROW;
-  choice(c, x + 6, y, w - 12, L(['Language', 'Språk']), LANG === 'sv' ? 'Svenska' : 'English', () => setLang(LANG === 'sv' ? 'en' : 'sv'), 'language'); y += ROW + 8;
+  choice(c, x + 6, y, w - 12, L(['Language', 'Språk']), LANG_NAMES[LANG] || 'English', () => nextLang(), 'language'); y += ROW + 8;
   b(L(['Restore purchases', 'Återställ köp']), 'restore', doRestore);
   b(L(['Rate the game', 'Betygsätt spelet']), 'star', () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`));
   b(L(['Privacy', 'Integritet']), 'info', () => openUrl(WEB + 'privacy.html'));

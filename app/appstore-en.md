@@ -16,7 +16,7 @@ Restoration story simulator
 
 **Promotional Text** (max 170)
 ```
-Winter week is here: snow on the lane, snow globes to mend and a winter lantern to win. Mend your neighbours' treasured things and light up every window again.
+NEW: the Station! A third street with six shops, four villagers and five tricky new repairs. Complete collections for trophies. Now in 15 languages.
 ```
 
 **Description** (max 4,000)
@@ -30,7 +30,10 @@ EVERY THING HAS A STORY
 Your customers tell you who the things belonged to, a little piece at a time. Come back and the story continues: who gave the music box away, why the lamp still matters, what happened to the teacup.
 
 WAKE UP THE LANE
-The coins you earn buy new tools and restore the shops on the lane – the bakery, the bookshop, the flower shop, the café and the lighthouse at the end of the harbour. Every repaired thing lights a new window, and the grey street slowly comes back to life.
+The coins you earn buy new tools and restore the shops on the lane – the bakery, the bookshop, the flower shop, the café and the lighthouse. Past the lighthouse lies the harbour, and above the harbour the old railway station waits with a toy shop, a picture house, an observatory and a grand hotel. Every repaired thing lights a new window, and the grey street slowly comes back to life.
+
+COLLECT AND DECORATE
+The book of mended things fills up as you work. Mend every thing in a collection for a prize and a trophy on your shelf, earn up to three stars for every repair, and decorate the workshop with wallpaper, plants, a sleepy cat, a model railway and a chandelier.
 
 A CALM DAILY RITUAL
 Open the shop, meet today's customers and close for the night when the work is done. Daily rewards with seven cards, a special order every day for a rare spare part, and a forgiving streak with a freeze that saves a missed day.
@@ -40,9 +43,9 @@ Swap a friend code and follow your friends' workshops: shops opened, streak and 
 
 Warm pixel art with rain-blue streets and orange lamps inside the workshop, round customers with big eyes and repairs drawn large and detailed.
 
-Free to play, with no ads, no energy timers and no tracking. The whole lane can be brought back to life without paying. Optional purchases make the workshop faster: the Starter Pack, an Extra Workbench and The Toolbox.
+Free to play, with no ads, no energy timers and no tracking. The whole lane can be brought back to life without paying. Optional purchases make the workshop faster: the Starter Pack, an Extra Workbench, The Toolbox, the Station Pack, Luxury Decor, gold glue and Everything.
 
-English and Swedish.
+Game Center achievements and leaderboards. Available in 15 languages.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
@@ -84,10 +87,11 @@ https://8bitcat.github.io/tinker-lane/
 
 **What's New** (max 4 000)
 ```
-Winter week and a cosier workshop:
-• Winter week until 7 January: snow on the lane, snow globes and tree stands to mend, and a winter lantern for your window
-• Decorate your workshop with coins: wallpaper, plants, a sleepy cat, a brass lamp, a name sign and a wall clock
-• The guide now shows all five steps, with bigger buttons everywhere
-• The broken thing lies on your bench while the customer tells its story
-• Coins fly to your purse, windows light up, the door opens as customers leave and shops are renovated before your eyes
+The Station is open:
+• A third street above the harbour with six new shops, from the Station House to the Grand Hotel
+• Four new villagers with their own stories, and five harder things to mend
+• Collections: mend every thing in one for a prize and a trophy on your shelf
+• New decor: station-blue wallpaper, a model railway and a chandelier
+• Game Center achievements and leaderboards
+• Now in 15 languages
 ```

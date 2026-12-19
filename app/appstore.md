@@ -15,7 +15,7 @@ Mysig lagningsverkstad
 
 **Promotional Text** (max 170)
 ```
-Vinterveckan är här: snö på gatan, snöglober att laga och en vinterlykta att vinna. Laga grannarnas älskade saker och tänd varje fönster på gatan igen.
+NYTT: Stationen! En tredje gata med sex butiker, fyra bybor och fem kluriga nya lagningar. Gör samlingar klara för pokaler. Nu på 15 språk.
 ```
 
 **Description** (max 4 000)
@@ -29,7 +29,10 @@ VARJE SAK HAR EN HISTORIA
 Kunderna berättar vem sakerna tillhörde, en liten bit i taget. Kom tillbaka så fortsätter historien: vem som gav bort speldosan, varför lampan fortfarande betyder något, vad som hände med tekoppen.
 
 VÄCK GATAN TILL LIV
-Mynten du tjänar köper nya verktyg och renoverar butikerna på gatan – bageriet, bokhandeln, blomsterbutiken, kaféet och fyren längst ut vid hamnen. Varje lagad sak tänder ett nytt fönster, och den grå gatan vaknar sakta till liv.
+Mynten du tjänar köper nya verktyg och renoverar butikerna på gatan – bageriet, bokhandeln, blomsterbutiken, kaféet och fyren. Bortom fyren ligger hamnen, och ovanför hamnen väntar den gamla järnvägsstationen med leksaksaffär, biograf, observatorium och ett grand hotell. Varje lagad sak tänder ett nytt fönster, och den grå gatan vaknar sakta till liv.
+
+SAMLA OCH INRED
+Boken med lagade saker fylls på medan du arbetar. Laga allt i en samling för ett pris och en pokal på hyllan, få upp till tre stjärnor för varje lagning och inred verkstaden med tapeter, krukväxter, en sömnig katt, en modelljärnväg och en ljuskrona.
 
 EN LUGN STUND VARJE DAG
 Öppna verkstaden, möt dagens kunder och stäng för kvällen när arbetet är gjort. Dagens belöning med sju kort, en specialbeställning varje dag som ger en sällsynt reservdel och en förlåtande svit med frysskydd som räddar en missad dag.
@@ -39,9 +42,9 @@ Byt kompiskod och följ dina vänners verkstäder: öppnade butiker, svit och da
 
 Varm pixelgrafik med regnblå gator och orangea lampor inne i verkstaden, runda kunder med stora ögon och saker som ritas stort och detaljerat.
 
-Gratis att spela, utan annonser, utan energitimrar och utan spårning. Hela gatan går att väcka till liv utan att betala. Köpen gör verkstaden snabbare: Startpaketet, en Extra arbetsbänk och Verktygslådan.
+Gratis att spela, utan annonser, utan energitimrar och utan spårning. Hela gatan går att väcka till liv utan att betala. Köpen gör verkstaden snabbare: Startpaketet, en Extra arbetsbänk, Verktygslådan, Stationspaketet, Lyxinredningen, guldlim och Allt.
 
-Svenska och engelska.
+Prestationer och topplistor i Game Center. Finns på 15 språk.
 ```
 
 **Keywords** (max 100, kommatecken utan mellanslag – ord i namn och undertitel indexeras ändå)
@@ -61,10 +64,11 @@ https://8bitcat.github.io/tinker-lane/
 
 **What's New** (max 4 000)
 ```
-Vinterveckan och en mysigare verkstad:
-• Vinterveckan till 7 januari: snö på gatan, snöglober och julgransfötter att laga och en vinterlykta till fönstret
-• Inred verkstaden för mynt: tapeter, krukväxter, en sömnig katt, en mässingslampa, en namnskylt och ett väggur
-• Guiden visar nu alla fem stegen, och alla knappar är större
-• Den trasiga saken ligger på bänken medan kunden berättar
-• Mynten flyger till pungen, fönster tänds, dörren öppnas när kunden går och butikerna renoveras framför ögonen
+Stationen har öppnat:
+• En tredje gata ovanför hamnen med sex nya butiker, från Stationshuset till Grand Hotell
+• Fyra nya bybor med egna berättelser, och fem svårare saker att laga
+• Samlingar: laga allt i en samling för ett pris och en pokal på hyllan
+• Ny inredning: stationsblå tapet, modelljärnväg och ljuskrona
+• Prestationer och topplistor i Game Center
+• Nu på 15 språk
 ```

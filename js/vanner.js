@@ -1,3 +1,4 @@
+import { LANG } from './i18n.js';
 // Tinker Lane – kompisar och dagens resultat mot tinkerlane.8bitcat.io (kontraktet: server/README.md).
 // Inga beroenden utöver fetch och localStorage (nycklar med prefixet «tinkerlane.»). Ritar ingenting.
 // Varje anrop har 4 s tidsgräns och kastar aldrig: utan nät blir svaret null eller { ok:false, fel:'nat' },
@@ -38,7 +39,7 @@ function uuid() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 const tidszon = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || new Date().getTimezoneOffset(); } catch { return new Date().getTimezoneOffset(); } };
-const sprakNu = () => { try { return String(navigator.language || 'en').toLowerCase().startsWith('sv') ? 'sv' : 'en'; } catch { return 'en'; } };
+const sprakNu = () => LANG;
 const idagLokalt = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const siffror = (v) => String(v ?? '').replace(/\D/g, '');
 

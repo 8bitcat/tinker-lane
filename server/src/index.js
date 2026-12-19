@@ -37,12 +37,58 @@ const TEXT = {
   van: {
     en: (n, t) => `${n} mended ${t} ${t === 1 ? 'thing' : 'things'} in their workshop today. Customers are waiting at yours too!`,
     sv: (n, t) => `${n} lagade ${t} ${t === 1 ? 'sak' : 'saker'} i sin verkstad i dag. Hos dig väntar också kunder!`,
+    da: (n, t) => `${n} reparerede ${t} ting i sit værksted i dag. Der venter også kunder hos dig!`,
+    de: (n, t) => `${n} hat heute ${t} ${t === 1 ? 'Ding' : 'Dinge'} in der Werkstatt repariert. Auch bei dir warten Kunden!`,
+    es: (n, t) => `${n} ha reparado ${t} ${t === 1 ? 'cosa' : 'cosas'} en su taller hoy. ¡En el tuyo también esperan clientes!`,
+    fi: (n, t) => `${n} korjasi tänään verstaallaan tavaroita: ${t}. Sinunkin luonasi odottaa asiakkaita!`,
+    fr: (n, t) => `${n} a réparé ${t} ${t === 1 ? 'objet' : 'objets'} dans son atelier aujourd'hui. Des clients t'attendent aussi !`,
+    it: (n, t) => `${n} ha riparato ${t} ${t === 1 ? 'oggetto' : 'oggetti'} nel suo laboratorio oggi. Anche da te aspettano clienti!`,
+    nb: (n, t) => `${n} reparerte ${t} ting i verkstedet sitt i dag. Hos deg venter det også kunder!`,
+    nl: (n, t) => `${n} heeft vandaag ${t} ${t === 1 ? 'ding' : 'dingen'} gerepareerd. Bij jou wachten ook klanten!`,
+    pl: (n, t) => `${n} naprawia dziś rzeczy w swoim warsztacie (${t}). U ciebie też czekają klienci!`,
+    pt: (n, t) => `${n} consertou ${t} ${t === 1 ? 'coisa' : 'coisas'} na oficina hoje. Na sua também há clientes esperando!`,
+    cs: (n, t) => `${n} dnes v dílně opravuje věci (${t}). I u tebe čekají zákazníci!`,
+    tr: (n, t) => `${n} bugün atölyesinde ${t} eşya tamir etti. Seni de müşteriler bekliyor!`,
+    id: (n, t) => `${n} memperbaiki ${t} barang di bengkelnya hari ini. Pelanggan juga menunggumu!`,
   },
   tillbaka: {
     en: () => 'The rain has stopped on Tinker Lane, and the villagers have saved broken things for you.',
     sv: () => 'Regnet har slutat på Tinker Lane, och byborna har sparat trasiga saker åt dig.',
+    da: () => 'Regnen er holdt op på Tinker Lane, og naboerne har gemt ødelagte ting til dig.',
+    de: () => 'Der Regen in der Tinker Lane hat aufgehört, und die Nachbarn haben kaputte Dinge für dich aufgehoben.',
+    es: () => 'Ha dejado de llover en Tinker Lane y los vecinos te han guardado cosas rotas.',
+    fi: () => 'Sade on lakannut Tinker Lanella, ja kyläläiset ovat säästäneet rikkinäisiä tavaroita sinulle.',
+    fr: () => "La pluie s'est arrêtée sur Tinker Lane, et les voisins t'ont gardé des objets cassés.",
+    it: () => 'Ha smesso di piovere su Tinker Lane e i vicini hanno conservato oggetti rotti per te.',
+    nb: () => 'Regnet har stoppet på Tinker Lane, og naboene har spart ødelagte ting til deg.',
+    nl: () => 'Het is gestopt met regenen in Tinker Lane, en de buren hebben kapotte spullen voor je bewaard.',
+    pl: () => 'Na Tinker Lane przestało padać, a sąsiedzi odłożyli dla ciebie zepsute rzeczy.',
+    pt: () => 'A chuva parou em Tinker Lane, e os vizinhos guardaram coisas quebradas para você.',
+    cs: () => 'Na Tinker Lane přestalo pršet a sousedé ti schovali rozbité věci.',
+    tr: () => "Tinker Lane'de yağmur dindi ve komşular senin için bozuk eşyalar sakladı.",
+    id: () => 'Hujan sudah reda di Tinker Lane, dan para tetangga menyimpan barang rusak untukmu.',
+  },
+  // E6 (1.3): en gång till den som slutat spela, när Stationen har öppnat
+  nyvarld: {
+    en: () => 'New street open! The old station on Tinker Lane has new shops, new villagers and new things to mend.',
+    sv: () => 'Ny gata öppen! Den gamla stationen på Tinker Lane har nya butiker, nya bybor och nya saker att laga.',
+    da: () => 'Ny gade åben! Den gamle station på Tinker Lane har nye butikker, nye naboer og nye ting at reparere.',
+    de: () => 'Neue Straße offen! Der alte Bahnhof in der Tinker Lane hat neue Läden, neue Nachbarn und neue Dinge zum Reparieren.',
+    es: () => '¡Nueva calle abierta! La vieja estación de Tinker Lane tiene tiendas nuevas, vecinos nuevos y cosas nuevas que reparar.',
+    fi: () => 'Uusi katu auki! Tinker Lanen vanhalla asemalla on uusia kauppoja, uusia kyläläisiä ja uutta korjattavaa.',
+    fr: () => "Nouvelle rue ouverte ! La vieille gare de Tinker Lane a de nouvelles boutiques, de nouveaux voisins et de nouveaux objets à réparer.",
+    it: () => 'Nuova via aperta! La vecchia stazione di Tinker Lane ha nuovi negozi, nuovi vicini e nuove cose da riparare.',
+    nb: () => 'Ny gate åpen! Den gamle stasjonen på Tinker Lane har nye butikker, nye naboer og nye ting å reparere.',
+    nl: () => 'Nieuwe straat open! Het oude station in Tinker Lane heeft nieuwe winkels, nieuwe buren en nieuwe dingen om te repareren.',
+    pl: () => 'Nowa ulica otwarta! Stara stacja na Tinker Lane ma nowe sklepy, nowych sąsiadów i nowe rzeczy do naprawy.',
+    pt: () => 'Nova rua aberta! A velha estação de Tinker Lane tem lojas novas, vizinhos novos e coisas novas para consertar.',
+    cs: () => 'Nová ulice otevřena! Staré nádraží na Tinker Lane má nové obchody, nové sousedy a nové věci k opravě.',
+    tr: () => "Yeni sokak açıldı! Tinker Lane'deki eski istasyonda yeni dükkânlar, yeni komşular ve tamir edilecek yeni eşyalar var.",
+    id: () => 'Jalan baru dibuka! Stasiun lama di Tinker Lane punya toko baru, tetangga baru, dan barang baru untuk diperbaiki.',
   },
 };
+const SPRAK = ['en', 'sv', 'da', 'de', 'es', 'fi', 'fr', 'it', 'nb', 'nl', 'pl', 'pt', 'cs', 'tr', 'id'];
+const sprakRen = (v) => { const b = String(v).toLowerCase().replace('_', '-').split('-')[0]; return b === 'no' || b === 'nn' ? 'nb' : b === 'in' ? 'id' : SPRAK.includes(b) ? b : 'en'; };
 const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
 
 // ---------- tvätt av indata ----------
@@ -194,6 +240,15 @@ export default {
         await hub.tbKlart(lista.map((p) => ({ kod: p.kod, steg: p.steg })), vid);
         return svar({ ok: true, plan: lista.map((p) => ({ kod: p.kod, steg: p.steg, text: text('tillbaka', p.sprak) })) });
       }
+      // E6 (1.3): «Ny gata öppen!» en gång till var och en som inte öppnat spelet på minst 2 dagar. Högst PER_VARV per anrop
+      // (gratisnivån), så skriptet anropar igen tills kvar = 0. torr: true skickar inget och bokför inget.
+      if (sok === '/test/nyvarld') {
+        const lista = await hub.nyvPlan(nu, PER_VARV);
+        if (d.torr) return svar({ ok: true, torr: true, antal: lista.length, kvar: await hub.nyvKvar(nu), sprak: lista.map((p) => p.sprak) });
+        const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, text('nyvarld', p.sprak), 'nyvarld')));
+        await hub.nyvKlart(lista.map((p) => p.kod));
+        return svar({ ok: true, skickade: res.filter((r) => r?.ok).length, antal: lista.length, kvar: await hub.nyvKvar(nu) });
+      }
       return svar({ ok: false, fel: 'okänd adress' }, 404);
     }
 
@@ -203,7 +258,7 @@ export default {
     if (sok === '/reg') {
       const p = {
         namn: d.namn == null ? null : namnRen(d.namn) || null,
-        sprak: d.sprak == null ? null : String(d.sprak).toLowerCase().startsWith('sv') ? 'sv' : 'en',
+        sprak: d.sprak == null ? null : sprakRen(d.sprak),
         tz: d.tz == null ? null : tzRen(d.tz),
         rang: d.rang == null ? null : rangRen(d.rang),
         streak: d.streak == null ? null : heltal(d.streak, 0, 99999),
@@ -268,6 +323,7 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS gavor_till ON gavor (till, hamtad);`);
     // gatan kom till 2026-12-19 (rapportens s7): kolumnen läggs till i en befintlig databas
     if (!this.rader('PRAGMA table_info(spelare)').some((c) => c.name === 'gata')) this.sql.exec('ALTER TABLE spelare ADD COLUMN gata TEXT');
+    if (!this.rader('PRAGMA table_info(spelare)').some((c) => c.name === 'nyv')) this.sql.exec('ALTER TABLE spelare ADD COLUMN nyv INTEGER NOT NULL DEFAULT 0');
   }
   rader(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   rad(q, ...a) { return this.rader(q, ...a)[0] || null; }
@@ -393,5 +449,9 @@ export class Hub extends DurableObject {
       .filter((r) => { const h = lokal(nu, r.tz).h; return h >= 17 && h < 20; })
       .slice(0, PER_VARV);
   }
+  // E6: «Ny gata öppen!» – en gång per spelare med token som varit borta minst 2 dagar
+  nyvPlan(nu, n) { return this.rader('SELECT kod, token, sprak FROM spelare WHERE token IS NOT NULL AND nyv = 0 AND sedd < ? ORDER BY sedd DESC LIMIT ?', nu - 2 * DAG, n); }
+  nyvKvar(nu) { return (this.rader('SELECT COUNT(*) AS n FROM spelare WHERE token IS NOT NULL AND nyv = 0 AND sedd < ?', nu - 2 * DAG)[0] || {}).n || 0; }
+  nyvKlart(koder) { for (const k of koder) this.sql.exec('UPDATE spelare SET nyv = 1 WHERE kod = ?', k); }
   tbKlart(lista, nu) { for (const p of lista) this.sql.exec('UPDATE spelare SET tb = ?, tb_t = ? WHERE kod = ?', p.steg, nu, p.kod); }
 }
