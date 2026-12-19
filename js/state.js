@@ -1,16 +1,21 @@
 // Sparläget (tinkerlane.save) och köpen (tinkerlane.kop, för sig så att inget i spelet kan ta bort ett köp).
 // Här bor spelets regler: dagens kö, verktygen, gatan, sviten, dagens belöning och köpen.
-import { TOOLS, BASE_TOOLS, ITEM_INFO, PEOPLE, PEOPLE_ORDER, SHOPS, GIFTS, NICK_A, NICK_B, GLUE_COST, WINTER_GOAL, WISHES, WISH_PRIZE } from './data.js';
+import { TOOLS, BASE_TOOLS, ITEM_INFO, PEOPLE, PEOPLE_ORDER, SHOPS, GIFTS, NICK_A, NICK_B, GLUE_COST, WINTER_GOAL, WISHES, WISH_PRIZE, STATION_ITEMS, COLLECTIONS } from './data.js';
 
 const KEY = 'tinkerlane.save', KOP_KEY = 'tinkerlane.kop';
 const fresh = () => ({
   v: 1, day: 1, coins: 30, glue: 0, rare: 0, tools: Object.fromEntries(BASE_TOOLS.map((t) => [t, 1])),
   repaired: 0, shopIdx: 0, shopProg: 0, open: {}, visits: {}, cards: [], queue: null, served: 0, waiting: [],
   special: '', gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, days: [], sessions: 0,
-  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), teaseDay: 0, lit: 0, decor: {}, best: {},
+  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), teaseDay: 0, lit: 0, decor: {}, best: {}, mended: {}, coll: {},
 });
 function read() { try { const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.tools = { ...fresh().tools, ...s.tools }; return s; } catch { return fresh(); } }
 export const S = read();
+// lagade saker (samlingarna, 1.3): fylls i från stjärnorna och tack-korten för den som spelat förut
+if (!S.mended || typeof S.mended !== 'object') S.mended = {};
+if (!S.coll || typeof S.coll !== 'object') S.coll = {};
+for (const k of Object.keys(S.best || {})) S.mended[k] = 1;
+for (const cd of S.cards || []) { const it = PEOPLE[cd.p]?.visits[cd.v]?.item; if (it) S.mended[it] = 1; }
 export const isNew = !localStorage.getItem(KEY);
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ingen lagring */ } }
 
@@ -29,7 +34,7 @@ export function markSession() { const now = Date.now(); if (now - (S.lastSeen ||
 export function touch() { S.lastSeen = Date.now(); }
 
 // ---------- verktyg ----------
-export const hasTool = (id) => !!S.tools[id] || (!!kop.own.verktygslada && (id === 'symaskin' || id === 'lodkolv'));
+export const hasTool = (id) => !!S.tools[id] || ((!!kop.own.verktygslada || !!kop.own.allt) && (id === 'symaskin' || id === 'lodkolv'));
 export const toolOf = (id) => TOOLS.find((t) => t.id === id);
 export const canFix = (item) => (ITEM_INFO[item]?.tools || []).every(hasTool);
 export const missingTools = (item) => (ITEM_INFO[item]?.tools || []).filter((t) => !hasTool(t));
@@ -41,7 +46,10 @@ export function buyTool(id) {
   persist(); return true;
 }
 // inredningen: köp för mynt; en tapet väljs när den köps (och kan väljas igen senare)
+export const decorLocked = (d) => !!d.iap && !kop.own[d.iap] && !kop.own.allt;
 export function buyDecor(d) {
+  if (decorLocked(d)) return false;
+  if (d.iap && !S.decor[d.id]) { S.decor[d.id] = 1; if (d.tapet) S.decor.tapet = d.id; persist(); return true; }
   if (S.decor[d.id]) { if (d.tapet) { S.decor.tapet = S.decor.tapet === d.id ? '' : d.id; persist(); } return true; }
   if (S.coins < d.cost) return false;
   S.coins -= d.cost; S.decor[d.id] = 1; if (d.tapet) S.decor.tapet = d.id;
@@ -50,16 +58,18 @@ export function buyDecor(d) {
 export function buyGlue() { if (S.coins < GLUE_COST) return false; S.coins -= GLUE_COST; S.glue++; persist(); return true; }
 
 // ---------- dagens kö ----------
-export const capacity = () => 3 + (kop.own.arbetsbank ? 2 : 0);
-export const autoPolish = () => !!kop.own.arbetsbank;
+export const capacity = () => 3 + (kop.own.arbetsbank || kop.own.allt ? 2 : 0);
+export const autoPolish = () => !!(kop.own.arbetsbank || kop.own.allt);
 const openShops = () => SHOPS.filter((s) => S.open[s.id]).length;
 const rnd = (n) => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 const eligible = (p) => !PEOPLE[p].home || !!S.open[PEOPLE[p].home];
+// Stationens saker kommer som återbesök först när Stationshuset har öppnat
+const stationOk = (it) => !STATION_ITEMS.includes(it) || !!S.open.station;
 // bybons nästa besök: berättelsens del (0–2), eller en återkomst med en sak spelaren kan laga
 function nextVisit(p, seed) {
   const n = S.visits[p] | 0, P = PEOPLE[p];
   if (n < P.visits.length) return { p, item: P.visits[n].item, v: n };
-  const items = Object.keys(ITEM_INFO).filter((it) => !ITEM_INFO[it].winter && canFix(it) && (!ITEM_INFO[it].glue || S.glue > 0));
+  const items = Object.keys(ITEM_INFO).filter((it) => !ITEM_INFO[it].winter && stationOk(it) && canFix(it) && (!ITEM_INFO[it].glue || S.glue > 0));
   // olika bybor får olika saker samma dag (förut kom alla med samma sak när de hade lika många besök)
   return { p, item: items[(seed + n + PEOPLE_ORDER.indexOf(p) * 5) % items.length] || 'klocka', v: n };
 }
@@ -103,7 +113,7 @@ function makeQueue0() {
   }
   // fyll på med återkomster om byn är liten: en bybo kommer igen med en mindre sak som går att laga nu
   // vintersakerna kommer bara med Vinterveckans kunder (addWinter), aldrig som vanliga återbesök
-  const fixable = Object.keys(ITEM_INFO).filter((it) => !ITEM_INFO[it].winter && canFix(it) && !ITEM_INFO[it].glue);
+  const fixable = Object.keys(ITEM_INFO).filter((it) => !ITEM_INFO[it].winter && stationOk(it) && canFix(it) && !ITEM_INFO[it].glue);
   let k = 0;
   while (q.length < want && k < 30) {
     const p = PEOPLE_ORDER[(day * 3 + k++) % PEOPLE_ORDER.length];
@@ -131,6 +141,7 @@ export const tipFor = (cust, stars) => (stars >= 3 ? Math.max(3, Math.round(payF
 export function finishRepair(cust, stars = 0) {
   const tip = tipFor(cust, stars), pay = payFor(cust) + tip;
   if (stars) { S.best ||= {}; S.best[cust.item] = Math.max(S.best[cust.item] | 0, stars); }
+  S.mended[cust.item] = 1;
   S.coins += pay; S.repaired++; S.served++; S.lit++;
   if (S.shopIdx < SHOPS.length) S.shopProg = Math.min(SHOPS[S.shopIdx].need, S.shopProg + 1);
   const story = (S.visits[cust.p] | 0) < PEOPLE[cust.p].visits.length && !cust.again;
@@ -144,8 +155,9 @@ export function finishRepair(cust, stars = 0) {
   if (ITEM_INFO[cust.item]?.glue) S.glue = Math.max(0, S.glue - 1);
   S.queue = S.queue.filter((c) => c !== cust);
   wishCount('lagning', cust);
+  const coll = collCheck();
   persist();
-  return { pay, tip, stars, story, rare, winterPrize };
+  return { pay, tip, stars, story, rare, winterPrize, coll };
 }
 // dagen stängs: de som inte hann få hjälp kommer först i morgon
 export function closeDay() {
@@ -155,6 +167,21 @@ export function closeDay() {
   persist();
 }
 
+// ---------- samlingarna (1.3, expansionen E3) ----------
+export const collProgress = (col) => col.items.filter((it) => S.mended[it]).length;
+export const collsDone = () => COLLECTIONS.filter((c) => S.coll[c.id]).length;
+// en samling som blir komplett: priset direkt och pokalen på hyllan. Returnerar de nya samlingarna.
+export function collCheck() {
+  const nya = [];
+  for (const col of COLLECTIONS) {
+    if (S.coll[col.id] || collProgress(col) < col.items.length) continue;
+    S.coll[col.id] = today();
+    S.coins += col.prize.coins || 0; S.rare += col.prize.rare || 0; S.glue += col.prize.glue || 0;
+    S.decor[col.decor] = 1;
+    nya.push(col);
+  }
+  return nya;
+}
 // gatan som kompisar ser när de hälsar på (rapportens s7)
 export const gataNu = () => ({ o: Object.keys(S.open || {}), d: Object.keys(S.decor || {}).filter((k) => k !== 'tapet' && S.decor[k]), n: S.repaired | 0, t: S.decor?.tapet || '' });
 // ---------- veckans önskemål (rapportens s5) ----------
@@ -258,8 +285,13 @@ export const PRODUCTS = {
   verktygslada: { once: true, usd: '$3.99', sek: '49 kr', icon: 'toolbox' },
   arbetsbank: { once: true, usd: '$1.99', sek: '29 kr', icon: 'bench' },
   startpaket: { once: true, usd: '$1.99', sek: '22 kr', icon: 'crate' },
+  // 1.3 (expansionen E4): köpen till Stationen och inredningen, ett litet och ett stort
+  guldlim5: { usd: '$0.99', sek: '10 kr', icon: 'glue' },
+  stationspaket: { once: true, usd: '$2.99', sek: '39 kr', icon: 'crate', nytt: 1 },
+  lyxinredning: { once: true, usd: '$1.99', sek: '29 kr', icon: 'workshop', nytt: 1 },
+  allt: { once: true, usd: '$19.99', sek: '249 kr', icon: 'toolbox', best: 1, nytt: 1 },
 };
-export const ORDER = ['verktygslada', 'arbetsbank', 'startpaket'];
+export const ORDER = ['stationspaket', 'lyxinredning', 'verktygslada', 'arbetsbank', 'startpaket', 'guldlim5', 'allt'];
 function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
@@ -269,9 +301,13 @@ if (unlockAll) { kop.own.verktygslada = true; kop.own.arbetsbank = true; }
 export const owns = (k) => !!kop.own[k];
 export function grantProduct(k) {
   const p = PRODUCTS[k];
-  if (!p || kop.own[k]) return false;
-  kop.own[k] = true;
+  if (!p || (p.once && kop.own[k])) return false;
+  if (p.once) kop.own[k] = true;
   if (k === 'startpaket') { S.coins += 500; S.glue += 3; S.rare += 1; persist(); }
+  if (k === 'guldlim5') { S.glue += 5; persist(); }
+  if (k === 'stationspaket') { S.coins += 1000; S.rare += 3; S.decor.tagbana = 1; persist(); }
+  if (k === 'lyxinredning') { S.decor.tapet_sammet = 1; S.decor.akvarium = 1; S.decor.globlampa = 1; S.decor.tapet = 'tapet_sammet'; persist(); }
+  if (k === 'allt') { S.coins += 3000; S.rare += 6; S.glue += 10; S.decor.tagbana = 1; S.decor.tapet_sammet = 1; S.decor.akvarium = 1; S.decor.globlampa = 1; persist(); }
   persistKop();
   return true;
 }

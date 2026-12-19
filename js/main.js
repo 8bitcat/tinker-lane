@@ -45,6 +45,13 @@ G.onPaid = (cust, res) => {
   if (res.story && (S.visits[cust.p] | 0) === 3) happyMoment('berattelse', S.days.length);
   if (res.stars) G.st8('stjarnor_' + res.stars);
   if (res.tip) G.st8('dricks');
+  // en komplett samling (1.3): priset och pokalen
+  for (const col of res.coll || []) {
+    G.st8('samling_' + col.id);
+    const p = col.prize, delar = [p.coins && L(['{0} coins', '{0} mynt'], p.coins), p.rare && (p.rare === 1 ? L(['a rare spare part', 'en sällsynt reservdel']) : L(['{0} rare spare parts', '{0} sällsynta reservdelar'], p.rare)), p.glue && (p.glue === 1 ? L(['a tube of gold glue', 'en tub guldlim']) : L(['{0} tubes of gold glue', '{0} tuber guldlim'], p.glue))].filter(Boolean);
+    G.show('reward', { icon: 'rare', title: L(['{0} complete!', '{0} klar!'], L(col.name)), body: L(['You have mended every thing in the collection. You get {0}, and a trophy for your shelf.', 'Du har lagat varje sak i samlingen. Du får {0} och en pokal till hyllan.'], delar.join(', ')) });
+    happyMoment('samling', S.days.length);
+  }
   wishCheck();
   vanner.rapportera({ dag: new Date().toISOString().slice(0, 10), stjarnor: S.served, tips: 0, ledtradar: S.repaired, streak: st.n, rang: S.shopIdx });
 };
@@ -98,8 +105,14 @@ G.onRenovated = (sh) => {
   happyMoment('butik', S.days.length);
   wishCheck();
 };
+const KOP_EXTRA = {
+  guldlim5: ['Five tubes of gold glue are on your counter.', 'Fem tuber guldlim ligger på disken.'],
+  stationspaket: ['1,000 coins, 3 rare spare parts and a model railway for your shelf.', '1 000 mynt, 3 sällsynta reservdelar och en modelljärnväg till hyllan.'],
+  lyxinredning: ['Velvet wallpaper, an aquarium and a globe lamp are in your workshop.', 'Sammetstapet, akvarium och globlampa finns i din verkstad.'],
+  allt: ['Everything is yours: the Toolbox, the Extra Workbench, all the decor, 3,000 coins, 6 rare spare parts and 10 tubes of gold glue.', 'Allt är ditt: Verktygslådan, extra arbetsbänken, all inredning, 3 000 mynt, 6 sällsynta reservdelar och 10 tuber guldlim.'],
+};
 G.onBought = (k) => {
-  G.show('reward', { icon: k === 'verktygslada' ? 'toolbox' : k === 'arbetsbank' ? 'bench' : 'crate', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) + (k === 'arbetsbank' ? ' ' + L(['You can now help {0} customers a day.', 'Nu hinner du med {0} kunder om dagen.'], capacity()) : '') });
+  G.show('reward', { icon: k === 'verktygslada' || k === 'allt' ? 'toolbox' : k === 'arbetsbank' ? 'bench' : k === 'guldlim5' ? 'glue' : 'crate', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) + (k === 'arbetsbank' || k === 'allt' ? ' ' + L(['You can now help {0} customers a day.', 'Nu hinner du med {0} kunder om dagen.'], capacity()) : '') + (KOP_EXTRA[k] ? ' ' + L(KOP_EXTRA[k]) : '') });
 };
 G.onScreen = (s) => {
   music(s === 'lane' ? 'gatan' : 'verkstad');
@@ -123,6 +136,8 @@ function boot() {
   startShop((k) => { if (k) G.onBought(k); });
   startNotify(() => { if (G.screen !== 'workshop' && W.phase !== 'fix') G.go('workshop'); });
   setTimeout(() => G.gavor?.(), 5000);
+  // nyheterna i 1.3 (expansionen E6): en ruta en gång för den som spelat förut, och «Nytt» på gatan tills den öppnats
+  if (!S.seen.nytt13) { S.seen.nytt13 = 1; if (!isNew && S.repaired > 0) { S.seen.nyttGata = 1; setTimeout(() => { if (!G.modal) { G.show('nyheter'); G.st8('nyheter_visad'); } }, 2500); } persist(); }
   if (isNew) G.st8('intro_start');
   // djuplänk tinkerlane://v/<kod> lägger till en kompis
   try {

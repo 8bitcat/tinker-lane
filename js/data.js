@@ -46,7 +46,15 @@ export const ITEM_INFO = {
   fyrlykta: { name: ['Lighthouse lamp', 'Fyrlykta'], fel: ['Dented, and the wick has burnt out', 'Bucklig, och veken har brunnit ut'], tools: ['hammare'], pay: 70 },
   spelur: { name: ['Musical clock', 'Spelur'], fel: ['A cog is broken and the tune is off-key', 'En kugge är trasig och melodin låter falskt'], tools: ['stamgaffel'], pay: 80 },
   snurra: { name: ['Spinning top', 'Snurra'], fel: ['Dented, it wobbles and falls', 'Bucklig, den vinglar och faller'], tools: ['hammare'], pay: 40 },
+  // Stationen (1.3): svårare saker, fler handgrepp, bättre betalt
+  stationsur: { name: ['Station clock', 'Stationsur'], fel: ['Rusty, dusty, a cog and the spring are broken', 'Rostigt och dammigt, kuggen och fjädern är trasiga'], tools: ['hammare'], pay: 95 },
+  lokmodell: { name: ['Model locomotive', 'Modellok'], fel: ['A wheel came off and the motor is dead', 'Ett hjul har lossnat och motorn är död'], tools: ['lodkolv'], pay: 100 },
+  gubbelada: { name: ['Jack-in-the-box', 'Gubben i lådan'], fel: ['The spring is broken and the sleeve is torn', 'Fjädern har brustit och ärmen är riven'], tools: ['symaskin'], pay: 90 },
+  projektor: { name: ['Film projector', 'Filmprojektor'], fel: ['The bulb is out and the reels are stuck', 'Lampan är trasig och rullarna har fastnat'], tools: ['lodkolv'], pay: 105 },
+  teleskop: { name: ['Telescope', 'Teleskop'], fel: ['Dented tube and a cracked lens', 'Bucklig tub och sprucken lins'], tools: ['hammare'], pay: 95 },
 };
+// saker som bara kommer från Stationens bybor (och som återbesök när Stationen har öppnat)
+export const STATION_ITEMS = ['stationsur', 'lokmodell', 'gubbelada', 'projektor', 'teleskop'];
 
 // ---------- byborna. home = butiken som måste vara öppen innan de kommer (null = från start) ----------
 // visits: varje besök har en sak, en replik när de lämnar saken och ett tack när den är lagad (tack-kortet).
@@ -179,8 +187,45 @@ export const PEOPLE = {
       { item: 'dockskap', say: ['I built this dollhouse for my granddaughter. The lights went out in the storm.', 'Jag byggde det här dockskåpet åt mitt barnbarn. Lamporna slocknade i stormen.'], thanks: ['She will see the windows from across the harbour.', 'Hon kommer att se fönstren från andra sidan hamnen.'] },
     ],
   },
+  // ---------- Stationen (1.3, expansionen E2) ----------
+  edvin: {
+    name: ['Conductor Edvin', 'Konduktör Edvin'], home: 'station', voice: 'lag',
+    look: { body: '#364e68', dark: '#1c2a3e', skin: '#f4c098', hair: '#9c8670', acc: 'moustache', hat: 'postcap' },
+    visits: [
+      { item: 'stationsur', say: ['The first train in twenty years arrives on Sunday. The station clock has not moved since the last one left.', 'Det första tåget på tjugo år kommer på söndag. Stationsuret har inte rört sig sedan det sista gick.'], thanks: ['Eleven minutes past nine. Right on time, for once.', 'Elva minuter över nio. Precis i tid, för en gångs skull.'] },
+      { item: 'lokmodell', say: ['My father drove the real one. This little copy is all I have left of it.', 'Min pappa körde det riktiga loket. Den här lilla kopian är allt jag har kvar av det.'], thanks: ['Puff, puff. He would have laughed out loud.', 'Puff, puff. Han hade skrattat högt.'] },
+      { item: 'lykta', say: ['I signal the trains with this lantern. Green for go, red for stop. Now it is dark for everything.', 'Jag ger tecken till tågen med den här lyktan. Grönt för kör, rött för stopp. Nu är den mörk för allt.'], thanks: ['Green light. All aboard!', 'Grönt ljus. Alla ombord!'] },
+    ],
+  },
+  alma: {
+    name: ['Toymaker Alma', 'Leksaksmakaren Alma'], home: 'leksak', voice: 'hog',
+    look: { body: '#e8604c', dark: '#c23e3a', skin: '#ffe8d8', hair: '#d8a030', acc: 'apron', hat: 'braids' },
+    visits: [
+      { item: 'gubbelada', say: ['He used to jump out and make every child scream with laughter. Now he just sulks in his box.', 'Han brukade hoppa upp så att varje barn skrek av skratt. Nu surar han bara i sin låda.'], thanks: ['Boing! There is the scream. And the laugh.', 'Boing! Där är skriket. Och skrattet.'] },
+      { item: 'snurra', say: ['The first toy I ever made. It still has my thumbprint in the paint.', 'Den första leksaken jag gjorde. Mitt tumavtryck sitter fortfarande i färgen.'], thanks: ['Look at it go. Round and round, like the years.', 'Titta så den går. Runt, runt, som åren.'] },
+      { item: 'dockskap', say: ['A dollhouse for the shop window. If the lights work, the children will come.', 'Ett dockskåp till skyltfönstret. Om lamporna lyser kommer barnen.'], thanks: ['Noses on the glass already!', 'Näsor mot rutan redan!'] },
+    ],
+  },
+  sixten: {
+    name: ['Projectionist Sixten', 'Maskinisten Sixten'], home: 'biograf', voice: 'mellan',
+    look: { body: '#7a4ca8', dark: '#3e2c2c', skin: '#c88a5c', hair: '#3e2c2c', acc: 'glasses', hat: 'beret' },
+    visits: [
+      { item: 'projektor', say: ['The picture house is opening again. The audience is coming, but the projector only clicks.', 'Biografen öppnar igen. Publiken kommer, men projektorn bara klickar.'], thanks: ['Lights down, film on. You get the best seat.', 'Släck ljuset, film på. Du får bästa platsen.'] },
+      { item: 'grammofon', say: ['Before the films had sound, this gramophone played the music. I want to use it at the premiere.', 'Innan filmerna hade ljud spelade den här grammofonen musiken. Jag vill använda den på premiären.'], thanks: ['Like a real orchestra in the dark.', 'Som en riktig orkester i mörkret.'] },
+      { item: 'kamera', say: ['I want to film the lane. A short film, about the shops coming back.', 'Jag vill filma gatan. En kortfilm om butikerna som kommer tillbaka.'], thanks: ['And the first scene is your workshop.', 'Och första scenen är din verkstad.'] },
+    ],
+  },
+  iris: {
+    name: ['Astronomer Iris', 'Astronomen Iris'], home: 'observatorium', voice: 'mellan',
+    look: { body: '#4e6e86', dark: '#364e68', skin: '#a86a40', hair: '#fff4dc', acc: 'scarf', hat: 'none' },
+    visits: [
+      { item: 'teleskop', say: ['A comet passes over the lane on Friday. I have waited forty years, and my telescope is dented.', 'En komet passerar över gatan på fredag. Jag har väntat i fyrtio år, och mitt teleskop är bucklat.'], thanks: ['Friday, on the roof. Bring a blanket.', 'På fredag, på taket. Ta med en filt.'] },
+      { item: 'jordglob', say: ['A star globe would be better, but this one shows where I have looked from.', 'En stjärnglob vore bättre, men den här visar varifrån jag har tittat.'], thanks: ['Every dot is a night I will never forget.', 'Varje prick är en natt jag aldrig glömmer.'] },
+      { item: 'spelur', say: ['This clock plays a tune every time a planet rises. Or it did.', 'Det här speluret spelar en melodi varje gång en planet går upp. Eller gjorde.'], thanks: ['There goes Venus. Hear it?', 'Där går Venus upp. Hör du?'] },
+    ],
+  },
 };
-export const PEOPLE_ORDER = ['elsa', 'otto', 'holm', 'berg', 'lina', 'maja', 'felix', 'ivar', 'nils', 'svea', 'greta', 'bo', 'ruth', 'arvid'];
+export const PEOPLE_ORDER = ['elsa', 'otto', 'holm', 'berg', 'lina', 'maja', 'felix', 'ivar', 'nils', 'svea', 'greta', 'bo', 'ruth', 'arvid', 'edvin', 'alma', 'sixten', 'iris'];
 // repliker när en bybo kommer igen efter sina tre berättelser
 export const AGAIN = [
   [['Me again! Something else broke. It always does.', 'Det är jag igen! Något annat gick sönder. Det gör det alltid.'], ['Good as new. Better, even.', 'Som ny. Bättre, till och med.']],
@@ -197,13 +242,13 @@ export const WINTER_GOAL = 5;
 // Veckans önskemål (rapportens s5): tre mål i veckan, valda ur listan efter veckans nummer. Pris i ordning: guldlim,
 // reservdel, guldlim. items = saker som räknas; utan items räknas det som id säger (state.js wishCount).
 export const WISHES = [
-  { id: 'klockor', n: 3, items: ['klocka', 'fickur', 'skeppsklocka', 'spelur'], text: ['Mend {0} clocks', 'Laga {0} klockor'] },
+  { id: 'klockor', n: 3, items: ['klocka', 'fickur', 'skeppsklocka', 'spelur', 'stationsur'], text: ['Mend {0} clocks', 'Laga {0} klockor'] },
   { id: 'special', n: 2, text: ['Finish {0} special orders', 'Gör klart {0} specialbeställningar'] },
   { id: 'butik', n: 1, text: ['Light up a new shop on the lane', 'Tänd en ny butik på gatan'] },
   { id: 'lagningar', n: 10, text: ['Mend {0} things', 'Laga {0} saker'] },
-  { id: 'leksaker', n: 2, items: ['tag', 'nalle', 'snurra', 'dockskap'], text: ['Mend {0} toys', 'Laga {0} leksaker'] },
+  { id: 'leksaker', n: 2, items: ['tag', 'nalle', 'snurra', 'dockskap', 'lokmodell', 'gubbelada'], text: ['Mend {0} toys', 'Laga {0} leksaker'] },
   { id: 'musik', n: 2, items: ['speldosa', 'fiol', 'radio', 'grammofon'], text: ['Make {0} things play again', 'Få {0} saker att spela igen'] },
-  { id: 'ljus', n: 2, items: ['lykta', 'cykellampa', 'kamera'], text: ['Mend {0} lamps or cameras', 'Laga {0} lampor eller kameror'] },
+  { id: 'ljus', n: 2, items: ['lykta', 'cykellampa', 'kamera', 'projektor', 'teleskop'], text: ['Mend {0} lamps or cameras', 'Laga {0} lampor eller kameror'] },
   { id: 'dagar', n: 3, text: ['Open the workshop {0} days', 'Öppna verkstaden {0} dagar'] },
 ];
 export const WISH_PRIZE = ['glue', 'rare', 'glue'];
@@ -218,7 +263,17 @@ export const DECOR = [
   { id: 'lampa', icon: 'workshop', cost: 500, name: ['Brass lamp', 'Mässingslampa'], about: ['A second lamp: the whole workshop glows warmer.', 'En lampa till: hela verkstaden lyser varmare.'] },
   { id: 'skylt', icon: 'workshop', cost: 600, name: ['Name sign', 'Namnskylt'], about: ['Your workshop name over the door.', 'Verkstadens namn över dörren.'] },
   { id: 'vaggur', icon: 'workshop', cost: 800, name: ['Wall clock', 'Väggur'], about: ['A big ticking clock with a pendulum.', 'Ett stort väggur med pendel som tickar.'] },
+  // 1.3 (expansionen E3): mer att inreda med
+  { id: 'tapet_bla', icon: 'workshop', cost: 300, tapet: ['#4e6e86', '#364e68'], name: ['Station blue wallpaper', 'Stationsblå tapet'], about: ['Deep blue stripes, like the old waiting room.', 'Djupblå ränder, som i den gamla väntsalen.'] },
+  { id: 'tagbana', icon: 'workshop', cost: 1200, name: ['Model railway', 'Modelljärnväg'], about: ['A little train runs along the top shelf.', 'Ett litet tåg kör längs översta hyllan.'] },
+  { id: 'ljuskrona', icon: 'workshop', cost: 1600, name: ['Chandelier', 'Ljuskrona'], about: ['Crystal drops that sparkle in the lamplight.', 'Kristallprismor som gnistrar i lampljuset.'] },
+  // bara med köpet Lyxinredningen (inte för mynt)
+  { id: 'tapet_sammet', icon: 'workshop', iap: 'lyxinredning', tapet: ['#7a2c3e', '#5e2030'], name: ['Velvet wallpaper', 'Sammetstapet'], about: ['Deep red velvet with gold dots.', 'Djupröd sammet med guldprickar.'] },
+  { id: 'akvarium', icon: 'workshop', iap: 'lyxinredning', name: ['Aquarium', 'Akvarium'], about: ['Two goldfish who watch you work.', 'Två guldfiskar som tittar på när du arbetar.'] },
+  { id: 'globlampa', icon: 'workshop', iap: 'lyxinredning', name: ['Globe lamp', 'Globlampa'], about: ['A glowing globe on the counter.', 'En glob som lyser på disken.'] },
 ];
+// pokalerna från samlingarna (syns på hyllan, går inte att köpa)
+export const TROPHIES = { pokal_gatan: '#c8a062', pokal_vind: '#b0a898', pokal_hamnen: '#5cb4a8', pokal_stationen: '#f6d050' };
 // när en sak kräver ett verktyg spelaren inte har
 export const NEED_TOOL = [['I can wait until you have the right tool. I will come back!', 'Jag kan vänta tills du har rätt verktyg. Jag kommer tillbaka!']];
 
@@ -240,6 +295,21 @@ export const SHOPS = [
   { id: 'tull', hamn: 1, name: ['The Customs House', 'Tullhuset'], need: 28, cost: 1900, rare: 1, col: '#e2c27e', roof: '#56321e', sign: '#fff4dc', about: ['Every ship that docks is written down here.', 'Varje skepp som lägger till skrivs upp här.'] },
   { id: 'varv', hamn: 1, name: ['The Boatyard', 'Varvet'], need: 30, cost: 2200, rare: 1, col: '#6a8ea4', roof: '#2a1c1e', sign: '#f6d050', about: ['A new boat takes shape on the slipway.', 'En ny båt tar form på slipen.'] },
   { id: 'krog', hamn: 1, name: ['The Anchor Inn', 'Krogen Ankaret'], need: 32, cost: 2600, rare: 2, col: '#86c04a', roof: '#386c2e', sign: '#fff4dc', about: ['Songs by the fire when the ferry comes in.', 'Sång vid brasan när färjan kommer in.'] },
+  // Stationen (1.3, expansionen E1): en tredje gata ovanför hamnen, längre och dyrare för varje butik
+  { id: 'station', sta: 1, name: ['The Station House', 'Stationshuset'], need: 34, cost: 2900, rare: 1, col: '#c86c48', roof: '#3e2c2c', sign: '#f2dca0', about: ['The first train in twenty years.', 'Det första tåget på tjugo år.'] },
+  { id: 'leksak', sta: 1, name: ['The Toy Shop', 'Leksaksaffären'], need: 36, cost: 3200, rare: 1, col: '#ffc8c0', roof: '#c23e3a', sign: '#fff4dc', about: ['Tin soldiers, tops and a train set.', 'Tennsoldater, snurror och ett tågset.'] },
+  { id: 'hatt', sta: 1, name: ['The Hatter', 'Hattmakaren'], need: 38, cost: 3500, rare: 2, col: '#a8e4d8', roof: '#3a7c78', sign: '#3e2c2c', about: ['A hat for every head on the lane.', 'En hatt till varje huvud på gatan.'] },
+  { id: 'biograf', sta: 1, name: ['The Picture House', 'Biografen'], need: 40, cost: 3900, rare: 2, col: '#e8604c', roof: '#56321e', sign: '#fff0a0', about: ['Saturday matinée, popcorn included.', 'Lördagsmatiné, popcorn ingår.'] },
+  { id: 'observatorium', sta: 1, name: ['The Observatory', 'Observatoriet'], need: 42, cost: 4300, rare: 2, col: '#d8d0c0', roof: '#364e68', sign: '#f2dca0', about: ['A dome full of stars.', 'En kupol full av stjärnor.'] },
+  { id: 'hotell', sta: 1, name: ['The Grand Hotel', 'Grand Hotell'], need: 45, cost: 5000, rare: 3, col: '#e0b8f0', roof: '#7a4ca8', sign: '#f6d050', about: ['Chandeliers, a ballroom and the best view of the lane.', 'Ljuskronor, en balsal och gatans bästa utsikt.'] },
+];
+
+// ---------- samlingarna (1.3, expansionen E3): laga allt i en samling en gång och få priset + en pokal ----------
+export const COLLECTIONS = [
+  { id: 'gatan', name: ['The Lane collection', 'Gatans samling'], items: ['klocka', 'fickur', 'tag', 'kamera', 'kompass', 'cykellampa', 'lykta', 'speldosa', 'fiol', 'nalle', 'paraply', 'radio', 'tekopp', 'vas'], prize: { coins: 300, glue: 2 }, decor: 'pokal_gatan' },
+  { id: 'vind', name: ['The Attic collection', 'Vindens samling'], items: ['skrivmaskin', 'grammofon', 'jordglob', 'spegel', 'cykelklocka', 'kaffekvarn', 'dockskap', 'snurra'], prize: { coins: 300, rare: 1 }, decor: 'pokal_vind' },
+  { id: 'hamnen', name: ['The Harbour collection', 'Hamnens samling'], items: ['skeppsklocka', 'sextant', 'fyrlykta', 'spelur'], prize: { coins: 400, rare: 1, glue: 1 }, decor: 'pokal_hamnen' },
+  { id: 'stationen', name: ['The Station collection', 'Stationens samling'], items: ['stationsur', 'lokmodell', 'gubbelada', 'projektor', 'teleskop'], prize: { coins: 600, rare: 2, glue: 2 }, decor: 'pokal_stationen' },
 ];
 
 // ---------- dagens belöning: sju kort, ett per dag man spelar. En missad dag tar inte bort något ----------

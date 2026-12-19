@@ -8,7 +8,7 @@ import { L } from './i18n.js';
 import { play, blip } from './sound.js';
 import { person } from './people.js';
 import { thumb } from './items.js';
-import { PEOPLE, ITEM_INFO, AGAIN, NEED_TOOL, SHOPS, WINTER_LINES, DECOR } from './data.js';
+import { PEOPLE, ITEM_INFO, AGAIN, NEED_TOOL, SHOPS, WINTER_LINES, DECOR, TROPHIES } from './data.js';
 import { nick, S, persist, ensureQueue, dayOver, capacity, finishRepair, sendWaiting, canFix, missingTools, toolOf, autoPolish, owns, offerLeft, nextShop, payFor, tipFor, hasTool, canRenovate } from './state.js';
 import { startRepair, drawRepair, previewRepair, progress, stepLabel, stepNow, repair, clearRepair, stepTool, toolIcon } from './steps.js';
 
@@ -276,6 +276,31 @@ function drawDecor(c, x, w, top, counterY) {
       rect(c, px2 - 1, py - 14 - big, 2, 8 + big, PAL.grn2); rect(c, px2 + 1, py - 12 - big, 4, 4, PAL.grn1); rect(c, px2 - 5, py - 11, 4, 3, PAL.grn1); rect(c, px2 - 2, py - 16 - big, 4, 3, PAL.grn0); };
     pot(x + w - 58, top + 52, 0); pot(x + w - 8, counterY, 3);
   }
+  // 1.3: ljuskronan, modelljärnvägen, akvariet, globlampan och pokalerna från samlingarna
+  if (D.ljuskrona) {
+    const lx = x + w / 2 + 30, ly = top + 4;
+    rect(c, lx, top - 2, 1, 6, PAL.ink0); rect(c, lx - 10, ly + 4, 21, 2, PAL.ink0); rect(c, lx - 9, ly + 4, 19, 1, PAL.brass1);
+    for (let i = 0; i < 5; i++) { const px2 = lx - 9 + i * 4.5; rect(c, px2, ly, 1, 4, PAL.paper); rect(c, px2, ly - 2, 1, 2, PAL.lamp0); rect(c, px2, ly + 6, 1, 3 + (i % 2) * 2, Math.sin(G.t * 3 + i) > 0.5 ? PAL.white : PAL.sky0); }
+    glow(c, lx, ly + 2, 26, PAL.lamp0, 0.5);
+  }
+  if (D.tagbana) {
+    // ett litet tåg som kör fram och tillbaka på en räls över hyllan
+    const ry = top + 20, x0 = x + 60, x1 = x + w - 72;
+    rect(c, x0, ry, x1 - x0, 1, PAL.grey2);
+    const k = (Math.sin(G.t * 0.6) + 1) / 2, tx = Math.round(x0 + k * (x1 - x0 - 16));
+    rect(c, tx, ry - 5, 9, 5, PAL.grn2); rect(c, tx, ry - 5, 9, 1, PAL.grn1); rect(c, tx + 1, ry - 8, 2, 3, PAL.ink1); rect(c, tx + 10, ry - 4, 6, 4, PAL.red2);
+    if (Math.sin(G.t * 5) > 0.3) rect(c, tx + 1, ry - 11, 2, 2, PAL.paper);
+  }
+  if (D.akvarium) {
+    const ax = x + w - 54, ay = counterY - 13;
+    rect(c, ax - 1, ay - 11, 20, 12, PAL.ink0); rect(c, ax, ay - 10, 18, 10, PAL.sky1); rect(c, ax, ay - 10, 18, 2, PAL.sky0); rect(c, ax, ay - 2, 18, 2, PAL.grn2);
+    for (let i = 0; i < 2; i++) { const fx = ax + 3 + ((G.t * (6 + i * 3) + i * 7) % 12), fy = ay - 6 - i * 2; rect(c, Math.round(fx), fy, 3, 2, PAL.lamp2); px(c, Math.round(fx) - 1, fy, PAL.lamp3); }
+  }
+  if (D.globlampa) { const gx = x + 30, gy = counterY - 20; rect(c, gx - 3, gy + 6, 7, 2, PAL.brass2); ball(c, gx, gy, 5, PAL.teal1); rect(c, gx - 2, gy - 2, 3, 2, PAL.grn1); glow(c, gx, gy, 14, PAL.lamp0, 0.7); }
+  { // pokalerna står längst till vänster på hyllan
+    const tro = Object.keys(TROPHIES).filter((k) => D[k]);
+    tro.forEach((k, i) => trophyIcon(c, k, x + 52 - i * 12, top + 16));
+  }
   if (D.katt) {
     // katten ligger i fönstret och sover; den lyfter huvudet när klockan ringer
     const kx = x + w - 30, ky = top + 8 + 44, awake = W.phase === 'enter' || (W.phase === 'leave' && W.t > 0.8);
@@ -328,3 +353,14 @@ function drawInfo(c, Lo) {
   void hasTool; void SHOPS; void px; void disc; void para;
 }
 export const _w = { take, giveBack, nextCustomer };
+
+// pokalen från en samling (i boken, på hyllan och i butikens lista)
+export function trophyIcon(c, id, x, y, ghost) {
+  const col = TROPHIES[id] || PAL.brass1, K = PAL.ink0;
+  if (ghost) { c.save(); c.globalAlpha = 0.3; }
+  // konturen först (1 bildpunkt runt koppen, handtagen, foten), sedan färgen och en ljus kant uppe till vänster
+  rect(c, x - 6, y - 7, 13, 8, K); rect(c, x - 8, y - 6, 3, 5, K); rect(c, x + 6, y - 6, 3, 5, K); rect(c, x - 2, y, 5, 4, K); rect(c, x - 4, y + 3, 9, 3, K);
+  rect(c, x - 5, y - 6, 11, 6, col); rect(c, x - 7, y - 5, 1, 3, col); rect(c, x + 7, y - 5, 1, 3, col); rect(c, x - 1, y, 3, 3, col); rect(c, x - 3, y + 4, 7, 1, PAL.wood2);
+  rect(c, x - 4, y - 5, 2, 3, PAL.paper);
+  if (ghost) c.restore();
+}
