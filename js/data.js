@@ -145,6 +145,19 @@ export const WINTER_LINES = {
   julgransfot: [['The tree stand wobbles. Last year the whole tree fell over during dinner.', 'Julgransfoten vinglar. I fjol föll hela granen mitt under middagen.'], ['Steady as a rock. The tree can come in now.', 'Stadig som en sten. Nu kan granen komma in.']],
 };
 export const WINTER_GOAL = 5;
+// Veckans önskemål (rapportens s5): tre mål i veckan, valda ur listan efter veckans nummer. Pris i ordning: guldlim,
+// reservdel, guldlim. items = saker som räknas; utan items räknas det som id säger (state.js wishCount).
+export const WISHES = [
+  { id: 'klockor', n: 3, items: ['klocka', 'fickur'], text: ['Mend {0} clocks', 'Laga {0} klockor'] },
+  { id: 'special', n: 2, text: ['Finish {0} special orders', 'Gör klart {0} specialbeställningar'] },
+  { id: 'butik', n: 1, text: ['Light up a new shop on the lane', 'Tänd en ny butik på gatan'] },
+  { id: 'lagningar', n: 10, text: ['Mend {0} things', 'Laga {0} saker'] },
+  { id: 'leksaker', n: 2, items: ['tag', 'nalle'], text: ['Mend {0} toys', 'Laga {0} leksaker'] },
+  { id: 'musik', n: 2, items: ['speldosa', 'fiol', 'radio'], text: ['Make {0} things play again', 'Få {0} saker att spela igen'] },
+  { id: 'ljus', n: 2, items: ['lykta', 'cykellampa', 'kamera'], text: ['Mend {0} lamps or cameras', 'Laga {0} lampor eller kameror'] },
+  { id: 'dagar', n: 3, text: ['Open the workshop {0} days', 'Öppna verkstaden {0} dagar'] },
+];
+export const WISH_PRIZE = ['glue', 'rare', 'glue'];
 
 // ---------- inredningen: verkstaden inredd för mynt (ger mynten ett mål när verktygen är köpta) ----------
 // tapeterna är ett val (den senast köpta eller valda syns), resten syns så fort de är köpta

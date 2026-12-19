@@ -10,8 +10,8 @@ import { play, setMusic, setSfx, musicOn, soundOn } from './sound.js';
 import { person, silhouette } from './people.js';
 import { thumb } from './items.js';
 import { toolIcon, repair } from './steps.js';
-import { TOOLS, ITEM_INFO, PEOPLE, SHOPS, GIFTS, MORE, GLUE_COST, WINTER_GOAL, DECOR } from './data.js';
-import { buyDecor, S, persist, hasTool, buyTool, buyGlue, nextShop, canRenovate, renovate, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, offerLeft, nick, rollNick, today, capacity } from './state.js';
+import { TOOLS, ITEM_INFO, PEOPLE, SHOPS, GIFTS, MORE, GLUE_COST, WINTER_GOAL, DECOR, WISH_PRIZE } from './data.js';
+import { buyDecor, S, persist, hasTool, buyTool, buyGlue, nextShop, canRenovate, renovate, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, offerLeft, nick, rollNick, today, capacity, wishes, wishDef, wishesDone } from './state.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
@@ -325,6 +325,7 @@ export function drawMore(c) {
   b(L(['Friends', 'Vänner']), 'friends', () => G.show('friends'), 'brass');
   b(L(['Thank-you cards ({0})', 'Tack-kort ({0})'], S.cards.length), 'card', () => G.show('cards'), 'brass');
   b(L(['Daily gift', 'Dagens gåva']), 'gift', () => G.show('gift'), 'brass', { dot: giftReady() });
+  b(L(['Wishes this week ({0}/3)', 'Veckans önskemål ({0}/3)'], wishesDone()), 'star', () => { G.show('wishes'); G.st8('onskan_oppnad'); }, 'brass');
   b(L(['How to play', 'Så spelar du']), 'info', () => { G.guideStep = 0; G.show('guide'); }, 'lamp');
   b(L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'more', () => { G.show('more'); G.st8('fler_spel'); }, 'green');
   panel(c, x, y, w, ROW * 4 + 6, 'paper'); y += 3;
@@ -401,6 +402,28 @@ M.streak = (c) => {
   text(c, streakNow() === 1 ? L(['1 day in a row', '1 dag i rad']) : L(['{0} days in a row', '{0} dagar i rad'], streakNow()), r.x + r.w / 2, r.y + 22, { align: 'c', color: PAL.lamp3 });
   para(c, L(['Mend at least one thing a day to keep the lamp lit. Miss a day and the lamp guard saves your streak once a week. From day 3 your daily gift gives 20 % more coins.', 'Laga minst en sak om dagen så hålls lampan tänd. Missar du en dag räddar lampvakten sviten en gång i veckan. Från dag 3 ger dagens gåva 20 % mer mynt.']), r.x + 2, r.y + 36, r.w - 4, { color: PAL.ink1 });
   text(c, freezeLeft() ? L(['Lamp guard: ready', 'Lampvakten: redo']) : L(['Lamp guard: used this week', 'Lampvakten: använd i veckan']), r.x + r.w / 2, r.y + r.h - 18, { align: 'c', color: freezeLeft() ? PAL.grn2 : PAL.ink4 });
+};
+// veckans önskemål (rapportens s5): tre mål, framsteg och pris, och hur många dagar som är kvar av veckan
+M.wishes = (c) => {
+  const W = wishes();
+  const r = modal(c, 228, 214, L(['Wishes this week', 'Veckans önskemål']), G.close);
+  const d = new Date(today() + 'T12:00:00'), left = 7 - ((d.getDay() + 6) % 7);
+  para(c, L(['The villagers have three wishes. Each one gives a prize. New wishes on Monday.', 'Byborna har tre önskemål. Varje ger ett pris. Nya önskemål på måndag.']), r.x + 4, r.y + 2, r.w - 8, { color: PAL.ink2, align: 'c' });
+  let y = r.y + 34;
+  W.g.forEach((g, i) => {
+    const def = wishDef(g.id); if (!def) return;
+    panel(c, r.x + 2, y, r.w - 4, 40, g.done ? 'paper' : 'cream');
+    text(c, L(def.text, def.n), r.x + 10, y + 6, { color: g.done ? PAL.grn2 : PAL.ink1 });
+    const bw = r.w - 62; rect(c, r.x + 10, y + 22, bw, 7, PAL.ink0);
+    rect(c, r.x + 11, y + 23, Math.round((bw - 2) * Math.min(1, g.k / def.n)), 5, g.done ? PAL.grn1 : PAL.lamp2);
+    text(c, `${g.k}/${def.n}`, r.x + 10 + bw, y + 31, { align: 'r', color: PAL.ink3 });
+    const pris = WISH_PRIZE[i] || 'glue';
+    icon(c, pris, r.x + r.w - 38, y + 12);
+    if (g.done) icon(c, 'check', r.x + r.w - 22, y + 12);
+    else text(c, '+1', r.x + r.w - 22, y + 16, { color: PAL.ink2 });
+    y += 44;
+  });
+  text(c, left === 1 ? L(['Last day of the week', 'Sista dagen i veckan']) : L(['{0} days left', '{0} dagar kvar'], left), r.x + r.w / 2, r.y + r.h - 16, { align: 'c', color: PAL.ink4 });
 };
 // belöningsruta: ikon, rubrik, text, ett tryck stänger
 M.reward = (c, d) => {

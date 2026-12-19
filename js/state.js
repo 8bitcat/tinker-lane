@@ -1,6 +1,6 @@
 // Sparläget (tinkerlane.save) och köpen (tinkerlane.kop, för sig så att inget i spelet kan ta bort ett köp).
 // Här bor spelets regler: dagens kö, verktygen, gatan, sviten, dagens belöning och köpen.
-import { TOOLS, BASE_TOOLS, ITEM_INFO, PEOPLE, PEOPLE_ORDER, SHOPS, GIFTS, NICK_A, NICK_B, GLUE_COST, WINTER_GOAL } from './data.js';
+import { TOOLS, BASE_TOOLS, ITEM_INFO, PEOPLE, PEOPLE_ORDER, SHOPS, GIFTS, NICK_A, NICK_B, GLUE_COST, WINTER_GOAL, WISHES, WISH_PRIZE } from './data.js';
 
 const KEY = 'tinkerlane.save', KOP_KEY = 'tinkerlane.kop';
 const fresh = () => ({
@@ -138,6 +138,7 @@ export function finishRepair(cust) {
   if (cust.special) { S.rare++; rare = 1; S.special = today(); }
   if (ITEM_INFO[cust.item]?.glue) S.glue = Math.max(0, S.glue - 1);
   S.queue = S.queue.filter((c) => c !== cust);
+  wishCount('lagning', cust);
   persist();
   return { pay, story, rare, winterPrize };
 }
@@ -149,6 +150,49 @@ export function closeDay() {
   persist();
 }
 
+// ---------- veckans önskemål (rapportens s5) ----------
+// Tre mål per vecka (måndag–söndag), valda ur WISHES efter veckans nummer bland dem som går att nå nu.
+// Priset ges direkt när målet nås och läggs i S.wish.nya, så att main.js kan visa rutan.
+const hash = (s) => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+function possible(g) {
+  if (g.items) return g.items.some((it) => canFix(it));
+  if (g.id === 'butik') return !allOpen();
+  if (g.id === 'special') return S.day >= 2;
+  return true;
+}
+export function wishes() {
+  const w = weekOf(today());
+  if (S.wish?.w !== w) {
+    const h = hash(w), pool = WISHES.filter(possible), g = [];
+    for (let i = 0; g.length < 3 && i < pool.length * 2; i++) { const p = pool[(h + i * 5) % pool.length]; if (!g.some((x) => x.id === p.id)) g.push({ id: p.id, k: 0, done: '' }); }
+    S.wish = { w, g, nya: [], visad: 0, dagar: [] }; persist();
+  }
+  return S.wish;
+}
+export const wishDef = (id) => WISHES.find((x) => x.id === id);
+export const wishesDone = () => wishes().g.filter((x) => x.done).length;
+export function wishCount(kind, cust) {
+  const W = wishes(), t = today();
+  if (kind === 'lagning' && !W.dagar.includes(t)) W.dagar.push(t);
+  W.g.forEach((g, i) => {
+    if (g.done) return;
+    const d = wishDef(g.id); if (!d) return;
+    let add = 0;
+    if (kind === 'butik') add = g.id === 'butik' ? 1 : 0;
+    else if (d.items) add = d.items.includes(cust.item) ? 1 : 0;
+    else if (g.id === 'lagningar') add = 1;
+    else if (g.id === 'special') add = cust.special ? 1 : 0;
+    if (g.id === 'dagar') { g.k = W.dagar.length; add = 0; }
+    g.k += add;
+    if (g.k >= d.n) {
+      g.k = d.n; g.done = t;
+      const pris = WISH_PRIZE[i] || 'glue';
+      if (pris === 'rare') S.rare++; else S.glue++;
+      W.nya.push(g.id);
+    }
+  });
+}
+
 // ---------- gatan ----------
 export const nextShop = () => SHOPS[S.shopIdx] || null;
 export const shopReady = () => { const s = nextShop(); return !!s && S.shopProg >= s.need; };
@@ -157,6 +201,7 @@ export function renovate() {
   const s = nextShop();
   if (!s || !canRenovate()) return null;
   S.coins -= s.cost; S.rare -= s.rare; S.open[s.id] = 1; S.shopIdx++; S.shopProg = 0;
+  wishCount('butik');
   persist();
   return s;
 }

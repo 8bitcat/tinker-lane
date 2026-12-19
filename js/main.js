@@ -4,8 +4,8 @@ import { cv, ctx, resize, V, setSnow } from './gfx.js';
 import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
-import { isWinter, canRenovate, renovate, buyTool, dayOver, S, isNew, persist, markDay, markSession, touch, bumpStreak, closeDay, owns, offerLeft, ensureQueue, capacity, toolOf } from './state.js';
-import { PEOPLE } from './data.js';
+import { isWinter, canRenovate, renovate, buyTool, dayOver, S, isNew, persist, markDay, markSession, touch, bumpStreak, closeDay, owns, offerLeft, ensureQueue, capacity, toolOf, wishes, wishDef, wishesDone } from './state.js';
+import { PEOPLE, WISH_PRIZE } from './data.js';
 import { drawScreen, drawModal, productName, toolName } from './screens.js';
 import { W, _w } from './workshop.js';
 import { repair, stepNow, _skip, _plan } from './steps.js';
@@ -43,9 +43,23 @@ G.onPaid = (cust, res) => {
   if (!st.milestone && !S.seen.streakInfo && S.days.length >= 2 && st.n >= 1) { S.seen.streakInfo = 1; persist(); G.show('streak', { first: true }); G.st8('svit_forklarad'); }
   if (st.milestone) { play('streak'); G.show('reward', { icon: 'flame', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The workshop lamp burns bright. Keep it lit!', 'Verkstadslampan lyser klart. Håll den tänd!']) }); }
   if (res.story && (S.visits[cust.p] | 0) === 3) happyMoment('berattelse', S.days.length);
+  wishCheck();
   vanner.rapportera({ dag: new Date().toISOString().slice(0, 10), stjarnor: S.served, tips: 0, ledtradar: S.repaired, streak: st.n, rang: S.shopIdx });
 };
 G.onCustomerGone = () => {};
+// veckans önskemål: priset för ett uppfyllt önskemål, och rutan första gången i veckan (från dag 3, efter guiden)
+function wishCheck() {
+  const W = wishes();
+  while (W.nya.length) {
+    const id = W.nya.shift(), i = W.g.findIndex((g) => g.id === id), def = wishDef(id), rare = WISH_PRIZE[i] === 'rare';
+    G.st8('onskan_' + id);
+    G.show('reward', { icon: rare ? 'rare' : 'glue', title: L(['Wish granted!', 'Önskemålet uppfyllt!']), body: L(def.text, def.n) + ': ' + (rare ? L(['a rare spare part for you.', 'en sällsynt reservdel till dig.']) : L(['a tube of gold glue for you.', 'en tub guldlim till dig.'])) });
+    if (wishesDone() === 3) G.st8('onskan_alla');
+  }
+  if (!W.visad && S.day >= 3 && ((S.seen.guide | 0) === 99 || S.repaired >= 6)) { W.visad = 1; G.show('wishes'); G.st8('onskan_visad'); }
+  persist();
+}
+G.wishCheck = wishCheck;
 // en kund med en sak som kräver ett verktyg man inte har
 G.onNeedTool = (cust, miss) => {
   const t = miss[0];
@@ -69,6 +83,7 @@ G.onNewDay = () => { ensureQueue(); music('verkstad'); };
 G.onRenovated = (sh) => {
   G.show('reward', { shop: sh, title: L(['{0} is open!', '{0} har öppnat!'], L(sh.name)), body: L(sh.about) + ' ' + L(['New villagers will come to your workshop.', 'Nya bybor kommer till din verkstad.']) });
   happyMoment('butik', S.days.length);
+  wishCheck();
 };
 G.onBought = (k) => {
   G.show('reward', { icon: k === 'verktygslada' ? 'toolbox' : k === 'arbetsbank' ? 'bench' : 'crate', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) + (k === 'arbetsbank' ? ' ' + L(['You can now help {0} customers a day.', 'Nu hinner du med {0} kunder om dagen.'], capacity()) : '') });
