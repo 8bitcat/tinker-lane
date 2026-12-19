@@ -126,3 +126,12 @@
 - **E4 – nya köp, i samma inskick som 1.3:** Fem tuber guldlim 10 kr (≤ $0.99), Lyxinredningen 29 kr, Stationspaketet 39 kr och Allt 249 kr (≥ $19.99, märkt «Bäst värde»). Verktygslådan märks «Populärast». Inget köp som redan är ute ändrar pris. Köpen visas i spelet först när App Store har ett pris för dem.
 - **E6:** rutan «Nytt på Tinker Lane» visas en gång för den som spelat förut, och «NYTT» visas på flikarna Gatan och Butik och på Stationens skylt.
 - **Prov:** stegprov med `--drag` på de fem sakerna, `tools/stationsprov.mjs` (sv och en), spelprov 4 dagar och guideprov. Alla gav 0 fel. Skärmbilder: `shots/sta-*.png`.
+
+## 2026-12-19 kväll – 15 språk, Game Center, nya köp och eventet Stationen (1.0.13 och bygget 1.3)
+- **15 språk (grundregel):** spelet finns på en, sv, da, de, es, fi, fr, it, nb, nl, pl, pt, cs, tr och id, och släpptes som självuppdatering 1.0.13. Typsnittet bygger de accentuerade tecknen ur grundbokstaven och ett märke. Versalernas accent ligger ovanför raden, så att inget trycks ihop, och smala i får en egen accent. `tools/sprak.mjs` säger «saknade tecken: inga».
+- **Butiken växer med texten:** en köpruta blir högre när beskrivningen tar fler rader (tyska och franska).
+- **Butikssidan:** `asc/asc-app.mjs` läser alla 15 språken ur `app/store/sprak/*.md`, och skärmbilderna har rubriker på alla språk (`tools/storebilder.mjs <språk>`). Info.plist anger 15 språk från bygget 1.3.
+- **Game Center (bonus och E5):** 14 prestationer på sammanlagt 1 000 poäng och 3 topplistor (lagade saker, butiker, stjärnor), skapade med `asc/asc-gamecenter.mjs` på 15 språk och med bilder ritade i spelets kod. App ID:t har fått Game Center, och signeringsprofilen är gjord om. Knappen «Game Center» syns under Mer först i bygget 1.3.
+- **E4:** de fyra nya köpen finns i `asc/asc-iap.mjs` på 15 språk med Sverige som basland: 10, 29, 39 och 249 kr. Granskningsbilden visar de nya köpen. De skapas och skickas med versionen 1.3.
+- **E5 – eventet «Stationen öppnar»:** `station26` i `asc/asc-event.mjs` har märket MAJOR_UPDATE och pågår 22 dec–21 jan (syns från 21 dec). Bilderna kommer ur verkstaden med Edvin och stationsuret (`tools/event-station.mjs`) och har ingen text. Rekommenderat val: gatan har lappar med engelsk text, så den används inte. Djuplänken `tinkerlane://station` öppnar gatan vid Stationen.
+- **1.3:** byggs hemma (bygg:255) medan 1.2 granskas. 1.2 dras inte tillbaka. Versionen 1.3 skapas och skickas in, med köpen, Game Center och eventet, när 1.2 är godkänd.
