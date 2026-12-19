@@ -1,41 +1,44 @@
 # Tinker Lane – överlämning
 
-Uppdaterad 2026-12-16 av sessionen «Tinker Lane väckt».
+Uppdaterad 2026-12-19 av sessionen «Tinker Lane väckt» (rapporten och alla 34 förslag).
 
-**16 dec:** ljudrättningen för iPhone (status 0) är släppt som självuppdatering 1.0.4 (4204e55). 1.1 bygge 3 med rättningen är VALID och inskickat till App Review med AFTER_APPROVAL (inskick 70d432af). Det som återstår är Apples beslut och att Carl lyssnar på telefonen. Prov: `tools/status0prov.mjs`. Avsnittet nedan om pausen och bygge 2 är historik.
+## Läget nu
+Inget arbete pågår, och inga loopar, vakter eller köjobb körs. Det enda som återstår är att Apple granskar.
 
-## Läge
-- **App Store:** 1.0 är ute (Apple ID 6846817380, `io.eightbitcat.tinkerlane`).
-- **Självuppdateringar** (ingen ny version hos Apple behövs):
+## Klart
+- **Rapport:** https://kingensdator.taildec823.ts.net/rapport/tinker-lane/ (källa `D:\GamesProjects\kontrolltorn\app\rapporter\tinker-lane\index.html`). Alla förslag är bockade: framsteg 34/34. p7 hoppades över eftersom det ändrar priset på ett köp som redan är ute.
+- **1.2 (bygge 4)** är inskickat till App Review med AFTER_APPROVAL, inskick `692e7605`.
+  - Nytt namn (NAMNVAL): «Fix It Shop: Cozy Repair Game» på en-US och sv.
+  - Undertitel på en: «Restoration story simulator». sv behåller «Mysig lagningsverkstad».
+  - Nya butiksbilder med rubrik görs med `tools/storebilder.mjs`.
+  - TestFlight: IN_BETA_TESTING, Carl INSTALLED.
+  - Likhetskollen gav högst 22 %.
+- **In-App Event «Vinterveckan på gatan»:** id `6849453812`, inskick `1399d849`. Publiceras 20 dec och pågår 21 dec–7 jan. Verktyget är `asc/asc-event.mjs` och bilderna görs med `tools/event-bilder.mjs`.
+- **Självuppdateringar** (`tools/slapp.mjs`), alla bekräftade på Pages:
 
-  | Version | Innehåll | Commit / tagg |
-  |---|---|---|
-  | 1.0.1 | delning med riktig App Store-länk, «Fler spel» från appar.8bitcat.io | 24fd9e9 |
-  | 1.0.2 | all grafik omritad i Drömgården-stilen | 089c581 |
-  | 1.0.3 | AI-musik och AI-ljud: 2 låtar och 31 ljud | 96f94ec, v1.0.3 (bekräftad på Pages) |
+  | Version | Innehåll |
+  |---|---|
+  | 1.0.7 | Veckans önskemål |
+  | 1.0.8 | Stjärnor och dricks, boken «Lagade saker» |
+  | 1.0.9 | Åtta nya saker |
+  | 1.0.10 | Hälsa på kompisar och ge guldlim i gåva (servern deployad, version 727a29b9) |
+  | 1.0.11 | Hamnen: sex butiker, fyra bybor, fyra saker |
 
-- **1.1 (ny version hos Apple):**
-  - Innehåll: ny ikon, startbild och butiksbilder i Drömgården-stilen (7b7772a), ljudet inbyggt, What's New på en och sv (9ce53e4).
-  - Hos Apple: versionen är skapad (PREPARE_FOR_SUBMISSION). Texter, copyright och AFTER_APPROVAL är satta.
-  - **Butiksbilderna** (`asc-app.mjs bilder --om`) avbröts när sessionen startades om. De är kanske inte uppladdade, så kör om.
-  - **PAUSAD 22:25** (Carl via tornet: «be dem pausa så vi kan flytta allt»).
-    - Bygget **1.1 (2)** är byggt och signerat. Inskickskollen gav 0 fel.
-    - Det stannade på steg 7/8, uppladdningen, eftersom WSL föll: Wsl/Service/E_UNEXPECTED. job-000167 står som FAILED, och ingen av mina processer kör längre.
-    - **ipa:n är kopierad till Windows:** `TinkerLane-1.1-2.ipa` i repots rot (ignoreras av git). Den finns också i WSL på `~/xt/ut-TinkerLane/TinkerLane.ipa`.
-    - **Fortsätt så här, utan WSL:** `node ios-linux/asc-xtool.mjs ladda-upp TinkerLane-1.1-2.ipa 1.1 2 --variant tinkerlane`, sedan `node ios-linux/asc-xtool.mjs bygge 1.1 2 --vanta --variant tinkerlane` tills bygget är VALID.
-    - Om ipa:n inte fungerar: bygg om med `bash ios-linux/bygg.sh tinkerlane 1.1 --bygge 2` i byggkön.
-    - Respektera `_lock/asc-paus.json` och högst 1 ASC-anrop var 3:e sekund.
-  - Bygget körde i byggkön som bygg:121 (job-000167) under `jobb.mjs kor`, PID 109252, startat 21:34.
-    - Startskript: `ios-linux/kor-bygg.sh 1.1`. Loggar: `bygg-1.1.log` och `bygg-1.1-kor.log`.
-    - Första försöket (21:27) föll eftersom WSL inte startade (HCS_E_CONNECTION_TIMEOUT).
-    - Försöket före det (bygg:120) startade aldrig. Start-Process delade upp `bash -c "…"` i flera argument, därför finns kor-bygg.sh.
+- **Servern** skickar nu rätt pushtext för vänner. Innan kom texten från ett annat spel.
 
-## Nästa (när bygget är VALID)
-1. `node asc/asc-app.mjs bilder --om`. ASC-nyckeln delas av alla sessioner och svarar 429 vid för många anrop. Vänta i så fall 20 minuter.
-2. `node asc/asc-testflight.mjs --bundle io.eightbitcat.tinkerlane`: bygget ska stå som IN_BETA_TESTING och Carl som ACCEPTED/INSTALLED.
-3. `node asc/asc-app.mjs bygge`, sedan `node asc/asc-app.mjs koll`, sedan `node asc/asc-app.mjs skicka` (AFTER_APPROVAL, utan att fråga).
-4. En rad i BESLUT.md. Skicka KLAR med version, bygge och inskicks-id till appstore-oversikt-e8.
+## Väntar på
+- **Apple:** granskning av 1.2 (692e7605) och av eventet (1399d849).
+
+## Nästa steg när tornet väcker mig
+1. När 1.2 är godkänd: starta ett PPO-test där de nya butiksbilderna testas mot de gamla (förslag p5). Det kräver en godkänd version.
+2. Kolla att eventet går live den 20 dec.
+3. Blir något avvisat: läs Apples svar, rätta och skicka in igen enligt `D:\GamesProjects\APPLE-FEL.md`.
+
+## Öppna frågor
+- Påminnelsen «kom tillbaka efter 3 dagar» är avstängd, eftersom cron behövs och servern ska hålla sig på gratisnivån. Den kan slås på bara om Carl säger ja till en ny kostnad.
+- `server/test.mjs` misslyckas därför på just det testet. Det är väntat och inget fel.
 
 ## Bevis
-- Prov: `tools/prov.mjs`, `tools/spelprov.mjs`, `tools/stegprov.mjs "" sv --drag`, `tools/dela-prov.mjs`, `tools/ljudprov.mjs chrome` (33/33 filer avkodas).
-- Bilder: `shots/stil-*.png`, `app/store/skarmbilder/<en|sv>/`, `assets/ui/appicon.png`.
+- BESLUT.md har en rad per del, med versioner och prov.
+- Git: taggarna v1.0.7–v1.0.11, och commiten 40f3e9e är den senaste före den här filen.
+- Prov: `tools/guideprov.mjs` och `tools/stegprov` (med `--drag`) gav 0 fel per version, liksom spelprovet.
