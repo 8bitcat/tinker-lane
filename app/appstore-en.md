@@ -6,17 +6,17 @@ and screens are final, then runs `node asc/asc-app.mjs version` and `granskning`
 
 **Name** (max 30)
 ```
-Tinker Lane
+Fix It Shop: Cozy Repair Game
 ```
 
 **Subtitle** (max 30)
 ```
-Cozy Repair Shop Stories
+Restoration story simulator
 ```
 
 **Promotional Text** (max 170)
 ```
-Rain on the cobblestones, a bell above the door. Mend the treasured things your neighbours bring in, hear their stories and light up every window on the lane again.
+Winter week is here: snow on the lane, snow globes to mend and a winter lantern to win. Mend your neighbours' treasured things and light up every window again.
 ```
 
 **Description** (max 4,000)
@@ -47,7 +47,7 @@ English and Swedish.
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-fix it,restoration,workshop,pixel,relaxing,mend,village,fixing,clock,teddy,radio,craft,restore,calm
+tinker lane,workshop,pixel,relaxing,mend,village,fixing,clock,teddy,radio,craft,restore,calm,winter
 ```
 
 **Support URL**
@@ -84,8 +84,10 @@ https://8bitcat.github.io/tinker-lane/
 
 **What's New** (max 4 000)
 ```
-A fresh coat of paint for the whole lane:
-• Hand-drawn pixel art everywhere – the workshop, every repair, the villagers and the shops on the lane
-• New music for the workshop and the lane, and new sounds for every screw, drop of oil and shop bell
-• A new app icon
+Winter week and a cosier workshop:
+• Winter week until 7 January: snow on the lane, snow globes and tree stands to mend, and a winter lantern for your window
+• Decorate your workshop with coins: wallpaper, plants, a sleepy cat, a brass lamp, a name sign and a wall clock
+• The guide now shows all five steps, with bigger buttons everywhere
+• The broken thing lies on your bench while the customer tells its story
+• Coins fly to your purse, windows light up, the door opens as customers leave and shops are renovated before your eyes
 ```

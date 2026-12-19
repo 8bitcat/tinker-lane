@@ -5,7 +5,7 @@ Läses av `node asc/asc-app.mjs` (kodblocken under varje fetstilt rubrik). Engel
 
 **Name** (max 30)
 ```
-Tinker Lane
+Fix It Shop: Cozy Repair Game
 ```
 
 **Subtitle** (max 30)
@@ -15,7 +15,7 @@ Mysig lagningsverkstad
 
 **Promotional Text** (max 170)
 ```
-Regn mot kullerstenarna och en ringklocka över dörren. Laga grannarnas älskade saker, hör deras historier och tänd varje fönster på gatan igen.
+Vinterveckan är här: snö på gatan, snöglober att laga och en vinterlykta att vinna. Laga grannarnas älskade saker och tänd varje fönster på gatan igen.
 ```
 
 **Description** (max 4 000)
@@ -61,8 +61,10 @@ https://8bitcat.github.io/tinker-lane/
 
 **What's New** (max 4 000)
 ```
-Ny färg på hela gatan:
-• Handritad pixelgrafik överallt – verkstaden, varje lagning, byborna och butikerna på gatan
-• Ny musik i verkstaden och på gatan, och nya ljud för varje skruv, oljedroppe och butiksklocka
-• En ny appikon
+Vinterveckan och en mysigare verkstad:
+• Vinterveckan till 7 januari: snö på gatan, snöglober och julgransfötter att laga och en vinterlykta till fönstret
+• Inred verkstaden för mynt: tapeter, krukväxter, en sömnig katt, en mässingslampa, en namnskylt och ett väggur
+• Guiden visar nu alla fem stegen, och alla knappar är större
+• Den trasiga saken ligger på bänken medan kunden berättar
+• Mynten flyger till pungen, fönster tänds, dörren öppnas när kunden går och butikerna renoveras framför ögonen
 ```

@@ -2,7 +2,13 @@
 //   node tools/storebilder.mjs [en|sv] [iphone69|iphone65|ipad]
 //   → app/store/skarmbilder/<en|sv>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
 //   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken, 1242×2208)
-// Bilderna: 1 en bybo berättar, 2 skruva upp väckarklockan, 3 guldfog i tekoppen, 4 gatan, 5 lagad radio, 6 tack-korten.
+// Bilderna (1.2, rapporten p5): en rubrik i spelets färger över en riktig spelbild.
+//   1 skruva upp väckarklockan «Laga med fingrarna», 2 en bybo berättar, 3 gatan, 4 guldfog i tekoppen,
+//   5 lagad radio, 6 den inredda verkstaden. Datumet är före Vinterveckan, så att bilderna håller hela året.
+const RUBRIK = {
+  en: ['Mend with your fingers', 'Every thing has a story', 'Light up the whole lane', 'Gold seams for broken china', 'Hear it play again', 'Make the workshop yours'],
+  sv: ['Laga med fingrarna', 'Varje sak har en berättelse', 'Tänd hela gatan', 'Guldfogar i trasigt porslin', 'Hör den spela igen', 'Gör verkstaden till din'],
+};
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +35,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     const cards = [['elsa', 0], ['otto', 0], ['holm', 0], ['elsa', 1], ['berg', 0], ['otto', 1], ['lina', 0], ['holm', 1], ['berg', 1], ['maja', 0]].map(([p, v]) => ({ p, v }));
     localStorage.setItem('tinkerlane.save', JSON.stringify({ v: 1, day: 9, coins: 412, glue: 2, rare: 2, tools: { mejsel: 1, tang: 1, olja: 1, duk: 1, hammare: 1, stamgaffel: 1, guldlim: 1 }, repaired: 27, shopIdx: 3, shopProg: 6, open: { bageri: 1, bokhandel: 1, blommor: 1 }, visits: { elsa: 2, otto: 2, holm: 2, berg: 2, lina: 1, maja: 1 }, cards, queue: [], served: 1, waiting: [], special: idag, gift: { i: 3, last: idag }, streak: { n: 6, last: idag, best: 6, freeze: '' }, days: [idag], sessions: 7, lastSeen: Date.now(), nick: 'Brassy Wren', seen: { guide: 99 }, offer: 1, lit: 27 }));
   });
-  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}${enh.startsWith('iphone') || IAP ? '&notch' : ''}`);
+  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&dag=2026-11-20${enh.startsWith('iphone') || IAP ? '&notch' : ''}`);
   await pg.waitForFunction(() => window.__tl?.ready, null, { timeout: 20000 });
   await pg.waitForTimeout(600);
   const ev = (f, a) => pg.evaluate(f, a);
@@ -41,39 +47,56 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
   }
   let n = 0;
-  const bild = async (vanta = 400) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
+  // rubriken: en ny sida i samma storlek med texten överst och spelbilden under (platta färger, ingen gradient)
+  const komp = await br.newPage({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr });
+  const bild = async (vanta = 400) => {
+    await pg.waitForTimeout(vanta);
+    const raw = await pg.screenshot();
+    const txt = RUBRIK[lang][n], W0 = E.vp[0], H0 = E.vp[1], band = Math.round(H0 * 0.17), ih = H0 - band - Math.round(H0 * 0.03), iw = Math.round(ih * W0 / H0);
+    await komp.setContent(`<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&display=block" rel="stylesheet">
+      <style>html,body{margin:0;font-variant-ligatures:none;font-feature-settings:'liga' 0,'clig' 0;width:${W0}px;height:${H0}px;background:#56321e;overflow:hidden}
+      .b{height:${band}px;display:flex;align-items:center;justify-content:center;padding:0 ${Math.round(W0 * 0.06)}px;text-align:center;font:600 ${Math.round(W0 * (enh === 'ipad' ? 0.062 : 0.088))}px/1.08 'Pixelify Sans',monospace;color:#fff8ec;text-shadow:0 3px 0 #2a1c1e}
+      .b span{color:#f6d050}
+      img{display:block;margin:0 auto;width:${iw}px;height:${ih}px;border:4px solid #2a1c1e;border-radius:${Math.round(W0 * 0.05)}px;image-rendering:pixelated;box-sizing:border-box}</style></head>
+      <body><div class="b"><div>${txt.replace(/fi/g, 'f&#8204;i').replace(/^(\S+)/, '<span>$1</span>')}</div></div><img src="data:image/png;base64,${raw.toString('base64')}"></body></html>`);
+    await komp.evaluate(() => document.fonts.ready);
+    await komp.waitForTimeout(150);
+    await komp.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) });
+  };
   // en kund till disken med en viss sak; väntar tills hon berättar
   const kund = async (p, item, v) => {
-    await ev(([p, item, v]) => { const t = window.__tl; t.G.modal = null; t.G.go('workshop'); t.S.served = 1; t.S.queue = [{ p, item, v }, { p: 'lina', item: 'tag', v: 9, again: true }, { p: 'maja', item: 'kompass', v: 9, again: true }]; t.W.phase = 'idle'; t.W.cust = null; t.W.t = 1; }, [p, item, v]);
+    await ev(([p, item, v]) => { const t = window.__tl; t.G.modal = null; t.G.go('workshop'); t.S.served = 1; t.S.queue = [{ p, item, v }, { p: 'lina', item: 'tag', v: 0 }, { p: 'maja', item: 'kompass', v: 0, special: true }]; t.W.phase = 'idle'; t.W.cust = null; t.W.t = 1; }, [p, item, v]);
     await pg.waitForFunction(() => window.__tl.W.phase === 'talk', null, { timeout: 10000 });
   };
   const handgrepp = (n) => ev((n) => { for (let i = 0; i < n; i++) window.__tl.skip(); const r = window.__tl.repair(); r.idle = 0; }, n);
 
-  // 1. Mormor Elsa berättar om speldosan
-  await kund('elsa', 'speldosa', 2);
-  await bild(2600);
-  // 2. väckarklockan på bänken: två skruvar ute
+  // 1. väckarklockan på bänken: två skruvar ute, handen visar den tredje
   await kund('otto', 'klocka', 2);
   await ev(() => window.__tl._w.take());
-  await ev(() => { const s = window.__tl.stepNow(); s.screws[0].out = true; s.screws[1].out = true; window.__tl.repair().idle = 0; });
+  await ev(() => { const s = window.__tl.stepNow(); s.screws[0].out = true; s.screws[1].out = true; window.__tl.repair().idle = 5; });
   await bild(700);
-  // 3. guldfog i Fru Holms tekopp, halvvägs längs sprickan
+  // 2. Mormor Elsa berättar om speldosan (saken ligger på bänken)
+  await kund('elsa', 'speldosa', 2);
+  await bild(2600);
+  // 3. gatan med tre öppna butiker
+  await ev(() => { const t = window.__tl; t.W.phase = 'idle'; t.W.cust = null; t.G.go('lane'); });
+  await bild(1200);
+  // 4. guldfog i Fru Holms tekopp, halvvägs längs sprickan
   await kund('holm', 'tekopp', 2);
   await ev(() => window.__tl._w.take());
   await handgrepp(1);
   await ev(() => { const s = window.__tl.stepNow(); if (s?.dots) s.k = Math.floor(s.dots.length * 0.55); window.__tl.repair().idle = 0; });
   await bild(500);
-  // 4. gatan med tre öppna butiker
-  await ev(() => { const t = window.__tl; t.W.phase = 'idle'; t.W.cust = null; t.G.go('lane'); });
-  await bild(1200);
   // 5. den lagade radion spelar igen
   await kund('berg', 'radio', 2);
   await ev(() => { window.__tl.S.tools.lodkolv = 1; window.__tl._w.take(); });
   await handgrepp(10);
   await bild(1400);
-  // 6. tack-korten
-  await ev(() => { const t = window.__tl; t.G.modal = null; t.G.go('more'); t.G.show('cards'); });
-  await bild(900);
+  // 6. den inredda verkstaden: tapet, lampa, katt, väggur, krukväxter och namnskylt
+  await ev(() => { const t = window.__tl; t.G.modal = null; t.S.decor = { tapet_gron: 1, tapet: 'tapet_gron', krukor: 1, katt: 1, lampa: 1, skylt: 1, vaggur: 1 }; t.S.nick = 'Copper Kettle'; });
+  await kund('lina', 'fiol', 1);
+  await bild(2600);
+  await komp.close();
   console.log(`✓ ${lang} ${enh}: ${n} bilder`);
   await pg.close();
 }
