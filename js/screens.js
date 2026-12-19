@@ -12,7 +12,7 @@ import { thumb } from './items.js';
 import { toolIcon, repair } from './steps.js';
 import { TOOLS, ITEM_INFO, PEOPLE, SHOPS, GIFTS, MORE, GLUE_COST, WINTER_GOAL, DECOR, WISH_PRIZE, COLLECTIONS, TROPHIES } from './data.js';
 import { buyDecor, S, persist, hasTool, buyTool, buyGlue, nextShop, canRenovate, renovate, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, offerLeft, nick, rollNick, today, capacity, wishes, wishDef, wishesDone, gataNu, decorLocked, collProgress, collsDone } from './state.js';
-import { buy, restore, priceText, canBuy } from './shop.js';
+import { buy, restore, priceText, canBuy, available } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
@@ -314,6 +314,7 @@ export function drawShop(c) {
   // inredningen för mynt
   heading(c, L(['Decorate the workshop', 'Inred verkstaden']), x, y); y += 16;
   for (const d of DECOR) {
+    if (d.iap && !S.decor[d.id] && decorLocked(d) && !available(d.iap)) continue;
     const own = !!S.decor[d.id], on = d.tapet ? S.decor.tapet === d.id : own;
     panel(c, x, y, w, rowH - 4, own ? 'paper' : 'crate');
     if (!own) label(c, x + 4, y + 4, w - 84, rowH - 10);
@@ -331,6 +332,7 @@ export function drawShop(c) {
   heading(c, L(['Workshop extras', 'Verkstadens extra']), x, y); y += 16;
   if (S.seen.nyttButik !== 1) { S.seen.nyttButik = 1; persist(); }
   for (const k of ORDER) {
+    if (!available(k) && !owns(k)) continue;
     const own = owns(k), hl = mark === k;
     const big = k === 'verktygslada' || k === 'allt', h = big ? 72 : 62;
     panel(c, x, y, w, h - 4, big ? 'brass' : 'crate');
@@ -538,7 +540,7 @@ M.nyheter = (c) => {
     ['lane', ['The Station: a whole new street with six shops above the harbour.', 'Stationen: en helt ny gata med sex butiker ovanför hamnen.']],
     ['bell', ['Four new villagers and five harder things to mend.', 'Fyra nya bybor och fem svårare saker att laga.']],
     ['rare', ['Collections: mend every thing in one for a prize and a trophy.', 'Samlingar: laga allt i en samling för ett pris och en pokal.']],
-    ['workshop', ['New decor for the workshop, and Game Center trophies.', 'Ny inredning till verkstaden, och prestationer i Game Center.']],
+    ['workshop', ['New decor for the workshop: a model railway, a chandelier and more.', 'Ny inredning till verkstaden: en modelljärnväg, en ljuskrona och mer.']],
   ];
   let y = r.y + 4;
   for (const [ic, t] of rows) { icon(c, ic, r.x + 6, y + 2); para(c, L(t), r.x + 28, y + 2, r.w - 34, { color: PAL.ink1 }); y += 38; }
