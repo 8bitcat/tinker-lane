@@ -7,7 +7,7 @@ const fresh = () => ({
   v: 1, day: 1, coins: 30, glue: 0, rare: 0, tools: Object.fromEntries(BASE_TOOLS.map((t) => [t, 1])),
   repaired: 0, shopIdx: 0, shopProg: 0, open: {}, visits: {}, cards: [], queue: null, served: 0, waiting: [],
   special: '', gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, days: [], sessions: 0,
-  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), teaseDay: 0, lit: 0, decor: {},
+  lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), teaseDay: 0, lit: 0, decor: {}, best: {},
 });
 function read() { try { const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.tools = { ...fresh().tools, ...s.tools }; return s; } catch { return fresh(); } }
 export const S = read();
@@ -124,8 +124,11 @@ export const dayOver = () => dayFull() || !S.queue?.length;
 // kunden lämnar en sak som inte går att laga än: kommer tillbaka när verktyget finns
 export function sendWaiting(cust) { S.queue = S.queue.filter((c) => c !== cust); if (!S.waiting.some((w) => w.p === cust.p)) S.waiting.push({ p: cust.p, item: cust.item, v: cust.v }); persist(); }
 // en sak är lagad: mynt, tack-kort, gatans framsteg
-export function finishRepair(cust) {
-  const pay = payFor(cust);
+// dricks vid tre stjärnor (rapportens s4): 15 % av betalningen, minst 3 mynt
+export const tipFor = (cust, stars) => (stars >= 3 ? Math.max(3, Math.round(payFor(cust) * 0.15)) : 0);
+export function finishRepair(cust, stars = 0) {
+  const tip = tipFor(cust, stars), pay = payFor(cust) + tip;
+  if (stars) { S.best ||= {}; S.best[cust.item] = Math.max(S.best[cust.item] | 0, stars); }
   S.coins += pay; S.repaired++; S.served++; S.lit++;
   if (S.shopIdx < SHOPS.length) S.shopProg = Math.min(SHOPS[S.shopIdx].need, S.shopProg + 1);
   const story = (S.visits[cust.p] | 0) < PEOPLE[cust.p].visits.length && !cust.again;
@@ -140,7 +143,7 @@ export function finishRepair(cust) {
   S.queue = S.queue.filter((c) => c !== cust);
   wishCount('lagning', cust);
   persist();
-  return { pay, story, rare, winterPrize };
+  return { pay, tip, stars, story, rare, winterPrize };
 }
 // dagen stängs: de som inte hann få hjälp kommer först i morgon
 export function closeDay() {

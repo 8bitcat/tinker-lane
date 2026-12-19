@@ -16,7 +16,7 @@ import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
-import { drawWorkshop, W } from './workshop.js';
+import { drawWorkshop, W, pstar } from './workshop.js';
 
 const openUrl = (u) => { try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) B.open({ url: u }); else window.open(u, '_blank'); } catch { window.open(u, '_blank'); } };
 export const toolName = (id) => L(TOOLS.find((t) => t.id === id)?.name || ['?', '?']);
@@ -324,6 +324,7 @@ export function drawMore(c) {
   const b = (lab, ic, fn, kind = 'cream', o = {}) => { button(c, x, y, w, 24, lab, fn, { kind, icon: ic, ...o }); y += 29; };
   b(L(['Friends', 'Vänner']), 'friends', () => G.show('friends'), 'brass');
   b(L(['Thank-you cards ({0})', 'Tack-kort ({0})'], S.cards.length), 'card', () => G.show('cards'), 'brass');
+  b(L(['Mended things ({0}/{1})', 'Lagade saker ({0}/{1})'], Object.keys(S.best || {}).length, Object.keys(ITEM_INFO).length), 'star', () => { G.show('book'); G.st8('bok_oppnad'); }, 'brass');
   b(L(['Daily gift', 'Dagens gåva']), 'gift', () => G.show('gift'), 'brass', { dot: giftReady() });
   b(L(['Wishes this week ({0}/3)', 'Veckans önskemål ({0}/3)'], wishesDone()), 'star', () => { G.show('wishes'); G.st8('onskan_oppnad'); }, 'brass');
   b(L(['How to play', 'Så spelar du']), 'info', () => { G.guideStep = 0; G.show('guide'); }, 'lamp');
@@ -402,6 +403,26 @@ M.streak = (c) => {
   text(c, streakNow() === 1 ? L(['1 day in a row', '1 dag i rad']) : L(['{0} days in a row', '{0} dagar i rad'], streakNow()), r.x + r.w / 2, r.y + 22, { align: 'c', color: PAL.lamp3 });
   para(c, L(['Mend at least one thing a day to keep the lamp lit. Miss a day and the lamp guard saves your streak once a week. From day 3 your daily gift gives 20 % more coins.', 'Laga minst en sak om dagen så hålls lampan tänd. Missar du en dag räddar lampvakten sviten en gång i veckan. Från dag 3 ger dagens gåva 20 % mer mynt.']), r.x + 2, r.y + 36, r.w - 4, { color: PAL.ink1 });
   text(c, freezeLeft() ? L(['Lamp guard: ready', 'Lampvakten: redo']) : L(['Lamp guard: used this week', 'Lampvakten: använd i veckan']), r.x + r.w / 2, r.y + r.h - 18, { align: 'c', color: freezeLeft() ? PAL.grn2 : PAL.ink4 });
+};
+// boken «Lagade saker» (rapportens s4): varje sak med sitt bästa betyg, olagade som skuggor
+M.book = (c) => {
+  const items = Object.keys(ITEM_INFO), cols = 4, ch = 56;
+  const r = modal(c, 226, 330, L(['Mended things', 'Lagade saker']), G.close), cw = Math.floor((r.w - 4) / cols);
+  const rows = Math.ceil(items.length / cols);
+  const off = scroll(c, 'book', r.x, r.y, r.w, r.h, rows * ch + 30);
+  para(c, L(['Quick and tidy gives three stars and a tip.', 'Snabbt och prydligt ger tre stjärnor och dricks.']), r.x + 4, r.y + 2 - off, r.w - 8, { color: PAL.ink2, align: 'c' });
+  items.forEach((it, i) => {
+    const cx = r.x + 2 + (i % cols) * cw, cy = r.y + 26 + Math.floor(i / cols) * ch - off, best = (S.best || {})[it] | 0;
+    if (cy < r.y - ch || cy > r.y + r.h) return;
+    panel(c, cx, cy, cw - 4, ch - 4, best ? 'paper' : 'cream');
+    if (best) thumb(c, it, cx + (cw - 4) / 2 - 12, cy + 4, 24);
+    else { c.save(); c.globalAlpha = 0.22; thumb(c, it, cx + (cw - 4) / 2 - 12, cy + 4, 24); c.restore(); }
+    let nm = best ? L(ITEM_INFO[it].name) : '?';
+    if (textW(nm) > cw - 8) { while (nm.length > 2 && textW(nm + '…') > cw - 8) nm = nm.slice(0, -1); nm += '…'; }
+    text(c, nm, cx + (cw - 4) / 2, cy + 30, { align: 'c', color: best ? PAL.ink1 : PAL.ink4 });
+    for (let k = 0; k < 3; k++) pstar(c, cx + (cw - 4) / 2 - 13 + k * 9, cy + 41, k < best, 1, true);
+  });
+  endScroll(c);
 };
 // veckans önskemål (rapportens s5): tre mål, framsteg och pris, och hur många dagar som är kvar av veckan
 M.wishes = (c) => {

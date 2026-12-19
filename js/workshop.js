@@ -9,7 +9,7 @@ import { play, blip } from './sound.js';
 import { person } from './people.js';
 import { thumb } from './items.js';
 import { PEOPLE, ITEM_INFO, AGAIN, NEED_TOOL, SHOPS, WINTER_LINES, DECOR } from './data.js';
-import { nick, S, persist, ensureQueue, dayOver, capacity, finishRepair, sendWaiting, canFix, missingTools, toolOf, autoPolish, owns, offerLeft, nextShop, payFor, hasTool, canRenovate } from './state.js';
+import { nick, S, persist, ensureQueue, dayOver, capacity, finishRepair, sendWaiting, canFix, missingTools, toolOf, autoPolish, owns, offerLeft, nextShop, payFor, tipFor, hasTool, canRenovate } from './state.js';
 import { startRepair, drawRepair, previewRepair, progress, stepLabel, stepNow, repair, clearRepair, stepTool, toolIcon } from './steps.js';
 
 // W: verkstadens läge. phase: idle → enter → talk → fix → done → leave → idle
@@ -50,7 +50,7 @@ function take() {
     // saken kräver ett verktyg spelaren inte har: kunden kommer tillbaka när det finns
     const miss = missingTools(c.item);
     sendWaiting(c);
-    W.phase = 'leave'; W.t = 0; W.rang = false; play('mummel_hm');
+    W.phase = 'leave'; W.t = 0; W.rang = false; W.starSnd = null; play('mummel_hm');
     G.onNeedTool?.(c, miss);
     return;
   }
@@ -62,7 +62,7 @@ function take() {
   G.st8(S.repaired === 0 ? 'forsta_lagning_start' : 'lagning_start');
 }
 function giveBack() {
-  const c = W.cust, res = finishRepair(c);
+  const c = W.cust, res = finishRepair(c, repair()?.stars | 0);
   W.earned += res.pay;
   const n = Math.max(4, Math.min(6, Math.round(res.pay / 12)));
   for (let i = 0; i < n; i++) W.coinFx.push({ t: -i * 0.07, n: i === 0 ? res.pay : 0, dx: (i - n / 2) * 7, dy: (i % 2) * 6 });
@@ -71,6 +71,30 @@ function giveBack() {
   play('mynt');
   W.phase = 'leave'; W.t = 0; W.rang = false;
   G.onPaid?.(c, res);
+}
+
+// en stjärna i pixelstil, 13×13 (ljus uppifrån vänster, mörk kontur, tänd eller släckt)
+const STAR = ['......#......', '.....#o#.....', '.....#o#.....', '....#ooo#....', '#####ooo#####', '#ooooooooooo#', '.#ooooooooo#.',
+  '..#ooooooo#..', '...#ooooo#...', '...#oo#oo#...', '..#oo#.#oo#..', '..#o#...#o#..', '..##.....##..'];
+const STAR7 = ['...#...', '..#o#..', '##ooo##', '#ooooo#', '.#ooo#.', '.#o#o#.', '.##.##.'];
+export function pstar(c, x, y, on, sm = 1, liten = false) {
+  (liten ? STAR7 : STAR).forEach((row, j) => { for (let i = 0; i < row.length; i++) {
+    const ch = row[i]; if (ch === '.') continue;
+    const col = ch === '#' ? (on ? PAL.lamp4 : PAL.wood4) : !on ? PAL.wood3 : (liten ? (j < 3 ? PAL.lamp0 : PAL.lamp1) : i + j < 10 ? PAL.lamp0 : j > 8 ? PAL.lamp2 : PAL.lamp1);
+    rect(c, x + i * sm, y + j * sm, sm, sm, col);
+  } });
+}
+// stjärnorna över knappen: de tänds en i taget, och vid tre kommer dricksen (rapportens s4)
+function drawStars(c, cx, y, cust) {
+  const st = repair()?.stars | 0; if (!st) return;
+  for (let i = 0; i < 3; i++) {
+    const k = Math.max(0, Math.min(1, (W.t - 0.15 - i * 0.18) * 5)), on = i < st && k > 0;
+    const sx = cx - 30 + i * 22, bob = on ? Math.round(Math.sin(Math.min(1, k) * Math.PI) * -3) : 0;
+    if (on && !W.starSnd?.[i] && k > 0) { (W.starSnd ||= [])[i] = 1; play('pling'); }
+    pstar(c, sx - 6, y + bob, on);
+  }
+  const tip = tipFor(cust, st);
+  if (tip && W.t > 0.8) text(c, L(['+{0} tip', '+{0} dricks'], tip), cx + 40, y + 4, { color: PAL.lamp0, shadow: PAL.ink0 });
 }
 
 // ---------- ritningen ----------
@@ -215,7 +239,8 @@ export function drawWorkshop(c, dt) {
     else button(c, x + 24, by, w - 48, bh, L(['I need a new tool', 'Jag behöver ett verktyg']), take, { kind: 'brass', icon: 'toolbox' });
     W.btn = { x: x + 40, y: by, w: w - 80, h: bh };
   }
-  if (W.phase === 'done' && W.t > 0.6) { const bh = Math.max(28, Math.ceil(V.h44 * 48 / 44) - 2), by = benchY + benchH - bh - 6; button(c, x + 30, by, w - 60, bh, L(['Hand it back · {0}', 'Lämna tillbaka · {0}'], payFor(cust)), giveBack, { kind: 'lamp', icon: 'coin' }); W.btn = { x: x + 30, y: by, w: w - 60, h: bh }; }
+  if (W.phase === 'done') drawStars(c, x + w / 2, benchY + benchH - Math.max(28, Math.ceil(V.h44 * 48 / 44) - 2) - 26, cust);
+  if (W.phase === 'done' && W.t > 0.6) { const bh = Math.max(28, Math.ceil(V.h44 * 48 / 44) - 2), by = benchY + benchH - bh - 6; button(c, x + 30, by, w - 60, bh, L(['Hand it back · {0}', 'Lämna tillbaka · {0}'], payFor(cust) + tipFor(cust, repair()?.stars | 0)), giveBack, { kind: 'lamp', icon: 'coin' }); W.btn = { x: x + 30, y: by, w: w - 60, h: bh }; }
   // mynt som flyger upp till räknaren
   W.coinFx = W.coinFx.filter((f) => (f.t += dt) < 0.9);
   const hx = V.cx + 6 + textW(L(['Day {0}', 'Dag {0}'], S.day)) + 8, hy = V.top + 4;   // myntikonen i överraden

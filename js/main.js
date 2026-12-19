@@ -43,6 +43,8 @@ G.onPaid = (cust, res) => {
   if (!st.milestone && !S.seen.streakInfo && S.days.length >= 2 && st.n >= 1) { S.seen.streakInfo = 1; persist(); G.show('streak', { first: true }); G.st8('svit_forklarad'); }
   if (st.milestone) { play('streak'); G.show('reward', { icon: 'flame', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The workshop lamp burns bright. Keep it lit!', 'Verkstadslampan lyser klart. Håll den tänd!']) }); }
   if (res.story && (S.visits[cust.p] | 0) === 3) happyMoment('berattelse', S.days.length);
+  if (res.stars) G.st8('stjarnor_' + res.stars);
+  if (res.tip) G.st8('dricks');
   wishCheck();
   vanner.rapportera({ dag: new Date().toISOString().slice(0, 10), stjarnor: S.served, tips: 0, ledtradar: S.repaired, streak: st.n, rang: S.shopIdx });
 };

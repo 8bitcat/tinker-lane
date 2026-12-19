@@ -55,6 +55,15 @@ export function _plan() {
   }
   return null;
 }
+// Stjärnor per lagning (rapportens s4): snabbt och utan långa tvekanden ger tre. Tiden räknas mot stegen:
+// 4 s per handgrepp och 3 s extra. Första lagningen (med handen som visar) ger alltid tre.
+export function starsOf(r) {
+  if (r.first) return 3;
+  const par = 3 + 4 * r.steps.length, slow = r.slow | 0;
+  if (r.t <= par && slow === 0) return 3;
+  if (r.t <= par * 2 && slow <= 1) return 2;
+  return 1;
+}
 export function _skip() {
   const s = stepNow(); if (!s) return;
   if (s.t === 'lossa') R.st.open = true;
@@ -129,7 +138,7 @@ function next() {
   s.prog = 1;
   R.i++; R.idle = 0;
   if (R.lossa >= 0 && R.i - 1 === R.closeAfter) { R.st.open = false; R.cover = { dx: 0, dy: 0, drag: false, fly: 0, back: 1 }; play('snapp'); }
-  if (R.i >= R.steps.length) { R.done = true; R.doneT = R.t; R.st.fixed = true; R.st.open = false; play('pling'); setTimeout(() => play('lagad'), 350); return; }
+  if (R.i >= R.steps.length) { R.done = true; R.doneT = R.t; R.stars = starsOf(R); R.st.fixed = true; R.st.open = false; play('pling'); setTimeout(() => play('lagad'), 350); return; }
   play('snapp', 0.5);
 }
 
@@ -352,6 +361,8 @@ function drawBench(c, box, dt) {
   // tipset: en hand som visar handgreppet efter ett par sekunder utan att något händer
   // första lagningen: handen visar direkt (Tinker Lane-rapporten m4)
   if (s && R.idle > (R.first ? 0.6 : 2.2) && !R.auto) drawHint(c, s, ox, oy, box);
+  // stjärnorna (rapportens s4): ett långt tvekande (över 5 s utan att något händer) räknas som ett tips man behövde
+  if (s && R.idle > 5 && !R.slowOn) { R.slowOn = 1; R.slow = (R.slow | 0) + 1; } else if (R.idle < 1) R.slowOn = 0;
   // verktyget vid fingret
   if (P.down && inBox && s) toolAt(c, stepTool(s), P.x + 6, P.y - 18, s.t === 'knacka' && R.hammer > 0);
 }
