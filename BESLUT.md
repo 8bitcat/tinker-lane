@@ -118,3 +118,11 @@
   och spelur (en dansare snurrar). Önskemålet «Laga 3 klockor» räknar skeppsklocka och spelur.
 - Rättning: bybor med lika många besök kom med samma sak samma dag (tre fickur i rad). Nu får de olika saker.
 - Prov: stegprov --drag på de fyra nya, hamnprov (gatan, Greta med skeppsklockan), spelprov 4 dagar och guideprov. 0 fel.
+
+## 2026-12-19 – «Bygg om och skicka in» (tornet): expansion E1–E4 och E6 som självuppdatering 1.0.12
+- **E1 Stationen:** en tredje gata ovanför hamnen med sex butiker (Stationshuset, Leksaksaffären, Hattmakaren, Biografen, Observatoriet, Grand Hotell). Den öppnar efter Krogen Ankaret. Kravet stiger från 34 till 45 lagningar, och priset från 2 900 till 5 000 mynt plus 1–3 reservdelar. Det blir 20 butiker mot 14 förut (+43 %).
+- **E2:** fyra nya bybor med tre berättelser var: konduktör Edvin, leksaksmakaren Alma, maskinisten Sixten och astronomen Iris.
+- **E3:** fem nya saker med 6–9 handgrepp, betalt 90–105: stationsur, modellok, gubben i lådan, filmprojektor och teleskop. Fyra samlingar i boken med pris och pokal på hyllan. Ny inredning för mynt (stationsblå tapet, modelljärnväg, ljuskrona) och tre saker som bara finns i köpet Lyxinredningen.
+- **E4 – nya köp, i samma inskick som 1.3:** Fem tuber guldlim 10 kr (≤ $0.99), Lyxinredningen 29 kr, Stationspaketet 39 kr och Allt 249 kr (≥ $19.99, märkt «Bäst värde»). Verktygslådan märks «Populärast». Inget köp som redan är ute ändrar pris. Köpen visas i spelet först när App Store har ett pris för dem.
+- **E6:** rutan «Nytt på Tinker Lane» visas en gång för den som spelat förut, och «NYTT» visas på flikarna Gatan och Butik och på Stationens skylt.
+- **Prov:** stegprov med `--drag` på de fem sakerna, `tools/stationsprov.mjs` (sv och en), spelprov 4 dagar och guideprov. Alla gav 0 fel. Skärmbilder: `shots/sta-*.png`.
