@@ -1,7 +1,7 @@
 // Tinker Lane – start, huvudloop och spelets flöde: lagad sak → betalning → dagens slut → erbjudanden,
 // notisfrågan och betygsfrågan i tur och ordning (aldrig mitt i en lagning).
 import { cv, ctx, resize, V, setSnow } from './gfx.js';
-import { initInput, begin, end } from './ui.js';
+import { initInput, begin, end, scrollTo } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
 import { isWinter, canRenovate, renovate, buyTool, dayOver, S, isNew, persist, markDay, markSession, touch, bumpStreak, closeDay, owns, offerLeft, ensureQueue, capacity, toolOf, wishes, wishDef, wishesDone } from './state.js';
@@ -144,7 +144,10 @@ function boot() {
   // djuplänk tinkerlane://v/<kod> lägger till en kompis
   try {
     const App = window.Capacitor?.Plugins?.App;
-    App?.addListener?.('appUrlOpen', async (e) => { const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Kompis tillagd!'])); G.show('friends'); } });
+    App?.addListener?.('appUrlOpen', async (e) => {
+      // tinkerlane://station (händelsen «Stationen öppnar») visar Stationen på gatan, när spelaren är förbi guiden
+      if (/^tinkerlane:\/\/station/.test(e?.url || '')) { if (S.seen.guide >= 99 && W.phase !== 'fix') { G.go('lane'); scrollTo('lane', 0); G.st8('event_station'); } return; }
+      const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Kompis tillagd!'])); G.show('friends'); } });
   } catch { /* ok */ }
   void offerLeft; void toolOf;
 }

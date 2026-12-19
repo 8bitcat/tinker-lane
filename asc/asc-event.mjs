@@ -41,7 +41,7 @@ async function alla(p) { const out = []; let next = p; while (next) { const j = 
 const steg = async (namn, fn) => { try { const r = await fn(); console.log(`✓ ${namn}${r ? ' – ' + r : ''}`); } catch (e) { console.log(`✗ ${namn}\n  ${e.message}`); process.exitCode = 1; } };
 
 // appens språk i App Store Connect
-const LOC = { sv: 'sv', en: 'en-US' };
+const LOC = { sv: 'sv', en: 'en-US', da: 'da', de: 'de-DE', es: 'es-ES', fi: 'fi', fr: 'fr-FR', it: 'it', nb: 'no', nl: 'nl-NL', pl: 'pl', pt: 'pt-BR', cs: 'cs', tr: 'tr', id: 'id' };
 // text per språk: [namn ≤30, kort ≤50, lång ≤120] – Apple tillåter inga emojier
 export const EVENTS = {
   // Vinterveckan i spelet går 15 dec–7 jan. Händelsen syns från 20 dec (publish ≤ 14 dagar före start).
@@ -51,6 +51,29 @@ export const EVENTS = {
     text: {
       sv: ['Vinterveckan på gatan', 'Snöglober att laga och en lykta att vinna', 'Snön faller på gatan till 7 januari. Laga fem vintersaker åt grannarna och vinn en vinterlykta till fönstret.'],
       en: ['Winter Week on the Lane', 'Snow globes to mend and a lantern to win', 'Snow falls on the lane until 7 January. Mend five winter things for your neighbours and win a lantern for your window.'],
+    },
+  },
+  // Expansionen 1.3 (E5): Stationen, den tredje gatan. Bilderna: node tools/event-station.mjs → app/store/event/station26.
+  // Spelet har redan Stationen (självuppdatering 1.0.12), så händelsen kan börja så snart den är godkänd. Högst 31 dagar.
+  station26: {
+    ref: 'Stationen öppnar 2026', lank: 'tinkerlane://station', badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    publish: '2026-12-21T08:00:00Z', start: '2026-12-22T07:00:00Z', slut: '2027-01-21T22:00:00Z',
+    text: {
+      sv: ['Stationen öppnar', 'En ny gata, nya grannar och nya lagningar', 'Ovanför hamnen vaknar den gamla stationen: sex butiker, fyra grannar och fem kluriga nya saker att laga.'],
+      en: ['The Station Opens', 'A new street, new neighbours, new repairs', 'Above the harbour the old station wakes up: six shops, four neighbours and five tricky new things to mend.'],
+      da: ['Stationen åbner', 'En ny gade, nye naboer og nye reparationer', 'Over havnen vågner den gamle station: seks butikker, fire naboer og fem drilske nye ting at reparere.'],
+      de: ['Der Bahnhof öffnet', 'Neue Straße, neue Nachbarn, neue Reparaturen', 'Über dem Hafen erwacht der alte Bahnhof: sechs Läden, vier Nachbarn und fünf knifflige Reparaturen.'],
+      es: ['Abre La Estación', 'Calle nueva, vecinos nuevos y más arreglos', 'Sobre el puerto despierta la vieja estación: seis tiendas, cuatro vecinos y cinco cosas difíciles.'],
+      fi: ['Asema avautuu', 'Uusi katu, uudet naapurit ja uudet korjaukset', 'Sataman yllä vanha asema herää: kuusi kauppaa, neljä naapuria ja viisi visaista uutta korjattavaa.'],
+      fr: ['La Gare ouvre', 'Nouvelle rue, nouveaux voisins, réparations', 'Au-dessus du port, la vieille gare se réveille : six boutiques, quatre voisins, cinq objets coriaces.'],
+      it: ['Apre La Stazione', 'Nuova via, nuovi vicini, nuove riparazioni', 'Sopra il porto si risveglia la vecchia stazione: sei negozi, quattro vicini e cinque oggetti difficili.'],
+      nb: ['Stasjonen åpner', 'Ny gate, nye naboer og nye reparasjoner', 'Over havna våkner den gamle stasjonen: seks butikker, fire naboer og fem vriene nye ting å reparere.'],
+      nl: ['Het station gaat open', 'Nieuwe straat, nieuwe buren, nieuwe klussen', 'Boven de haven ontwaakt het oude station: zes winkels, vier buren en vijf lastige nieuwe reparaties.'],
+      pl: ['Stacja otwarta', 'Nowa ulica, nowi sąsiedzi, nowe naprawy', 'Nad portem budzi się stara stacja: sześć sklepów, czterech sąsiadów i pięć trudnych nowych napraw.'],
+      pt: ['A Estação abriu', 'Rua nova, vizinhos novos e novos consertos', 'Acima do porto, a velha estação desperta: seis lojas, quatro vizinhos e cinco coisas difíceis.'],
+      cs: ['Nádraží se otevírá', 'Nová ulice, noví sousedé a nové opravy', 'Nad přístavem se probouzí staré nádraží: šest obchodů, čtyři sousedé a pět záludných věcí k opravě.'],
+      tr: ['İstasyon açılıyor', 'Yeni sokak, yeni komşular, yeni tamirler', 'Limanın üstünde eski istasyon uyanıyor: altı dükkân, dört komşu ve tamir edilecek beş zorlu eşya.'],
+      id: ['Stasiun Dibuka', 'Jalan baru, tetangga baru, perbaikan baru', 'Di atas pelabuhan, stasiun tua terbangun: enam toko, empat tetangga, dan lima benda sulit diperbaiki.'],
     },
   },
 };
