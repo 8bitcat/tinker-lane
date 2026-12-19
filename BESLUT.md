@@ -46,3 +46,13 @@
   - Rekommenderat val: In-App Event (p6) för Vinterveckan läggs in i App Store Connect tillsammans med 1.2.
   - Prov: stegprov --drag på de nya sakerna, spelprov, guideprov och ett eget vinterprov. Alla 0 fel.
   - slapp.mjs pushar nu med tools/push.sh, eftersom det aktiva gh-kontot var carlpalsson och pushen till 8bitcat gav 403.
+
+## 2026-12-19 – 1.2 inskickad: nytt namn och nya butiksbilder (rapportens p1 och p5)
+- **p1 Namnbyte enligt NAMNVAL:** «Fix It Shop: Cozy Repair Game» på en-US och sv (namnet var engelskt på båda). Undertiteln
+  blir «Restoration story simulator» på en-US. Den svenska behåller «Mysig lagningsverkstad», och det är mitt rekommenderade val.
+  Bundle-id och SKU är oförändrade. Gatan i spelet heter fortfarande Tinker Lane.
+- **p5 Butiksbilder:** sex bilder med rubrik i spelets färger och handgreppen först: «Laga med fingrarna», «Varje sak har en
+  berättelse», «Tänd hela gatan», guldfog, radion och den inredda verkstaden. Datumet är satt före Vinterveckan, så att bilderna
+  håller hela året. PPO-test startar när 1.2 är ute (det kräver en godkänd version).
+- **Bygge och inskick:** 1.2 (4) är byggt hemma via byggkön och VALID. TestFlight: IN_BETA_TESTING, Carl INSTALLED.
+  Likhetskollen gav högst 22 % (mot Clean Rooms). Inskick 692e7605, AFTER_APPROVAL.
