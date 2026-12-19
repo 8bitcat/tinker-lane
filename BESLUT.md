@@ -56,3 +56,10 @@
   håller hela året. PPO-test startar när 1.2 är ute (det kräver en godkänd version).
 - **Bygge och inskick:** 1.2 (4) är byggt hemma via byggkön och VALID. TestFlight: IN_BETA_TESTING, Carl INSTALLED.
   Likhetskollen gav högst 22 % (mot Clean Rooms). Inskick 692e7605, AFTER_APPROVAL.
+
+## 2026-12-19 – In-App Event «Vinterveckan på gatan» inskickat (rapportens p6)
+- Händelsen 6849453812 (SPECIAL_EVENT) syns från 20 dec, pågår 21 dec–7 jan i 174 länder utan Kina. Djuplänken
+  tinkerlane://vinter öppnar appen. Texter på sv och en-US.
+- Bilderna (tools/event-bilder.mjs) är utsnitt ur spelets egen grafik i 1×, förstorade ×6 och ×10 utan text: verkstaden med
+  vinterlyktan i fönstret och en snöglob på bänken. Verktyget: asc/asc-event.mjs (högst ett anrop per 3 s, respekterar asc-paus).
+- Händelsen gick att skicka i ett eget inskick (1399d849) fast 1.2 redan väntar på granskning.
