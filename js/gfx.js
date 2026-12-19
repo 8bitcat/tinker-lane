@@ -44,6 +44,7 @@ export function resize() {
   const dw = Math.round(iw * dpr), dh = Math.round(ih * dpr);
   const S = Math.max(1, Math.min(Math.floor(dw / 216), Math.floor(dh / 400)));
   V.S = S; V.W = Math.ceil(dw / S); V.H = Math.ceil(dh / S);
+  V.h44 = Math.ceil(44 * dpr / S);   // 44 punkter (Apples minsta tryckyta) i spelets bildpunkter
   cv.width = V.W; cv.height = V.H;
   cv.style.width = (V.W * S / dpr) + 'px'; cv.style.height = (V.H * S / dpr) + 'px';
   ctx.imageSmoothingEnabled = false;

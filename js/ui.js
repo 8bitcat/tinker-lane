@@ -24,6 +24,10 @@ export const pointer = P;
 export function begin() { hits = []; barrier = 0; for (const s of scrolls.values()) s.live = false; }
 // anmäl en tryckyta. → true om fingret hålls nere på den just nu (för nedtryckt utseende)
 export function hit(x, y, w, h, fn, o = {}) {
+  // varje tryckyta är minst 44 punkter i båda led (växer runt mitten; det som syns ändras inte)
+  const m = V.h44 || 0;
+  if (fn && h < m) { y -= (m - h) / 2; h = m; }
+  if (fn && w < m) { x -= (m - w) / 2; w = m; }
   hits.push({ x, y, w, h, fn, clip: clipStack[clipStack.length - 1] || null, quiet: o.quiet });
   return P.down && !P.moved && inside(P.x, P.y, x, y, w, h);
 }

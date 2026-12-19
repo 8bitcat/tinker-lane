@@ -31,6 +31,8 @@ const INNER = new Set(['ta_ur', 'satt_i', 'olja', 'loda']);
 
 let R = null;
 export const repair = () => R;
+// verktyget för ett steg: nallens arm sätts på med tången, porslinet med guldlim
+export const stepTool = (s) => (s && s.t === 'pussla' && R && !R.it?.porcelain ? 'tang' : STEP_TOOL[s?.t]);
 export function clearRepair() { R = null; }
 // för proven: hoppa över steget som pågår
 // för proven: fingerdraget som klarar nästa bit av steget, i bänkens koordinater ({ pts, hold } eller { taps })
@@ -86,7 +88,7 @@ export function startRepair(cust, opts = {}) {
   const lossa = steps.findIndex((s) => s.t === 'lossa');
   let closeAfter = -1;
   if (lossa >= 0) for (let k = lossa + 1; k < steps.length; k++) if (INNER.has(steps[k].t)) closeAfter = k;
-  R = { cust, it, id: cust.item, steps, i: 0, st: { fixed: false, open: false, parts: {} }, cover: { dx: 0, dy: 0, drag: false, fly: 0 }, drag: null, idle: 0, t: 0, done: false, doneT: 0, lossa, closeAfter, auto: !!opts.autoPolish, pressN: P.pressN, fx: [] };
+  R = { cust, it, id: cust.item, steps, i: 0, st: { fixed: false, open: false, parts: {} }, cover: { dx: 0, dy: 0, drag: false, fly: 0 }, drag: null, idle: 0, t: 0, done: false, doneT: 0, lossa, closeAfter, auto: !!opts.autoPolish, first: !!opts.first, pressN: P.pressN, fx: [] };
   for (const s of steps) if (s.t === 'ta_ur') R.st.parts[s.at.join(',')] = { name: s.part, state: 'in' };
   return R;
 }
@@ -136,14 +138,22 @@ function next() {
 // har __z = z, så gfx-funktionerna räknar om dem och varje bildpunkt blir lika stor som i resten av spelet
 // (Drömgården-regel 1). Sedan får allt på duken sel-out-kontur (selout) och läggs på bänken.
 let off = null;
-export function drawRepair(c, box, dt) {
+// förhandsvisning medan kunden berättar: saken ligger trasig på bänken, utan lådor, hand eller finger
+let PV = null;
+export function previewRepair(c, box, cust, alpha = 1) {
+  const keep = R;
+  if (!PV || PV.cust !== cust) PV = startRepair(cust);
+  R = PV; R.preview = true;
+  try { c.save(); c.globalAlpha = alpha; drawRepair(c, box, 0, true); c.restore(); } finally { R = keep; }
+}
+export function drawRepair(c, box, dt, still = false) {
   if (!R) return;
   const z = Math.max(1, Math.min(2.4, Math.min(box.w / 140, box.h / 144)));
   const w = box.w / z, h = box.h / z;
   if (!off) off = document.createElement('canvas');
   if (off.width !== box.w || off.height !== box.h) { off.width = box.w; off.height = box.h; }
   const o = off.getContext('2d'); o.clearRect(0, 0, box.w, box.h); o.imageSmoothingEnabled = false;
-  P = { x: (P0.x - box.x) / z, y: (P0.y - box.y) / z, down: P0.down, pressN: P0.pressN };
+  P = still ? { x: -999, y: -999, down: false, pressN: R.pressN } : { x: (P0.x - box.x) / z, y: (P0.y - box.y) / z, down: P0.down, pressN: P0.pressN };
   R.view = { x: box.x, y: box.y, z, w, h };
   o.__z = z;
   try { drawBench(o, { x: 0, y: 0, w, h }, dt); } finally { P = P0; o.__z = 0; }
@@ -160,9 +170,9 @@ function drawBench(c, box, dt) {
   R.bin = bin; R.tray = tray;
   // lådan för gamla delar och brickan för nya
   const needsBin = s && s.t === 'ta_ur', needsTray = s && s.t === 'satt_i';
-  if (!R.done && R.steps.some((q) => q.t === 'ta_ur' && !q.prog)) drawBox(c, bin, L(['old', 'gammalt']), needsBin);
-  if (!R.done && R.steps.some((q) => q.t === 'satt_i' && !q.prog)) drawBox(c, tray, L(['new', 'nytt']), needsTray);
-  if (needsTray && R.drag?.kind !== 'new') { const f = PARTS[s.part]; f(c, tray.x + tray.w / 2, tray.y + tray.h / 2 - 1, true); }
+  if (!R.preview && !R.done && R.steps.some((q) => q.t === 'ta_ur' && !q.prog)) drawBox(c, bin, L(['old', 'gammalt']), needsBin);
+  if (!R.preview && !R.done && R.steps.some((q) => q.t === 'satt_i' && !q.prog)) drawBox(c, tray, L(['new', 'nytt']), needsTray);
+  if (!R.preview && needsTray && R.drag?.kind !== 'new') { const f = PARTS[s.part]; f(c, tray.x + tray.w / 2, tray.y + tray.h / 2 - 1, true); }
 
   // saken
   const porcelain = it.porcelain && s && R.steps.slice(0, R.i + 1).some((q) => q.t === 'pussla') && R.steps.find((q) => q.t === 'pussla')?.pieces.some((q) => !q.placed);
@@ -191,12 +201,13 @@ function drawBench(c, box, dt) {
     if (q.t === 'putsa') for (const d of q.spots) if (d.hp > 0) { const m = Math.ceil(d.hp * 6); for (let j = 0; j < m; j++) { const a = j * 2.4 + d.x, rr = d.r * (0.25 + (j % 3) * 0.22); ellipse(c, ox + d.x + Math.cos(a) * rr, oy + d.y + Math.sin(a) * rr * 0.7, 1.6 + (j % 2), 1.2 + (j % 2) * 0.6, j % 3 ? 'rgba(124,74,42,0.9)' : 'rgba(86,50,30,0.9)'); } }
     if (q.t === 'knacka') for (const d of q.dents) if (d.taps < 3) { const r = 7 - d.taps * 2; ellipse(c, ox + d.x, oy + d.y, r, r * 0.6, 'rgba(42,28,30,0.4)'); rect(c, ox + d.x - r + 1, oy + d.y - 1, r, 1, 'rgba(255,248,236,0.45)'); }
     if (q.t === 'sy' || q.t === 'guld') drawSeam(c, ox, oy, q, q === s);
-    if (q.t === 'loda') drawWires(c, ox, oy, q, q === s);
+    if (q.t === 'loda' && (!hasCover || st.open)) drawWires(c, ox, oy, q, q === s);   // trådarna sitter inuti: syns inte genom locket
   }
   if (it.fixedFx && R.done) it.fixedFx(c, st, ox, oy, R.t);
   // gnistor och droppar
   R.fx = R.fx.filter((f) => (f.t += dt) < f.life);
-  for (const f of R.fx) { const k = f.t / f.life; if (f.kind === 'drop') { disc(c, f.x, f.y + k * 10, 2, PAL.lamp2); } else { c.save(); c.globalAlpha = 1 - k; rect(c, f.x + f.vx * k * 14, f.y + f.vy * k * 14, 2, 2, f.col || PAL.brass0); c.restore(); } }
+  for (const f of R.fx) { const k = f.t / f.life; if (f.kind === 'note') { const nx = f.x + Math.sin(k * 6 + f.vx * 3) * 4, ny = f.y - k * 34; c.save(); c.globalAlpha = 1 - k * k; rect(c, nx, ny + 3, 3, 2, PAL.ink0); rect(c, nx + 2, ny - 2, 1, 5, PAL.ink0); rect(c, nx + 3, ny - 2, 2, 1, PAL.ink0); rect(c, nx, ny + 3, 2, 1, f.col); c.restore(); } else if (f.kind === 'drop') { disc(c, f.x, f.y + k * 10, 2, PAL.lamp2); } else { c.save(); c.globalAlpha = 1 - k; rect(c, f.x + f.vx * k * 14, f.y + f.vy * k * 14, 2, 2, f.col || PAL.brass0); c.restore(); } }
+  if (R.preview) return;
   if (R.done) { const k = Math.min(1, (R.t - R.doneT) * 2); glow(c, ox + 48, oy + 48, 30 + k * 30, PAL.lamp0, 1.2 * (1 - k * 0.5)); return; }
 
   // ---------- fingret ----------
@@ -331,15 +342,18 @@ function drawBench(c, box, dt) {
       s.inz = inZone ? s.inz + dt : Math.max(0, s.inz - dt * 2);
       s.noise = (s.noise || 0) - dt;
       if (s.noise <= 0 && !inZone) { s.noise = 0.9; if (s.kind === 'radio') play('radio_brus', Math.min(0.7, Math.abs(s.v - s.tz) * 2)); else if (s.kind === 'ton') playTone(s.v, s.tz); }
+      // toner svävar upp från saken när det låter rätt
+      if (inZone) { s.noteT = (s.noteT || 0) - dt; if (s.noteT <= 0) { s.noteT = 0.18; R.fx.push({ kind: 'note', x: ox + 40 + Math.random() * 16, y: oy + 34, vx: Math.random() * 2 - 1, t: 0, life: 1.1, col: [PAL.lamp0, PAL.brass0, PAL.paper][R.fx.length % 3] }); } }
       drawDial(c, tx, ty, tw, s, inZone);
       if (s.inz >= 0.8) { play('pling'); next(); }
       break;
     }
   }
   // tipset: en hand som visar handgreppet efter ett par sekunder utan att något händer
-  if (s && R.idle > 2.2 && !R.auto) drawHint(c, s, ox, oy, box);
+  // första lagningen: handen visar direkt (Tinker Lane-rapporten m4)
+  if (s && R.idle > (R.first ? 0.6 : 2.2) && !R.auto) drawHint(c, s, ox, oy, box);
   // verktyget vid fingret
-  if (P.down && inBox && s) toolAt(c, STEP_TOOL[s.t], P.x + 6, P.y - 18, s.t === 'knacka' && R.hammer > 0);
+  if (P.down && inBox && s) toolAt(c, stepTool(s), P.x + 6, P.y - 18, s.t === 'knacka' && R.hammer > 0);
 }
 
 function pieceCenter(p) {

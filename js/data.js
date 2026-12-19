@@ -18,20 +18,20 @@ export const GLUE_COST = 35;   // en tub guldlim i butiken
 
 // ---------- sakerna (ritas i items.js). tools = verktyg som krävs utöver grundverktygen ----------
 export const ITEM_INFO = {
-  klocka: { name: ['Alarm clock', 'Väckarklocka'], tools: [], pay: 40 },
-  fickur: { name: ['Pocket watch', 'Fickur'], tools: [], pay: 45 },
-  tag: { name: ['Toy train', 'Leksakståg'], tools: [], pay: 40 },
-  kamera: { name: ['Old camera', 'Gammal kamera'], tools: [], pay: 50 },
-  kompass: { name: ['Compass', 'Kompass'], tools: [], pay: 45 },
-  cykellampa: { name: ['Bicycle lamp', 'Cykellampa'], tools: ['hammare'], pay: 50 },
-  lykta: { name: ['Lantern', 'Lykta'], tools: ['hammare'], pay: 45 },
-  speldosa: { name: ['Music box', 'Speldosa'], tools: ['stamgaffel'], pay: 60 },
-  fiol: { name: ['Fiddle', 'Fiol'], tools: ['stamgaffel'], pay: 60 },
-  nalle: { name: ['Teddy bear', 'Nalle'], tools: ['symaskin'], pay: 55 },
-  paraply: { name: ['Umbrella', 'Paraply'], tools: ['symaskin', 'hammare'], pay: 55 },
-  radio: { name: ['Radio', 'Radio'], tools: ['lodkolv'], pay: 70 },
-  tekopp: { name: ['Teacup', 'Tekopp'], tools: ['guldlim'], pay: 65, glue: 1 },
-  vas: { name: ['Vase', 'Vas'], tools: ['guldlim'], pay: 70, glue: 1 },
+  klocka: { name: ['Alarm clock', 'Väckarklocka'], fel: ['A spring has snapped', 'En fjäder har brustit'], tools: [], pay: 40 },
+  fickur: { name: ['Pocket watch', 'Fickur'], fel: ['A cog is broken', 'En kugge är trasig'], tools: [], pay: 45 },
+  tag: { name: ['Toy train', 'Leksakståg'], fel: ['A wheel is broken', 'Ett hjul är trasigt'], tools: [], pay: 40 },
+  kamera: { name: ['Old camera', 'Gammal kamera'], fel: ['The lens is cracked', 'Linsen har spruckit'], tools: [], pay: 50 },
+  kompass: { name: ['Compass', 'Kompass'], fel: ['The needle points the wrong way', 'Nålen pekar fel'], tools: [], pay: 45 },
+  cykellampa: { name: ['Bicycle lamp', 'Cykellampa'], fel: ['Dented, and the bulb is gone', 'Bucklig, och lampan är trasig'], tools: ['hammare'], pay: 50 },
+  lykta: { name: ['Lantern', 'Lykta'], fel: ['Dented, and the wick is burnt out', 'Bucklig, och veken har brunnit ut'], tools: ['hammare'], pay: 45 },
+  speldosa: { name: ['Music box', 'Speldosa'], fel: ['The tune is off-key', 'Melodin låter falskt'], tools: ['stamgaffel'], pay: 60 },
+  fiol: { name: ['Fiddle', 'Fiol'], fel: ['A string has snapped', 'En sträng har brustit'], tools: ['stamgaffel'], pay: 60 },
+  nalle: { name: ['Teddy bear', 'Nalle'], fel: ['The arm came off', 'Armen har lossnat'], tools: ['symaskin'], pay: 55 },
+  paraply: { name: ['Umbrella', 'Paraply'], fel: ['Bent and torn', 'Bucklig och riven'], tools: ['symaskin', 'hammare'], pay: 55 },
+  radio: { name: ['Radio', 'Radio'], fel: ['Only static: a wire came loose', 'Bara brus: en tråd har lossnat'], tools: ['lodkolv'], pay: 70 },
+  tekopp: { name: ['Teacup', 'Tekopp'], fel: ['Broken into pieces', 'Sprucken i bitar'], tools: ['guldlim'], pay: 65, glue: 1 },
+  vas: { name: ['Vase', 'Vas'], fel: ['Smashed to pieces', 'Krossad i bitar'], tools: ['guldlim'], pay: 70, glue: 1 },
 };
 
 // ---------- byborna. home = butiken som måste vara öppen innan de kommer (null = från start) ----------

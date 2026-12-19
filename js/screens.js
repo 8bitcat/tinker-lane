@@ -34,7 +34,17 @@ export function drawHud(c) {
   rect(c, 0, 0, V.W, y + 25, PAL.wood3); rect(c, 0, y + 1, V.W, 1, PAL.wood2); rect(c, 0, y + 22, V.W, 2, PAL.wood4); rect(c, 0, y + 24, V.W, 1, PAL.ink0); rect(c, 0, y + 25, V.W, 2, SHADOW);
   text(c, L(['Day {0}', 'Dag {0}'], S.day), x + 6, y + 8, { color: PAL.cream });
   let cx = x + 6 + textW(L(['Day {0}', 'Dag {0}'], S.day)) + 8;
-  icon(c, 'coin', cx, y + 4); text(c, String(S.coins), cx + 17, y + 8, { color: PAL.brass0 }); cx += 20 + textW(String(S.coins)) + 4;
+  // mynträknaren: räknas upp när mynten landar (G.coinFrom sätts av betalningen och gåvan) och studsar
+  if (G.coinFrom != null && G.coinShow == null) { G.coinShow = G.coinFrom; G.coinT = G.t + (G.coinDelay ?? 0.55); }
+  G.coinDelay = null;
+  G.coinFrom = null;
+  let shown = S.coins, bump = 0;
+  if (G.coinShow != null) {
+    if (G.t > G.coinT) G.coinShow = Math.min(S.coins, G.coinShow + Math.max(1, Math.ceil((S.coins - G.coinShow) * 0.18)));
+    shown = G.coinShow; bump = G.t > G.coinT && shown < S.coins ? (Math.floor(G.t * 20) % 2) : 0;
+    if (shown >= S.coins) G.coinShow = null;
+  }
+  icon(c, 'coin', cx, y + 4 - bump); text(c, String(shown), cx + 17, y + 8 - bump, { color: bump ? PAL.paper : PAL.brass0 }); cx += 20 + textW(String(S.coins)) + 4;
   if (S.rare > 0) { icon(c, 'rare', cx, y + 4); text(c, String(S.rare), cx + 17, y + 8, { color: PAL.teal0 }); cx += 22 + textW(String(S.rare)); }
   if (S.glue > 0 || hasTool('guldlim')) { icon(c, 'glue', cx, y + 4); text(c, String(S.glue), cx + 15, y + 8, { color: PAL.lamp1 }); cx += 20 + textW(String(S.glue)); }
   const sn = streakNow();
@@ -50,7 +60,7 @@ export function drawTabs(c) {
   TABS.forEach(([id, ic, name], i) => {
     const bx = Math.round(V.cx + i * tw + 2), on = G.screen === id;
     const d = id === 'lane' ? canRenovate() : id === 'shop' ? TOOLS.some((t) => t.cost && !hasTool(t.id) && S.coins >= t.cost) && !S.seen['afford_' + TOOLS.find((t) => t.cost && !hasTool(t.id) && S.coins >= t.cost)?.id] : false;
-    button(c, bx, y + 3, Math.round(tw) - 4, 26, '', () => { if (G.screen !== id) { G.go(id); if (id === 'shop') { const t = TOOLS.find((q) => q.cost && !hasTool(q.id) && S.coins >= q.cost); if (t) { S.seen['afford_' + t.id] = 1; persist(); } } } }, { kind: on ? 'lamp' : 'wood', dot: d, noRivets: true });
+    button(c, bx, y + 3, Math.round(tw) - 4, 26, '', () => { if (G.screen !== id) { G.go(id, id === 'shop' ? { from: 'flik' } : null); if (id === 'shop') { const t = TOOLS.find((q) => q.cost && !hasTool(q.id) && S.coins >= q.cost); if (t) { S.seen['afford_' + t.id] = 1; persist(); } } } }, { kind: on ? 'lamp' : 'wood', dot: d, noRivets: true });
     icon(c, ic, bx + Math.round(tw / 2) - 10, y + 5);
     text(c, L(name), bx + Math.round(tw / 2) - 2, y + 19, { align: 'c', color: on ? PAL.ink0 : PAL.cream2 });
   });
@@ -147,7 +157,9 @@ export function drawLane(c, dt) {
       continue;
     }
     const sh = SHOPS[i], open = !!S.open[sh.id], isNext = i === S.shopIdx;
-    facade(c, sh, fx, yy, 96, 70, open ? 'open' : isNext ? 'next' : 'locked', G.t, isNext ? S.shopProg / sh.need : 0);
+    const ren = G.renov && G.renov.id === sh.id ? Math.min(1, (G.t - G.renov.t0) / 2.4) : -1;
+    if (ren >= 0) renovating(c, sh, fx, yy, ren);
+    else facade(c, sh, fx, yy, 96, 70, open ? 'open' : isNext ? 'next' : 'locked', G.t, isNext ? S.shopProg / sh.need : 0);
     panel(c, ix, yy + 2, iw, 70, open ? 'paper' : isNext ? 'paper' : 'dark');
     text(c, L(sh.name), ix + 6, yy + 8, { color: open || isNext ? PAL.ink1 : PAL.ink3 });
     if (open) { icon(c, 'check', ix + iw - 20, yy + 4); para(c, L(sh.about), ix + 6, yy + 20, iw - 12, { color: PAL.ink3 }); const who = Object.entries(PEOPLE).find(([, p]) => p.home === sh.id); if (who) person(c, who[0], ix + iw - 16, yy + 66, { s: 6, t: G.t, mood: 'glad' }); }
@@ -169,7 +181,27 @@ function doRenovate() {
   if (!sh) return;
   play('butik_oppnar');
   G.st8('butik_' + sh.id);
-  G.onRenovated?.(sh);
+  // först renoveras huset på gatan (2,4 s), sedan rutan
+  G.renov = { id: sh.id, t0: G.t, sh };
+}
+// renoveringen: brädorna faller, väggen får färg nerifrån och upp, fönstren tänds ett i taget och skylten svänger
+function renovating(c, sh, x, y, k) {
+  const w = 96, h = 70;
+  const paint = Math.max(0, Math.min(1, (k - 0.2) / 0.45));
+  facade(c, sh, x, y, w, h, 'next', G.t, Math.max(0, Math.min(1, (k - 0.45) / 0.45)));
+  if (paint > 0) {
+    const ph = Math.round((h + 14) * paint);
+    c.save(); c.beginPath(); c.rect(x - 14, y + h + 4 - ph, w + 28, ph + 10); c.clip();
+    facade(c, sh, x, y, w, h, 'open', G.t);
+    c.restore();
+    if (paint < 1) rect(c, x - 2, y + h + 4 - ph, w + 4, 1, PAL.lamp0);
+  }
+  // brädor som faller från fönstren
+  if (k < 0.35) for (let i = 0; i < 4; i++) { const wx = x + 6 + (i % 2) * (w - 26), wy = y + 30 + Math.floor(i / 2) * 15, f = Math.max(0, k * 3 - i * 0.12); if (f <= 0) continue; c.save(); c.globalAlpha = Math.max(0, 1 - f); rect(c, wx - 2 + f * 6 * (i % 2 ? 1 : -1), wy + 2 + f * f * 40, 18, 3, PAL.ink0); rect(c, wx - 1 + f * 6 * (i % 2 ? 1 : -1), wy + 3 + f * f * 40, 16, 1, PAL.wood1); c.restore(); }
+  // skylten svänger in när allt är klart
+  if (k >= 0.85) { const sw = Math.round(Math.sin((k - 0.85) * 40) * (1 - k) * 12); rect(c, x + w / 2 - 20 + sw, y + 13, 40, 1, PAL.lamp0); }
+  for (let i = 0; i < 6; i++) if (k > 0.4) { const a = G.t * 3 + i; rect(c, x + w / 2 + Math.cos(a) * 40 * k, y + 30 + Math.sin(a) * 20 * k, 2, 2, [PAL.lamp1, PAL.brass0, PAL.paper][i % 3]); }
+  if (k >= 1 && G.renov) { const r0 = G.renov.sh; G.renov = null; G.onRenovated?.(r0); }
 }
 
 // ---------- butiken ----------
@@ -234,19 +266,28 @@ export async function doBuy(k) {
 async function doRestore() { const n = await restore(); say1(n === 'web' ? L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.']) : n === 'error' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : n > 0 ? L(['Purchases restored.', 'Köpen är återställda.']) : L(['Nothing to restore.', 'Inget att återställa.'])); }
 
 // ---------- Mer: kompisar, tack-korten, guiden, fler spel, inställningar ----------
+const ROW = 27;   // raderna med brytare: 27 bildpunkter = 45 punkter på iPhone
 function toggle(c, x, y, w, lab, on, fn, ic) {
-  icon(c, ic, x, y + 2);
-  text(c, lab, x + 20, y + 6, { color: PAL.ink1 });
+  icon(c, ic, x, y + 5);
+  text(c, lab, x + 20, y + 9, { color: PAL.ink1 });
   const bx = x + w - 30;
-  hit(x, y, w, 20, fn);
-  rect(c, bx, y + 4, 30, 13, PAL.ink0); rect(c, bx + 1, y + 5, 28, 11, on ? PAL.grn1 : PAL.cream3);
-  rect(c, bx + (on ? 17 : 1), y + 5, 12, 11, PAL.ink0); rect(c, bx + (on ? 18 : 2), y + 6, 10, 9, on ? PAL.brass1 : PAL.paper);
+  hit(x, y, w, ROW, fn);
+  rect(c, bx, y + 7, 30, 13, PAL.ink0); rect(c, bx + 1, y + 8, 28, 11, on ? PAL.grn1 : PAL.cream3);
+  rect(c, bx + (on ? 17 : 1), y + 8, 12, 11, PAL.ink0); rect(c, bx + (on ? 18 : 2), y + 9, 10, 9, on ? PAL.brass1 : PAL.paper);
+  rect(c, x, y + ROW - 1, w, 1, PAL.cream2);
+}
+// en rad som visar ett val och byter när man trycker (språket)
+function choice(c, x, y, w, lab, val, fn, ic) {
+  icon(c, ic, x, y + 5);
+  text(c, lab, x + 20, y + 9, { color: PAL.ink1 });
+  text(c, val + ' >', x + w - 2, y + 9, { align: 'r', color: PAL.wood2 });
+  hit(x, y, w, ROW, fn);
 }
 export function drawMore(c) {
   const top = V.top + 26, bot = V.H - V.bot - 33, x = V.cx + 6, w = V.cw - 12;
   rect(c, 0, top, V.W, bot - top, PAL.wood3);
   for (let yy = top; yy < bot; yy += 10) rect(c, 0, yy, V.W, 1, PAL.wood4);
-  const contentH = 470;
+  const contentH = 500;
   const off = scroll(c, 'more', 0, top, V.W, bot - top, contentH);
   let y = top + 6 - off;
   const b = (lab, ic, fn, kind = 'cream', o = {}) => { button(c, x, y, w, 24, lab, fn, { kind, icon: ic, ...o }); y += 29; };
@@ -255,11 +296,11 @@ export function drawMore(c) {
   b(L(['Daily gift', 'Dagens gåva']), 'gift', () => G.show('gift'), 'brass', { dot: giftReady() });
   b(L(['How to play', 'Så spelar du']), 'info', () => { G.guideStep = 0; G.show('guide'); }, 'lamp');
   b(L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'more', () => { G.show('more'); G.st8('fler_spel'); }, 'green');
-  panel(c, x, y, w, 100, 'paper'); y += 6;
-  toggle(c, x + 6, y, w - 12, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), musicOn() ? 'music' : 'music_off'); y += 23;
-  toggle(c, x + 6, y, w - 12, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), soundOn() ? 'sound' : 'sound_off'); y += 23;
-  toggle(c, x + 6, y, w - 12, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), notisOn() ? 'bell' : 'bell_off'); y += 23;
-  toggle(c, x + 6, y, w - 12, 'Svenska', LANG === 'sv', () => setLang(LANG === 'sv' ? 'en' : 'sv'), 'language'); y += 30;
+  panel(c, x, y, w, ROW * 4 + 6, 'paper'); y += 3;
+  toggle(c, x + 6, y, w - 12, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), musicOn() ? 'music' : 'music_off'); y += ROW;
+  toggle(c, x + 6, y, w - 12, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), soundOn() ? 'sound' : 'sound_off'); y += ROW;
+  toggle(c, x + 6, y, w - 12, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), notisOn() ? 'bell' : 'bell_off'); y += ROW;
+  choice(c, x + 6, y, w - 12, L(['Language', 'Språk']), LANG === 'sv' ? 'Svenska' : 'English', () => setLang(LANG === 'sv' ? 'en' : 'sv'), 'language'); y += ROW + 8;
   b(L(['Restore purchases', 'Återställ köp']), 'restore', doRestore);
   b(L(['Rate the game', 'Betygsätt spelet']), 'star', () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`));
   b(L(['Privacy', 'Integritet']), 'info', () => openUrl(WEB + 'privacy.html'));
@@ -279,13 +320,22 @@ export const M = {};
 export function drawModal(c) { const f = M[G.modal]; if (f) f(c, G.mdata || {}); else G.close(); }
 
 // dagens belöning: sju kort
-M.gift = (c) => {
-  const r = modal(c, 236, 262, L(['Daily gift', 'Dagens gåva']), G.close);
+M.gift = (c, d) => {
+  // guidens sista steg pekar på gåvan: när den öppnas är guiden klar
+  if ((S.seen.guide | 0) === 4) { S.seen.guide = 99; persist(); G.st8('guide_klar'); }
+  const r = modal(c, 236, 262, L(['Daily gift', 'Dagens gåva']), d.got ? null : G.close);
   para(c, L(['A gift for every day you open the workshop. A missed day takes nothing away.', 'En gåva för varje dag du öppnar verkstaden. En missad dag tar inte bort något.']), r.x + 2, r.y, r.w - 4, { color: PAL.ink3, align: 'c' });
   const cw = Math.floor((r.w - 12) / 4), ch = 52, cur = S.gift.i % 7, ready = giftReady();
   GIFTS.forEach((g, i) => {
     const col = i % 4, row = Math.floor(i / 4), gx = r.x + col * (cw + 4) + (row ? cw / 2 + 2 : 0), gy = r.y + 26 + row * (ch + 6);
     const taken = i < cur || (i === cur && !ready), now = i === cur && ready;
+    if (d.got && i === d.got.i) {
+      // kortet vänds: smalnar av, byter sida och växer ut igen
+      const k = Math.min(1, (G.t - d.got.t0) / 0.5), sx = Math.abs(Math.cos(k * Math.PI)), ww = Math.max(2, Math.round(cw * sx));
+      panel(c, gx + (cw - ww) / 2, gy, ww, ch, k < 0.5 ? 'lamp' : 'paper');
+      if (k >= 0.5) { const ic = g.rare ? 'rare' : g.glue ? 'glue' : 'coin'; icon(c, ic, gx + cw / 2 - 8, gy + 16); glow(c, gx + cw / 2, gy + 24, 18, PAL.lamp0, 1.2); }
+      return;
+    }
     panel(c, gx, gy, cw, ch, now ? 'lamp' : taken ? 'paper' : 'crate');
     text(c, L(['Day {0}', 'Dag {0}'], i + 1), gx + cw / 2, gy + 4, { align: 'c', color: taken ? PAL.ink4 : now ? PAL.ink0 : PAL.cream });
     const ic = g.rare ? 'rare' : g.glue ? 'glue' : 'coin';
@@ -294,19 +344,30 @@ M.gift = (c) => {
     if (taken) icon(c, 'check', gx + cw - 16, gy + 2);
   });
   const sn = streakNow();
-  text(c, L(['Streak: {0} days', 'Svit: {0} dagar'], sn) + (sn >= 3 ? ' · +20%' : ''), r.x + r.w / 2, r.y + r.h - 46, { align: 'c', color: PAL.lamp3 });
+  text(c, (sn === 1 ? L(['Streak: 1 day', 'Svit: 1 dag']) : L(['Streak: {0} days', 'Svit: {0} dagar'], sn)) + (sn >= 3 ? ' · +20%' : ''), r.x + r.w / 2, r.y + r.h - 46, { align: 'c', color: PAL.lamp3 });
+  if (d.got) {
+    // efter vändningen flyger priset upp till överraden, sedan belöningsrutan
+    const got = d.got.g, k = (G.t - d.got.t0 - 0.5) / 0.6;
+    if (k > 0 && k < 1) { const ic = got.rare ? 'rare' : got.glue ? 'glue' : 'coin', sx = d.got.x, sy = d.got.y, hx = V.cx + 40, hy = V.top + 4; for (let j = 0; j < (got.coins ? 5 : 1); j++) { const kk = Math.max(0, Math.min(1, k * 1.3 - j * 0.08)); icon(c, ic, sx + (hx - sx) * kk * kk + j * 3, sy + (hy - sy) * kk * kk - Math.sin(kk * Math.PI) * 20); } }
+    if (k >= 1) { G.close(); G.show('reward', d.got.reward); }
+    return;
+  }
   if (ready) button(c, r.x + 20, r.y + r.h - 32, r.w - 40, 26, L(['Open today\'s gift', 'Öppna dagens gåva']), () => {
+    const before = S.coins, gi = S.gift.i % 7;
     const got = takeGift(); if (!got) return;
     play('gava'); G.st8('gava');
     const parts = [got.coins && `${got.coins + got.bonus} ` + L(['coins', 'mynt']), got.glue && L(['a tube of gold glue', 'en tub guldlim']), got.rare && L(['a rare spare part', 'en sällsynt reservdel'])].filter(Boolean);
-    G.close(); G.show('reward', { icon: got.rare ? 'rare' : got.glue ? 'glue' : 'coin', title: L(['Day {0}', 'Dag {0}'], got.day), body: parts.join(', ') + (got.bonus ? L([' (streak bonus +{0})', ' (svitbonus +{0})'], got.bonus) : '') + '.' });
+    const col = gi % 4, row = Math.floor(gi / 4), cwid = Math.floor((r.w - 12) / 4);
+    G.mdata = { got: { g: got, i: gi, t0: G.t, x: r.x + col * (cwid + 4) + (row ? cwid / 2 + 2 : 0) + cwid / 2 - 8, y: r.y + 26 + row * 58 + 16,
+      reward: { icon: got.rare ? 'rare' : got.glue ? 'glue' : 'coin', title: L(['Day {0}', 'Dag {0}'], got.day), body: parts.join(', ') + (got.bonus ? L([' (streak bonus +{0})', ' (svitbonus +{0})'], got.bonus) : '') + '.' } } };
+    G.coinFrom = before; G.coinDelay = 1.1;
   }, { kind: 'lamp', icon: 'gift' });
   else text(c, L(['Come back tomorrow for the next card.', 'Kom tillbaka i morgon för nästa kort.']), r.x + r.w / 2, r.y + r.h - 24, { align: 'c', color: PAL.ink3 });
 };
 M.streak = (c) => {
   const r = modal(c, 220, 170, L(['Your streak', 'Din svit']), G.close);
   icon(c, 'flame', r.x + r.w / 2 - 8, r.y + 2);
-  text(c, L(['{0} days in a row', '{0} dagar i rad'], streakNow()), r.x + r.w / 2, r.y + 22, { align: 'c', color: PAL.lamp3 });
+  text(c, streakNow() === 1 ? L(['1 day in a row', '1 dag i rad']) : L(['{0} days in a row', '{0} dagar i rad'], streakNow()), r.x + r.w / 2, r.y + 22, { align: 'c', color: PAL.lamp3 });
   para(c, L(['Mend at least one thing a day to keep the lamp lit. Miss a day and the lamp guard saves your streak once a week. From day 3 your daily gift gives 20 % more coins.', 'Laga minst en sak om dagen så hålls lampan tänd. Missar du en dag räddar lampvakten sviten en gång i veckan. Från dag 3 ger dagens gåva 20 % mer mynt.']), r.x + 2, r.y + 36, r.w - 4, { color: PAL.ink1 });
   text(c, freezeLeft() ? L(['Lamp guard: ready', 'Lampvakten: redo']) : L(['Lamp guard: used this week', 'Lampvakten: använd i veckan']), r.x + r.w / 2, r.y + r.h - 18, { align: 'c', color: freezeLeft() ? PAL.grn2 : PAL.ink4 });
 };
@@ -331,7 +392,7 @@ M.offer = (c) => {
   const left = offerLeft();
   if (left > 0) { const h = Math.floor(left / 3600e3), m = Math.floor((left % 3600e3) / 60e3); text(c, L(['Here for {0} h {1} min', 'Står kvar i {0} h {1} min'], h, m), r.x + r.w / 2, r.y + r.h - 82, { align: 'c', color: PAL.lamp3 }); }
   button(c, r.x + 16, r.y + r.h - 64, r.w - 32, 26, productName('startpaket') + ' · ' + priceText('startpaket'), () => { G.close(); doBuy('startpaket'); }, { kind: 'lamp', icon: 'crate' });
-  button(c, r.x + 50, r.y + r.h - 30, r.w - 100, 20, L(['Not now', 'Inte nu']), G.close, { kind: 'cream' });
+  button(c, r.x + 16, r.y + r.h - 32, r.w - 32, 24, L(['Not now', 'Inte nu']), () => { G.st8('startpaket_nej'); G.close(); }, { kind: 'cream' });
 };
 // verktyget som fattas: köp för mynt, eller Verktygslådan
 M.toolneed = (c, d) => {
@@ -340,19 +401,21 @@ M.toolneed = (c, d) => {
   rect(c, r.x + r.w / 2 - 14, r.y + 2, 28, 28, PAL.cream2); toolIcon(c, t, r.x + r.w / 2 - 8, r.y + 8);
   para(c, L(['{0} will come back when you have a {1}. Buy it for coins in the shop – or get the Toolbox and mend radios and teddy bears today.', '{0} kommer tillbaka när du har {1}. Köp den för mynt i butiken – eller ta Verktygslådan och laga radioapparater och nallar redan i dag.'], d.who, toolName(t).toLowerCase()), r.x + 2, r.y + 36, r.w - 4, { color: PAL.ink1, align: 'c' });
   const cost = TOOLS.find((q) => q.id === t).cost;
-  button(c, r.x + 10, r.y + r.h - 86, r.w - 20, 24, L(['To the shop · {0} coins', 'Till butiken · {0} mynt'], cost), () => { G.close(); G.go('shop', { mark: t }); }, { kind: 'brass', icon: 'coin' });
-  if (!owns('verktygslada') && (t === 'symaskin' || t === 'lodkolv')) button(c, r.x + 10, r.y + r.h - 58, r.w - 20, 24, productName('verktygslada') + ' · ' + priceText('verktygslada'), () => { G.close(); doBuy('verktygslada'); }, { kind: 'lamp', icon: 'toolbox' });
-  button(c, r.x + 50, r.y + r.h - 28, r.w - 100, 20, L(['Later', 'Senare']), G.close, { kind: 'cream' });
+  button(c, r.x + 10, r.y + r.h - 90, r.w - 20, 24, L(['To the shop · {0} coins', 'Till butiken · {0} mynt'], cost), () => { G.close(); G.go('shop', { mark: t, from: 'verktyg' }); }, { kind: 'brass', icon: 'coin' });
+  if (!owns('verktygslada') && (t === 'symaskin' || t === 'lodkolv')) button(c, r.x + 10, r.y + r.h - 61, r.w - 20, 24, productName('verktygslada') + ' · ' + priceText('verktygslada'), () => { G.close(); doBuy('verktygslada'); }, { kind: 'lamp', icon: 'toolbox' });
+  button(c, r.x + 10, r.y + r.h - 31, r.w - 20, 24, L(['Later', 'Senare']), G.close, { kind: 'cream' });
 };
 M.glue = (c) => {
   const r = modal(c, 220, 170, L(['Out of gold glue', 'Guldlimmet är slut']), G.close);
   icon(c, 'glue', r.x + r.w / 2 - 8, r.y + 2);
   para(c, L(['China is mended with gold glue. Buy a tube in the shop or get one from the daily gift.', 'Porslin lagas med guldlim. Köp en tub i butiken eller få en i dagens gåva.']), r.x + 2, r.y + 22, r.w - 4, { color: PAL.ink1, align: 'c' });
-  button(c, r.x + 20, r.y + r.h - 30, r.w - 40, 24, L(['To the shop', 'Till butiken']), () => { G.close(); G.go('shop'); }, { kind: 'lamp', icon: 'shop' });
+  button(c, r.x + 20, r.y + r.h - 30, r.w - 40, 24, L(['To the shop', 'Till butiken']), () => { G.close(); G.go('shop', { from: 'lim' }); }, { kind: 'lamp', icon: 'shop' });
 };
 // dagens slut: kvällsvy över gatan och morgondagens kö
 M.dayend = (c, d) => {
-  const r = modal(c, 236, 330, L(['Evening on Tinker Lane', 'Kväll på Tinker Lane']), null, 'crate');
+  const pitch = d.left > 0 && !owns('arbetsbank');
+  if (pitch && !d.seen) { d.seen = 1; G.st8('arbetsbank_kvall_visad'); }
+  const r = modal(c, 236, 330 + (pitch ? 44 : 0), L(['Evening on Tinker Lane', 'Kväll på Tinker Lane']), null, 'crate');
   rect(c, r.x, r.y, r.w, 112, PAL.rain0);
   rainfall(c, r.x, r.y, r.w, 112, G.t, 0.5);
   const sh = nextShop() || SHOPS[SHOPS.length - 1];
@@ -378,7 +441,13 @@ M.dayend = (c, d) => {
   });
   y += 52;
   if (S.queue?.length) para(c, L(['Someone is bringing a {0}.', 'Någon kommer med en {0}.'], L(ITEM_INFO[S.queue[0].item].name).toLowerCase()), r.x + 2, y, r.w - 4, { color: PAL.ink3, align: 'c' });
-  button(c, r.x + 10, r.y + r.h - 30, r.w - 20, 24, L(['Open the workshop tomorrow', 'Öppna verkstaden i morgon']), () => { G.close(); G.onNewDay?.(); }, { kind: 'lamp', icon: 'workshop' });
+  if (pitch) {
+    // kunderna som fick gå hem: där är Extra arbetsbänk lättast att förstå
+    const py = r.y + r.h - 74;
+    text(c, d.left === 1 ? L(['1 customer had to go home today.', '1 kund fick gå hem i dag.']) : L(['{0} customers had to go home today.', '{0} kunder fick gå hem i dag.'], d.left), r.x + r.w / 2, py, { align: 'c', color: PAL.red2 });
+    button(c, r.x + 10, py + 12, r.w - 20, 24, productName('arbetsbank') + L([' · +2 a day', ' · +2 om dagen']), () => { G.st8('arbetsbank_kvall'); G.close(); G.go('shop', { mark: 'arbetsbank', from: 'kvall' }); }, { kind: 'brass', icon: 'bench' });
+  }
+  button(c, r.x + 10, r.y + r.h - 30, r.w - 20, 24, L(['Open the workshop tomorrow', 'Öppna verkstaden i morgon']), () => { G.close(); G.morning = G.t; G.onNewDay?.(); }, { kind: 'lamp', icon: 'workshop' });
 };
 // spelets egen ruta före Apples fråga om notiser (efter första dagen)
 M.notis = (c) => {
@@ -386,8 +455,8 @@ M.notis = (c) => {
   person(c, 'elsa', r.x + 18, r.y + 46, { s: 9, t: G.t, mood: 'glad' });
   para(c, L(['What a first day! New customers come every day, and they will tell you what they bring. Shall I let you know when someone is waiting?', 'Vilken första dag! Nya kunder kommer varje dag, och de berättar vad de har med sig. Ska jag säga till när någon väntar?']), r.x + 38, r.y + 2, r.w - 40, { color: PAL.ink1 });
   para(c, L(['At most one reminder a day. Turn it off in More.', 'Högst en påminnelse om dagen. Stäng av under Mer.']), r.x + 2, r.y + 96, r.w - 4, { color: PAL.ink3, align: 'c' });
-  button(c, r.x, r.y + r.h - 54, r.w, 24, L(['Yes, remind me', 'Ja, påminn mig']), () => { G.close(); askOnce(); }, { kind: 'lamp', icon: 'bell' });
-  button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 20, L(['Not now', 'Inte nu']), () => { declineAsk(); G.close(); }, { kind: 'cream' });
+  button(c, r.x, r.y + r.h - 58, r.w, 24, L(['Yes, remind me', 'Ja, påminn mig']), () => { G.close(); askOnce(); }, { kind: 'lamp', icon: 'bell' });
+  button(c, r.x, r.y + r.h - 27, r.w, 24, L(['Not now', 'Inte nu']), () => { declineAsk(); G.close(); }, { kind: 'cream' });
 };
 // så spelar du (guiden: öppnas från Mer, och visas som tips första gången)
 export const GUIDE = [
@@ -457,7 +526,7 @@ M.friends = (c) => {
         } else if (fr.code.length < 6) fr.code += k;
       }, { kind: k === 'OK' ? (fr.code.length === 6 ? 'lamp' : 'dark') : 'cream' });
     });
-    button(c, r.x + 40, y + 40 + 4 * (kh + 4) + 2, r.w - 80, 20, L(['Cancel', 'Avbryt']), () => { fr.entering = false; fr.code = ''; }, { kind: 'wood' });
+    button(c, r.x, y + 40 + 4 * (kh + 4) + 2, r.w - 4, 24, L(['Cancel', 'Avbryt']), () => { fr.entering = false; fr.code = ''; }, { kind: 'wood' });
     return;
   }
   button(c, r.x, y, r.w, 22, L(['Add a friend with a code', 'Lägg till kompis med kod']), () => { fr.entering = true; fr.code = ''; }, { kind: 'green', icon: 'friends' });
@@ -522,49 +591,68 @@ M.more = (c) => {
   endScroll(c);
 };
 
-// ---------- tipsen första gången (guiden pekar på de riktiga knapparna) ----------
+// ---------- guiden första gången: 5 steg som pekar på de riktiga knapparna ----------
+// Grundregel 1c: resten av skärmen tonas ner, den utpekade knappen lyser och guiden går vidare först när spelaren
+// trycker på just den. Steg 1 (lagningen) förklarar bara och försvinner när första handgreppet är gjort.
+// Räknaren S.seen.guide: 0 Ta emot · 1 laga · 2 Lämna tillbaka · 3 Gatan · 4 Dagens gåva · 99 klar.
+// (Före 1.0.5 nådde den aldrig 3: steg 2 satte 2 och inget satte 3, så Gatan och gåvan visades aldrig.)
 export function drawTips(c) {
-  const g = S.seen.guide | 0;
+  let g = S.seen.guide | 0;
   if (g >= 99 || G.modal) { G.tipBlock = false; return; }
+  // första saken är tillbakalämnad → nästa steg är Gatan (rättningen av räknaren)
+  if (g === 2 && S.repaired >= 1 && W.phase !== 'done') { g = S.seen.guide = 3; persist(); G.st8('guide_3'); }
   let tip = null;
   const tabY = V.H - V.bot - 32, tw = V.cw / 4;
+  const lane = { x: Math.round(V.cx + tw + 2), y: tabY + 3, w: Math.round(tw) - 4, h: 26 };
+  const gift = { x: V.cx + V.cw - 26, y: V.top + 2, w: 20, h: 20 };
   if (G.screen === 'workshop') {
-    if (g === 0 && W.phase === 'talk' && W.btn) tip = { t: ['A customer! Tap «Take it» to put the broken thing on your bench.', 'En kund! Tryck «Ta emot» så hamnar den trasiga saken på din bänk.'], at: W.btn, step: 0 };
-    else if (g <= 1 && W.phase === 'fix' && !(repair()?.i > 0)) tip = { t: ['Read the label and follow it. A little hand shows the way if you wait.', 'Läs etiketten och gör som den säger. En liten hand visar vägen om du väntar.'], at: { x: V.cx + 20, y: V.top + 26 + 96 + 12, w: V.cw - 40, h: 16 }, step: 1 };
-    else if (g <= 2 && W.phase === 'done' && W.btn) tip = { t: ['Fixed! Hand it back to get paid. Each mended thing lights a window on the lane.', 'Lagad! Lämna tillbaka den och få betalt. Varje lagad sak tänder ett fönster på gatan.'], at: W.btn, step: 2 };
-    else if (g === 3 && W.phase === 'idle' && S.repaired >= 1) tip = { t: ['Coins renovate the shops on the lane. Tap Lane to have a look!', 'Mynten renoverar butikerna på gatan. Tryck på Gatan och ta en titt!'], at: { x: V.cx + tw, y: tabY + 3, w: tw, h: 26 }, step: 3, block: true };
-    else if (g === 4 && (W.phase === 'idle' || W.phase === 'enter')) tip = { t: ['Come back every day for a gift, a special order and new customers. Tap here to start mending!', 'Kom tillbaka varje dag för en gåva, en specialbeställning och nya kunder. Tryck här och fortsätt laga!'], at: { x: V.cx + V.cw - 28, y: V.top + 1, w: 24, h: 24 }, step: 4, below: true, block: true };
-  } else if (G.screen === 'lane' && g === 3) { S.seen.guide = 4; persist(); }
-  if (G.screen === 'lane' && g === 4) tip = { t: ['Come back every day for a gift, a special order and new customers.', 'Kom tillbaka varje dag för en gåva, en specialbeställning och nya kunder.'], at: { x: V.cx + V.cw - 28, y: V.top + 1, w: 24, h: 24 }, step: 4, below: true };
+    if (g === 0 && W.phase === 'talk' && W.btn) tip = { t: ['A customer! Tap «Take it» to put the broken thing on your bench.', 'En kund! Tryck «Ta emot» så hamnar den trasiga saken på din bänk.'], at: W.btn, step: 0, dim: true };
+    else if (g <= 1 && W.phase === 'fix' && !(repair()?.i > 0)) tip = { t: ['Read the label and do what it says. The little hand shows the way.', 'Läs etiketten och gör som den säger. Den lilla handen visar hur.'], at: { x: V.cx + 20, y: V.top + 26 + 96 + 12, w: V.cw - 40, h: 16 }, step: 1, below: true };
+    else if (g <= 2 && W.phase === 'done' && W.btn) tip = { t: ['Fixed! Hand it back to get paid. Each mended thing lights a window on the lane.', 'Lagad! Lämna tillbaka den och få betalt. Varje lagad sak tänder ett fönster på gatan.'], at: W.btn, step: 2, dim: true };
+    else if (g === 3 && W.phase === 'idle' && S.repaired >= 1) tip = { t: ['Coins renovate the shops on the lane. Tap Lane!', 'Mynten renoverar butikerna på gatan. Tryck på Gatan!'], at: lane, step: 3, block: true, dim: true };
+    else if (g === 4 && (W.phase === 'idle' || W.phase === 'enter')) tip = { t: ['A gift waits here every day. Tap the parcel!', 'Här väntar en gåva varje dag. Tryck på paketet!'], at: gift, step: 4, below: true, block: true, dim: true };
+  } else if (G.screen === 'lane' && g === 3) { S.seen.guide = 4; persist(); G.st8('guide_4'); G.tipT0 = G.t; }
+  // på gatan får spelaren titta i 3 sekunder innan gåvan visas
+  if (G.screen === 'lane' && g === 4 && G.t - (G.tipT0 || 0) > 3) tip = { t: ['A gift waits here every day. Tap the parcel!', 'Här väntar en gåva varje dag. Tryck på paketet!'], at: gift, step: 4, below: true, dim: true };
   G.tipBlock = !!tip?.block;
   if (!tip) return;
   if ((S.seen.guide | 0) < tip.step) { S.seen.guide = tip.step; persist(); }
-  const a = tip.at, msg = L(tip.t), w = Math.min(V.cw - 16, 200), lines = wrap(msg, w - 12), h = lines.length * LINE + 22;
+  const a = tip.at;
+  // resten av skärmen tonas ner, och tryck utanför knappen tas emot av slöjan
+  if (tip.dim) {
+    const D = 'rgba(34,22,18,0.6)', ax = Math.round(a.x - 3), ay = Math.round(a.y - 3), aw = Math.round(a.w + 6), ah = Math.round(a.h + 6);
+    rect(c, 0, 0, V.W, ay, D); rect(c, 0, ay + ah, V.W, V.H - ay - ah, D); rect(c, 0, ay, ax, ah, D); rect(c, ax + aw, ay, V.W - ax - aw, ah, D);
+    const sw = (x0, y0, w0, h0) => { if (w0 > 0 && h0 > 0) hit(x0, y0, w0, h0, () => {}, { quiet: true }); };
+    sw(0, 0, V.W, ay); sw(0, ay + ah, V.W, V.H - ay - ah); sw(0, ay, ax, ah); sw(ax + aw, ay, V.W - ax - aw, ah);
+    glow(c, a.x + a.w / 2, a.y + a.h / 2, Math.max(a.w, a.h) * 0.7, PAL.lamp0, 0.5 + 0.3 * Math.sin(G.t * 5));
+  }
+  const msg = L(tip.t), w = Math.min(V.cw - 16, 200), lines = wrap(msg, w - 12), h = lines.length * LINE + 34;
   const x = Math.max(V.cx + 4, Math.min(V.cx + V.cw - w - 4, a.x + a.w / 2 - w / 2));
   const y = tip.below ? a.y + a.h + 8 : a.y - h - 10;
-  // pil och ram runt knappen
+  // ram runt knappen
   const pulse = Math.sin(G.t * 6) > 0 ? 1 : 0;
-  rect(c, a.x - 2 - pulse, a.y - 2 - pulse, a.w + 4 + pulse * 2, 1, PAL.lamp0); rect(c, a.x - 2 - pulse, a.y + a.h + 1 + pulse, a.w + 4 + pulse * 2, 1, PAL.lamp0);
-  rect(c, a.x - 2 - pulse, a.y - 2 - pulse, 1, a.h + 4 + pulse * 2, PAL.lamp0); rect(c, a.x + a.w + 1 + pulse, a.y - 2 - pulse, 1, a.h + 4 + pulse * 2, PAL.lamp0);
+  for (let k = 0; k < 2; k++) { const o = 2 + pulse + k; rect(c, a.x - o, a.y - o, a.w + o * 2, 1, PAL.lamp0); rect(c, a.x - o, a.y + a.h + o - 1, a.w + o * 2, 1, PAL.lamp0); rect(c, a.x - o, a.y - o, 1, a.h + o * 2, PAL.lamp0); rect(c, a.x + a.w + o - 1, a.y - o, 1, a.h + o * 2, PAL.lamp0); }
   panel(c, x, y, w, h, 'brass');
+  hit(x, y, w, h, () => {}, { quiet: true });
   lines.forEach((l, i) => text(c, l, x + 6, y + 5 + i * LINE, { color: PAL.ink0 }));
   const ax = Math.round(a.x + a.w / 2);
   if (tip.below) for (let i = 0; i < 5; i++) rect(c, ax - i, y - 5 + i, i * 2 + 1, 1, PAL.brass4); else for (let i = 0; i < 5; i++) rect(c, ax - 4 + i, y + h + i, 9 - i * 2, 1, PAL.brass4);
-  // «Hoppa över guiden» och «nästa» (för tipsen som bara berättar)
-  const sx = x + w - 62, sy = y + h - 13;
-  text(c, L(['Skip guide', 'Hoppa över']), sx + 56, sy + 2, { align: 'r', color: PAL.brass4 });
-  hit(sx - 4, sy - 4, 66, 16, () => { S.seen.guide = 99; persist(); G.st8('guide_hoppad'); });
-  if (tip.step === 4) hit(x, y, w - 66, h, () => { S.seen.guide = 99; persist(); G.st8('guide_klar'); });
-  if (tip.step === 3) hit(x, y, w - 66, h, () => { S.seen.guide = 4; persist(); });
+  // steg x av 5 och «Hoppa över» som en riktig knapp
+  text(c, L(['Step {0} of 5', 'Steg {0} av 5'], tip.step + 1), x + 6, y + h - 14, { color: PAL.brass4 });
+  const sl = L(['Skip guide', 'Hoppa över']), sbw = textW(sl) + 14;
+  button(c, x + w - sbw - 4, y + h - 19, sbw, 16, sl, () => { S.seen.guide = 99; persist(); G.st8('guide_hoppad'); G.tipBlock = false; }, { kind: 'cream', noRivets: true });
 }
 
 export function drawScreen(c, dt) {
+  if (G.renov && G.screen !== 'lane') { const r0 = G.renov.sh; G.renov = null; G.onRenovated?.(r0); }
   if (G.screen === 'lane') drawLane(c, dt);
   else if (G.screen === 'shop') drawShop(c);
   else if (G.screen === 'more') drawMore(c);
   else drawWorkshop(c, dt);
   drawHud(c);
   drawTabs(c);
+  // morgonen: kvällens blå slöja tonar bort och lampan tänds
+  if (G.morning != null) { const k = (G.t - G.morning) / 1.6; if (k >= 1) G.morning = null; else { rect(c, 0, 0, V.W, V.H, `rgba(22,30,58,${(0.72 * (1 - k)).toFixed(3)})`); glow(c, V.cx + V.cw / 2, V.top + 26 + 22, 30 + 60 * k, PAL.lamp0, 1.4 * k); } }
   drawTips(c);
 }
 void px; void disc; void ellipse; void dot; void capacity; void PRODUCTS; void ITEM_INFO;

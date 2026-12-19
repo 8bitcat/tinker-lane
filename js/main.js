@@ -37,6 +37,8 @@ G.onPaid = (cust, res) => {
   G.st8(S.repaired === 1 ? 'intro_klar' : 'lagning_klar');
   if (S.repaired === 1) G.st8('forsta_vinst');
   if (res.rare) G.show('reward', { icon: 'rare', title: L(['Special order done!', 'Specialbeställningen klar!']), body: L(['{0} gives you a rare spare part. Rare parts open the bigger shops on the lane.', '{0} ger dig en sällsynt reservdel. Sällsynta delar öppnar de större butikerna på gatan.'], L(PEOPLE[cust.p].name)) });
+  // sviten förklaras första gången lågan tänds en andra dag (rapporten m16)
+  if (!st.milestone && !S.seen.streakInfo && S.days.length >= 2 && st.n >= 1) { S.seen.streakInfo = 1; persist(); G.show('streak', { first: true }); G.st8('svit_forklarad'); }
   if (st.milestone) { play('streak'); G.show('reward', { icon: 'flame', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The workshop lamp burns bright. Keep it lit!', 'Verkstadslampan lyser klart. Håll den tänd!']) }); }
   if (res.story && (S.visits[cust.p] | 0) === 3) happyMoment('berattelse', S.days.length);
   vanner.rapportera({ dag: new Date().toISOString().slice(0, 10), stjarnor: S.served, tips: 0, ledtradar: S.repaired, streak: st.n, rang: S.shopIdx });
@@ -51,7 +53,7 @@ G.onNeedTool = (cust, miss) => {
 };
 // stäng dagen: kvällsvyn, och efter den erbjudanden och frågor
 G.onCloseDay = () => {
-  const d = { day: S.day, served: S.served, earned: W.earned };
+  const d = { day: S.day, served: S.served, earned: W.earned, left: (S.queue || []).length };
   closeDay();
   W.earned = 0;
   G.st8('dag_' + Math.min(d.day, 14));
@@ -59,7 +61,7 @@ G.onCloseDay = () => {
   // notisfrågan efter första dagen (spelets egen ruta först, sedan Apples)
   if (d.day === 1 && canAsk()) G.show('notis');
   // Startpaketet från tredje sessionen, som en låda på disken i 72 timmar
-  else if (S.sessions >= 3 && !owns('startpaket') && !S.offer) { S.offer = Date.now(); persist(); G.show('offer'); G.st8('startpaket_visad'); }
+  else if ((S.sessions >= 3 || d.day >= 2) && !owns('startpaket') && !S.offer) { S.offer = Date.now(); persist(); G.show('offer'); G.st8('startpaket_visad'); }
 };
 G.onNewDay = () => { ensureQueue(); music('verkstad'); };
 G.onRenovated = (sh) => {
@@ -69,7 +71,11 @@ G.onRenovated = (sh) => {
 G.onBought = (k) => {
   G.show('reward', { icon: k === 'verktygslada' ? 'toolbox' : k === 'arbetsbank' ? 'bench' : 'crate', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) + (k === 'arbetsbank' ? ' ' + L(['You can now help {0} customers a day.', 'Nu hinner du med {0} kunder om dagen.'], capacity()) : '') });
 };
-G.onScreen = (s) => { music(s === 'lane' ? 'gatan' : 'verkstad'); };
+G.onScreen = (s) => {
+  music(s === 'lane' ? 'gatan' : 'verkstad');
+  // mätningen: varifrån butiken öppnas (flik, verktyg, skylt, kvall, lim)
+  if (s === 'shop') { G.st8('butik_oppnad'); G.st8('butik_fran_' + (G.data?.from || 'annat')); }
+};
 
 // ---------- start ----------
 let ready = false;
