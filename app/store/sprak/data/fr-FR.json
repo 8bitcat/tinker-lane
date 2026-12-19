@@ -1,0 +1,75 @@
+{
+  "gc": {
+    "tinkerlane.ach.first_fix": [
+      "Première réparation",
+      "Répare ton tout premier objet."
+    ],
+    "tinkerlane.ach.fix_25": [
+      "Doigts de fée",
+      "Répare 25 objets."
+    ],
+    "tinkerlane.ach.fix_100": [
+      "Maître réparateur",
+      "Répare 100 objets."
+    ],
+    "tinkerlane.ach.fix_250": [
+      "Légende de la ruelle",
+      "Répare 250 objets."
+    ],
+    "tinkerlane.ach.bakery": [
+      "Tout chaud sorti du four",
+      "Rénove la boulangerie."
+    ],
+    "tinkerlane.ach.lighthouse": [
+      "La lumière revient",
+      "Rénove le phare au bout de la ruelle."
+    ],
+    "tinkerlane.ach.harbour_all": [
+      "Lumières du port",
+      "Ouvre toutes les boutiques du port."
+    ],
+    "tinkerlane.ach.station": [
+      "En voiture !",
+      "Rénove la gare."
+    ],
+    "tinkerlane.ach.station_all": [
+      "Grande inauguration",
+      "Ouvre toutes les boutiques de la gare, jusqu'au Grand Hôtel."
+    ],
+    "tinkerlane.ach.stars_10": [
+      "Atelier trois étoiles",
+      "Obtiens trois étoiles sur dix objets différents."
+    ],
+    "tinkerlane.ach.coll_1": [
+      "Collectionneur",
+      "Complète une collection dans le livre des objets réparés."
+    ],
+    "tinkerlane.ach.coll_all": [
+      "Étagère pleine",
+      "Complète toutes les collections."
+    ],
+    "tinkerlane.ach.streak_7": [
+      "Gardien de la lampe",
+      "Garde la lampe de l'atelier allumée sept jours d'affilée."
+    ],
+    "tinkerlane.ach.decor_5": [
+      "Un atelier douillet",
+      "Décore l'atelier avec cinq objets."
+    ],
+    "tinkerlane.lb.mended": [
+      "Objets réparés",
+      " objets",
+      " objet"
+    ],
+    "tinkerlane.lb.shops": [
+      "Boutiques rénovées",
+      " boutiques",
+      " boutique"
+    ],
+    "tinkerlane.lb.stars": [
+      "Étoiles dans le livre",
+      " étoiles",
+      " étoile"
+    ]
+  }
+}

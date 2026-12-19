@@ -17,6 +17,7 @@ import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
 import { drawWorkshop, W, pstar, trophyIcon } from './workshop.js';
+import { GC } from './gamecenter.js';
 
 const openUrl = (u) => { try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) B.open({ url: u }); else window.open(u, '_blank'); } catch { window.open(u, '_blank'); } };
 export const toolName = (id) => L(TOOLS.find((t) => t.id === id)?.name || ['?', '?']);
@@ -287,7 +288,7 @@ export function drawShop(c) {
   const mark = G.data?.mark, pitch = G.data?.pitch;
   const tools = TOOLS.filter((t) => t.cost);
   const rowH = 48, pitchH = pitch ? 30 : 0;
-  const contentH = pitchH + 18 + tools.length * rowH + rowH + 26 + 22 + DECOR.length * rowH + ORDER.length * 72 + 70;
+  const contentH = pitchH + 18 + tools.length * rowH + rowH + 26 + 22 + DECOR.length * rowH + ORDER.length * 90 + 70;
   const off = scroll(c, 'shop', 0, top, V.W, bot - top, contentH);
   let y = top + 4 - off;
   if (pitch) { panel(c, x, y, w, 26, 'brass'); para(c, pitch, x + 8, y + 5, w - 16, { color: PAL.ink0 }); y += pitchH; }
@@ -334,7 +335,7 @@ export function drawShop(c) {
   for (const k of ORDER) {
     if (!available(k) && !owns(k)) continue;
     const own = owns(k), hl = mark === k;
-    const big = k === 'verktygslada' || k === 'allt', h = big ? 72 : 62;
+    const big = k === 'verktygslada' || k === 'allt', rader = wrap(productAbout(k), w - 116).length, h = Math.max(big ? 72 : 62, 34 + rader * 9);   // långa språk får högre ruta
     panel(c, x, y, w, h - 4, big ? 'brass' : 'crate');
     label(c, x + 4, y + 4, w - 86, h - 12);
     icon(c, PRODUCTS[k].icon, x + 8, y + 8);
@@ -400,15 +401,16 @@ export function drawMore(c) {
   const top = V.top + 26, bot = V.H - V.bot - 33, x = V.cx + 6, w = V.cw - 12;
   rect(c, 0, top, V.W, bot - top, PAL.wood3);
   for (let yy = top; yy < bot; yy += 10) rect(c, 0, yy, V.W, 1, PAL.wood4);
-  const contentH = 500;
+  const contentH = 500 + (GC.available() ? 29 : 0);
   const off = scroll(c, 'more', 0, top, V.W, bot - top, contentH);
   let y = top + 6 - off;
   const b = (lab, ic, fn, kind = 'cream', o = {}) => { button(c, x, y, w, 24, lab, fn, { kind, icon: ic, ...o }); y += 29; };
   b(L(['Friends', 'Vänner']), 'friends', () => G.show('friends'), 'brass');
   b(L(['Thank-you cards ({0})', 'Tack-kort ({0})'], S.cards.length), 'card', () => G.show('cards'), 'brass');
-  b(L(['Mended things ({0}/{1})', 'Lagade saker ({0}/{1})'], Object.keys(S.best || {}).length, Object.keys(ITEM_INFO).length), 'star', () => { G.show('book'); G.st8('bok_oppnad'); }, 'brass');
+  b(L(['Mended things ({0}/{1})', 'Lagade saker ({0}/{1})'], Object.keys(ITEM_INFO).filter((k) => S.mended?.[k] || S.best?.[k]).length, Object.keys(ITEM_INFO).length), 'star', () => { G.show('book'); G.st8('bok_oppnad'); }, 'brass');
   b(L(['Daily gift', 'Dagens gåva']), 'gift', () => G.show('gift'), 'brass', { dot: giftReady() });
   b(L(['Wishes this week ({0}/3)', 'Veckans önskemål ({0}/3)'], wishesDone()), 'star', () => { G.show('wishes'); G.st8('onskan_oppnad'); }, 'brass');
+  if (GC.available()) b('Game Center', 'star', () => { GC.show(); G.st8('gc_oppnad'); }, 'brass');
   b(L(['How to play', 'Så spelar du']), 'info', () => { G.guideStep = 0; G.show('guide'); }, 'lamp');
   b(L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'more', () => { G.show('more'); G.st8('fler_spel'); }, 'green');
   panel(c, x, y, w, ROW * 4 + 6, 'paper'); y += 3;

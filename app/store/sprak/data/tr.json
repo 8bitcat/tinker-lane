@@ -1,0 +1,75 @@
+{
+  "gc": {
+    "tinkerlane.ach.first_fix": [
+      "İlk Tamir",
+      "İlk eşyanı tamir et."
+    ],
+    "tinkerlane.ach.fix_25": [
+      "Becerikli Eller",
+      "25 eşya tamir et."
+    ],
+    "tinkerlane.ach.fix_100": [
+      "Usta Tamirci",
+      "100 eşya tamir et."
+    ],
+    "tinkerlane.ach.fix_250": [
+      "Sokağın Efsanesi",
+      "250 eşya tamir et."
+    ],
+    "tinkerlane.ach.bakery": [
+      "Taze Ekmek",
+      "Fırını yenile."
+    ],
+    "tinkerlane.ach.lighthouse": [
+      "Işık Geri Döndü",
+      "Sokağın sonundaki deniz fenerini yenile."
+    ],
+    "tinkerlane.ach.harbour_all": [
+      "Liman Işıkları",
+      "Limandaki tüm dükkânları aç."
+    ],
+    "tinkerlane.ach.station": [
+      "Herkes Trene",
+      "İstasyon Binası'nı yenile."
+    ],
+    "tinkerlane.ach.station_all": [
+      "Büyük Açılış",
+      "İstasyondaki tüm dükkânları Grand Otel'e kadar aç."
+    ],
+    "tinkerlane.ach.stars_10": [
+      "Üç Yıldızlı Atölye",
+      "On farklı eşyada üç yıldız al."
+    ],
+    "tinkerlane.ach.coll_1": [
+      "Koleksiyoncu",
+      "Tamir edilen eşyalar kitabında bir koleksiyonu tamamla."
+    ],
+    "tinkerlane.ach.coll_all": [
+      "Dolu Raf",
+      "Tüm koleksiyonları tamamla."
+    ],
+    "tinkerlane.ach.streak_7": [
+      "Lamba Bekçisi",
+      "Atölye lambasını yedi gün üst üste yanık tut."
+    ],
+    "tinkerlane.ach.decor_5": [
+      "Atölyem Yuvam",
+      "Atölyeyi beş eşyayla döşe."
+    ],
+    "tinkerlane.lb.mended": [
+      "Tamir Edilen Eşyalar",
+      " eşya",
+      " eşya"
+    ],
+    "tinkerlane.lb.shops": [
+      "Yenilenen Dükkânlar",
+      " dükkân",
+      " dükkân"
+    ],
+    "tinkerlane.lb.stars": [
+      "Kitaptaki Yıldızlar",
+      " yıldız",
+      " yıldız"
+    ]
+  }
+}

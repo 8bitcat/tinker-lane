@@ -56,9 +56,11 @@ function lasTexter(fil) {
   };
 }
 const SPRAK = { 'en-US': lasTexter('appstore-en.md'), sv: lasTexter('appstore.md') };
+// 1.3: 13 språk till, översatta sidor i app/store/sprak/<locale>.md (samma rubriker som appstore-en.md)
+for (const f of fs.readdirSync(path.join(APP, 'store', 'sprak')).filter((f) => f.endsWith('.md')).sort()) SPRAK[f.slice(0, -3)] = lasTexter(path.join('store', 'sprak', f));
 for (const T of Object.values(SPRAK)) { T.support ||= SPRAK['en-US'].support; T.marknad ||= SPRAK['en-US'].marknad; }
 // spelets språk per App Store-språk: skärmbilderna i app/store/skarmbilder/<en|sv>/
-const SPELSPRAK = { sv: 'sv', 'en-US': 'en' };
+const SPELSPRAK = { sv: 'sv', 'en-US': 'en', da: 'da', 'de-DE': 'de', 'es-ES': 'es', fi: 'fi', 'fr-FR': 'fr', it: 'it', no: 'nb', 'nl-NL': 'nl', pl: 'pl', 'pt-BR': 'pt', cs: 'cs', tr: 'tr', id: 'id' };
 const TEXT = { integritet: 'https://8bitcat.github.io/tinker-lane/privacy.html', copyright: SPRAK['en-US'].copyright || '2026 8bitcat', noter: SPRAK['en-US'].noter };
 const granser = [['namn', 30], ['undertitel', 30], ['promo', 170], ['beskrivning', 4000], ['nyckelord', 100], ['noter', 4000], ['nytt', 4000]];
 for (const [loc, T] of Object.entries(SPRAK)) for (const [k, max] of granser) if (T[k] && T[k].length > max) throw new Error(`${loc} ${k} är ${T[k].length} tecken (högst ${max})`);

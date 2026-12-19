@@ -1,0 +1,75 @@
+{
+  "gc": {
+    "tinkerlane.ach.first_fix": [
+      "Første reparasjon",
+      "Reparer din aller første ting."
+    ],
+    "tinkerlane.ach.fix_25": [
+      "Flinke hender",
+      "Reparer 25 ting."
+    ],
+    "tinkerlane.ach.fix_100": [
+      "Mesterreparatøren",
+      "Reparer 100 ting."
+    ],
+    "tinkerlane.ach.fix_250": [
+      "Gatas legende",
+      "Reparer 250 ting."
+    ],
+    "tinkerlane.ach.bakery": [
+      "Nybakt",
+      "Pus opp bakeriet."
+    ],
+    "tinkerlane.ach.lighthouse": [
+      "Lyset er tilbake",
+      "Pus opp fyret ytterst i gata."
+    ],
+    "tinkerlane.ach.harbour_all": [
+      "Havnelys",
+      "Åpne alle butikkene på havna."
+    ],
+    "tinkerlane.ach.station": [
+      "Alle om bord",
+      "Pus opp Stasjonshuset."
+    ],
+    "tinkerlane.ach.station_all": [
+      "Stor åpning",
+      "Åpne alle butikkene ved Stasjonen, helt frem til Grand Hotell."
+    ],
+    "tinkerlane.ach.stars_10": [
+      "Trestjerners verksted",
+      "Få tre stjerner på ti forskjellige ting."
+    ],
+    "tinkerlane.ach.coll_1": [
+      "Samleren",
+      "Fullfør en samling i boka med reparerte ting."
+    ],
+    "tinkerlane.ach.coll_all": [
+      "Full hylle",
+      "Fullfør alle samlingene."
+    ],
+    "tinkerlane.ach.streak_7": [
+      "Lampevokteren",
+      "Hold verkstedlampa tent sju dager på rad."
+    ],
+    "tinkerlane.ach.decor_5": [
+      "Hjemme i verkstedet",
+      "Innred verkstedet med fem ting."
+    ],
+    "tinkerlane.lb.mended": [
+      "Reparerte ting",
+      " ting",
+      " ting"
+    ],
+    "tinkerlane.lb.shops": [
+      "Oppussede butikker",
+      " butikker",
+      " butikk"
+    ],
+    "tinkerlane.lb.stars": [
+      "Stjerner i boka",
+      " stjerner",
+      " stjerne"
+    ]
+  }
+}

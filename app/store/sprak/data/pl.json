@@ -1,0 +1,75 @@
+{
+  "gc": {
+    "tinkerlane.ach.first_fix": [
+      "Pierwsza naprawa",
+      "Napraw swoją pierwszą rzecz."
+    ],
+    "tinkerlane.ach.fix_25": [
+      "Złote rączki",
+      "Napraw 25 rzeczy."
+    ],
+    "tinkerlane.ach.fix_100": [
+      "Mistrz naprawy",
+      "Napraw 100 rzeczy."
+    ],
+    "tinkerlane.ach.fix_250": [
+      "Legenda uliczki",
+      "Napraw 250 rzeczy."
+    ],
+    "tinkerlane.ach.bakery": [
+      "Prosto z pieca",
+      "Odnów piekarnię."
+    ],
+    "tinkerlane.ach.lighthouse": [
+      "Światło wraca",
+      "Odnów latarnię morską na końcu uliczki."
+    ],
+    "tinkerlane.ach.harbour_all": [
+      "Światła portu",
+      "Otwórz wszystkie sklepy w porcie."
+    ],
+    "tinkerlane.ach.station": [
+      "Wsiadać, proszę!",
+      "Odnów dworzec."
+    ],
+    "tinkerlane.ach.station_all": [
+      "Wielkie otwarcie",
+      "Otwórz wszystkie sklepy przy stacji, aż do Grand Hotelu."
+    ],
+    "tinkerlane.ach.stars_10": [
+      "Warsztat trzech gwiazdek",
+      "Zdobądź trzy gwiazdki za dziesięć różnych rzeczy."
+    ],
+    "tinkerlane.ach.coll_1": [
+      "Kolekcjoner",
+      "Ukończ kolekcję w książce naprawionych rzeczy."
+    ],
+    "tinkerlane.ach.coll_all": [
+      "Pełna półka",
+      "Ukończ wszystkie kolekcje."
+    ],
+    "tinkerlane.ach.streak_7": [
+      "Strażnik lampy",
+      "Niech lampa w warsztacie świeci siedem dni z rzędu."
+    ],
+    "tinkerlane.ach.decor_5": [
+      "Domowy warsztat",
+      "Urządź warsztat pięcioma rzeczami."
+    ],
+    "tinkerlane.lb.mended": [
+      "Naprawione rzeczy",
+      " rzeczy",
+      " rzecz"
+    ],
+    "tinkerlane.lb.shops": [
+      "Odnowione sklepy",
+      " sklepów",
+      " sklep"
+    ],
+    "tinkerlane.lb.stars": [
+      "Gwiazdki w książce",
+      " gwiazdek",
+      " gwiazdka"
+    ]
+  }
+}

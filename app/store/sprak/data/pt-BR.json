@@ -1,0 +1,75 @@
+{
+  "gc": {
+    "tinkerlane.ach.first_fix": [
+      "Primeiro conserto",
+      "Conserte o seu primeiro objeto."
+    ],
+    "tinkerlane.ach.fix_25": [
+      "Mãos habilidosas",
+      "Conserte 25 objetos."
+    ],
+    "tinkerlane.ach.fix_100": [
+      "Mestre do conserto",
+      "Conserte 100 objetos."
+    ],
+    "tinkerlane.ach.fix_250": [
+      "Lenda da rua",
+      "Conserte 250 objetos."
+    ],
+    "tinkerlane.ach.bakery": [
+      "Pão quentinho",
+      "Reforme a padaria."
+    ],
+    "tinkerlane.ach.lighthouse": [
+      "A luz voltou",
+      "Reforme o farol no fim da rua."
+    ],
+    "tinkerlane.ach.harbour_all": [
+      "Luzes do porto",
+      "Abra todas as lojas do porto."
+    ],
+    "tinkerlane.ach.station": [
+      "Todos a bordo",
+      "Reforme a estação."
+    ],
+    "tinkerlane.ach.station_all": [
+      "Grande inauguração",
+      "Abra todas as lojas da estação, até o Grande Hotel."
+    ],
+    "tinkerlane.ach.stars_10": [
+      "Oficina três estrelas",
+      "Ganhe três estrelas em dez objetos diferentes."
+    ],
+    "tinkerlane.ach.coll_1": [
+      "Colecionador",
+      "Complete uma coleção no livro de objetos consertados."
+    ],
+    "tinkerlane.ach.coll_all": [
+      "Estante cheia",
+      "Complete todas as coleções."
+    ],
+    "tinkerlane.ach.streak_7": [
+      "Guardião da lâmpada",
+      "Mantenha a lâmpada da oficina acesa por sete dias seguidos."
+    ],
+    "tinkerlane.ach.decor_5": [
+      "Lar, doce oficina",
+      "Decore a oficina com cinco objetos."
+    ],
+    "tinkerlane.lb.mended": [
+      "Objetos consertados",
+      " objetos",
+      " objeto"
+    ],
+    "tinkerlane.lb.shops": [
+      "Lojas reformadas",
+      " lojas",
+      " loja"
+    ],
+    "tinkerlane.lb.stars": [
+      "Estrelas no livro",
+      " estrelas",
+      " estrela"
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "gc": {
+    "tinkerlane.ach.first_fix": [
+      "Eerste reparatie",
+      "Repareer je allereerste ding."
+    ],
+    "tinkerlane.ach.fix_25": [
+      "Handige handjes",
+      "Repareer 25 dingen."
+    ],
+    "tinkerlane.ach.fix_100": [
+      "Meesterhersteller",
+      "Repareer 100 dingen."
+    ],
+    "tinkerlane.ach.fix_250": [
+      "Legende van de straat",
+      "Repareer 250 dingen."
+    ],
+    "tinkerlane.ach.bakery": [
+      "Vers gebakken",
+      "Knap de bakkerij op."
+    ],
+    "tinkerlane.ach.lighthouse": [
+      "Het licht is terug",
+      "Knap de vuurtoren aan het eind van de straat op."
+    ],
+    "tinkerlane.ach.harbour_all": [
+      "Havenlichtjes",
+      "Open alle winkels in de haven."
+    ],
+    "tinkerlane.ach.station": [
+      "Instappen!",
+      "Knap het stationsgebouw op."
+    ],
+    "tinkerlane.ach.station_all": [
+      "Grote opening",
+      "Open alle winkels bij het station, helemaal tot aan het Grand Hotel."
+    ],
+    "tinkerlane.ach.stars_10": [
+      "Driesterrenwerkplaats",
+      "Haal drie sterren op tien verschillende dingen."
+    ],
+    "tinkerlane.ach.coll_1": [
+      "Verzamelaar",
+      "Maak een verzameling af in het boek met gerepareerde dingen."
+    ],
+    "tinkerlane.ach.coll_all": [
+      "Volle plank",
+      "Maak alle verzamelingen af."
+    ],
+    "tinkerlane.ach.streak_7": [
+      "Lampenhoeder",
+      "Houd de werkplaatslamp zeven dagen op rij aan."
+    ],
+    "tinkerlane.ach.decor_5": [
+      "Thuis in de werkplaats",
+      "Richt de werkplaats in met vijf dingen."
+    ],
+    "tinkerlane.lb.mended": [
+      "Gerepareerde dingen",
+      " dingen",
+      " ding"
+    ],
+    "tinkerlane.lb.shops": [
+      "Opgeknapte winkels",
+      " winkels",
+      " winkel"
+    ],
+    "tinkerlane.lb.stars": [
+      "Sterren in het boek",
+      " sterren",
+      " ster"
+    ]
+  }
+}

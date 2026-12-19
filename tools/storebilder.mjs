@@ -8,6 +8,19 @@
 const RUBRIK = {
   en: ['Mend with your fingers', 'Every thing has a story', 'Light up the whole lane', 'Gold seams for broken china', 'Hear it play again', 'Make the workshop yours'],
   sv: ['Laga med fingrarna', 'Varje sak har en berättelse', 'Tänd hela gatan', 'Guldfogar i trasigt porslin', 'Hör den spela igen', 'Gör verkstaden till din'],
+  da: ['Reparér med fingrene', 'Alle ting har en historie', 'Tænd lys i hele gaden', 'Guldfuger i knust porcelæn', 'Hør den spille igen', 'Gør værkstedet til dit'],
+  de: ['Reparieren mit den Fingern', 'Jedes Ding hat eine Geschichte', 'Erwecke die ganze Gasse', 'Goldnähte für Porzellan', 'Hör sie wieder spielen', 'Deine eigene Werkstatt'],
+  es: ['Repara con los dedos', 'Cada cosa tiene su historia', 'Ilumina toda la calle', 'Vetas de oro en la porcelana', 'Escúchala sonar otra vez', 'Haz tuyo el taller'],
+  fi: ['Korjaa sormillasi', 'Jokaisella esineellä on tarina', 'Valaise koko katu', 'Kultasaumat posliiniin', 'Kuule se taas soivan', 'Tee pajasta omasi'],
+  fr: ['Répare du bout des doigts', 'Chaque objet a son histoire', 'Rallume toute la ruelle', 'Des joints d’or sur la porcelaine', 'Écoute-la rejouer', 'Un atelier à ton image'],
+  it: ['Ripara con le dita', 'Ogni oggetto ha una storia', 'Illumina tutta la via', 'Venature d’oro sulla porcellana', 'Riascoltala suonare', 'Fai tuo il laboratorio'],
+  nb: ['Reparer med fingrene', 'Alle ting har en historie', 'Tenn lys i hele gaten', 'Gullfuger i knust porselen', 'Hør den spille igjen', 'Gjør verkstedet til ditt'],
+  nl: ['Repareer met je vingers', 'Elk ding heeft een verhaal', 'Verlicht de hele steeg', 'Gouden naden in porselein', 'Hoor het weer spelen', 'Maak de werkplaats van jou'],
+  pl: ['Naprawiaj palcami', 'Każda rzecz ma historię', 'Rozświetl całą uliczkę', 'Złote spoiny w porcelanie', 'Usłysz, jak znów gra', 'Urządź swój warsztat'],
+  pt: ['Conserte com os dedos', 'Cada coisa tem uma história', 'Ilumine a rua inteira', 'Emendas de ouro na porcelana', 'Ouça tocar de novo', 'Deixe a oficina do seu jeito'],
+  cs: ['Opravuj prsty', 'Každá věc má svůj příběh', 'Rozsviť celou uličku', 'Zlaté spoje v porcelánu', 'Slyš ho znovu hrát', 'Zařiď si dílnu po svém'],
+  tr: ['Parmaklarınla tamir et', 'Her eşyanın bir hikâyesi var', 'Bütün sokağı aydınlat', 'Kırık porselene altın', 'Yeniden çaldığını duy', 'Atölyeni kendin döşe'],
+  id: ['Perbaiki dengan jarimu', 'Setiap benda punya cerita', 'Terangi seluruh gang', 'Sambungan emas di porselen', 'Dengar ia berbunyi lagi', 'Jadikan bengkel milikmu'],
 };
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -33,17 +46,17 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await pg.addInitScript(() => {
     const d = new Date(), idag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const cards = [['elsa', 0], ['otto', 0], ['holm', 0], ['elsa', 1], ['berg', 0], ['otto', 1], ['lina', 0], ['holm', 1], ['berg', 1], ['maja', 0]].map(([p, v]) => ({ p, v }));
-    localStorage.setItem('tinkerlane.save', JSON.stringify({ v: 1, day: 9, coins: 412, glue: 2, rare: 2, tools: { mejsel: 1, tang: 1, olja: 1, duk: 1, hammare: 1, stamgaffel: 1, guldlim: 1 }, repaired: 27, shopIdx: 3, shopProg: 6, open: { bageri: 1, bokhandel: 1, blommor: 1 }, visits: { elsa: 2, otto: 2, holm: 2, berg: 2, lina: 1, maja: 1 }, cards, queue: [], served: 1, waiting: [], special: idag, gift: { i: 3, last: idag }, streak: { n: 6, last: idag, best: 6, freeze: '' }, days: [idag], sessions: 7, lastSeen: Date.now(), nick: 'Brassy Wren', seen: { guide: 99 }, offer: 1, lit: 27 }));
+    localStorage.setItem('tinkerlane.save', JSON.stringify({ v: 1, day: 9, coins: 412, glue: 2, rare: 2, tools: { mejsel: 1, tang: 1, olja: 1, duk: 1, hammare: 1, stamgaffel: 1, guldlim: 1 }, repaired: 27, shopIdx: 3, shopProg: 6, open: { bageri: 1, bokhandel: 1, blommor: 1 }, visits: { elsa: 2, otto: 2, holm: 2, berg: 2, lina: 1, maja: 1 }, cards, queue: [], served: 1, waiting: [], special: idag, gift: { i: 3, last: idag }, streak: { n: 6, last: idag, best: 6, freeze: '' }, days: [idag], sessions: 7, lastSeen: Date.now(), nick: 'Brassy Wren', seen: { guide: 99, nytt13: 1, nyttGata: 2, nyttButik: 1 }, offer: 1, lit: 27 }));
   });
-  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&dag=2026-11-20${enh.startsWith('iphone') || IAP ? '&notch' : ''}`);
+  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&dag=2026-11-20${enh.startsWith('iphone') || IAP ? '&notch' : ''}${IAP ? '&testkop=1' : ''}`);
   await pg.waitForFunction(() => window.__tl?.ready, null, { timeout: 20000 });
   await pg.waitForTimeout(600);
   const ev = (f, a) => pg.evaluate(f, a);
   const mapp = IAP ? path.join(ROOT, 'app', 'store', 'iap') : path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
   fs.mkdirSync(mapp, { recursive: true });
   if (IAP) {
-    await ev(() => { const t = window.__tl; t.G.modal = null; t.G.go('shop'); });
-    await pg.waitForTimeout(900); await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
+    await ev(() => { const t = window.__tl; t.G.modal = null; t.G.go('shop', { mark: 'stationspaket' }); });   // 1.3: köpdelen med de nya köpen (testkop visar dem utan pris från App Store)
+    await pg.waitForTimeout(1800); await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
     console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
   }
   let n = 0;

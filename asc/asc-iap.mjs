@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846817380';   // Tinker Lane
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
-const REVIEW = 'The shop opens with the SHOP button in the tab bar at the bottom of the workshop screen. Starter Pack (non-consumable): 500 coins, 3 tubes of gold glue and a rare spare part; always in the shop, and offered once as a box on the counter after the end of the third day (valid 72 hours). Extra Workbench (non-consumable): a second bench so two things can be repaired side by side – two more customers every day, and the second bench does the final polish. The Toolbox (non-consumable): the soldering iron and the sewing machine right away, so radios and teddy bears can be repaired days earlier. Purchases are never offered in the middle of a repair, and the whole lane can be restored without paying. Restore purchases is in the shop and in the settings.';
+const REVIEW = 'The shop opens with the SHOP button in the tab bar at the bottom of the workshop screen. Starter Pack (non-consumable): 500 coins, 3 tubes of gold glue and a rare spare part; always in the shop, and offered once as a box on the counter after the end of the third day (valid 72 hours). Extra Workbench (non-consumable): a second bench so two things can be repaired side by side – two more customers every day, and the second bench does the final polish. The Toolbox (non-consumable): the soldering iron and the sewing machine right away, so radios and teddy bears can be repaired days earlier. Purchases are never offered in the middle of a repair, and the whole lane can be restored without paying. Restore purchases is in the shop and in the settings. New in 1.3, in the same shop under Workshop extras: Five Tubes of Gold Glue (consumable, 5 gold glue), The Station Pack (non-consumable: 1,000 coins, 3 rare spare parts and a model railway for the workshop), Luxury Decor (non-consumable: velvet wallpaper, an aquarium and a globe lamp, only in this pack) and Everything (non-consumable: the Toolbox and Extra Workbench effects, all decor, 3,000 coins, 6 rare parts and 10 gold glue).';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -49,6 +49,43 @@ const PRODUKTER = [
     'en-US': ['Extra Workbench', 'Repair two things side by side'], sv: ['Extra arbetsbänk', 'Laga två saker samtidigt, fler kunder'] } },
   { sku: PFX + 'verktygslada', typ: 'NON_CONSUMABLE', kr: 49, loc: {
     'en-US': ['The Toolbox', 'Soldering iron and sewing machine now'], sv: ['Verktygslådan', 'Lödkolv och symaskin direkt'] } },
+  // 1.3 (expansionen Stationen, E4): fyra nya köp, priser som spelets butik visar. De gamla köpens priser ändras aldrig.
+  { sku: PFX + 'guldlim5', typ: 'CONSUMABLE', kr: 10, loc: {
+    'en-US': ['Five Tubes of Gold Glue', 'Five tubes for mending broken china'], sv: ['Fem tuber guldlim', 'Fem tuber till trasigt porslin'],
+    da: ['Fem tuber guldlim', 'Fem tuber til knust porcelæn'], 'de-DE': ['Fünf Tuben Goldleim', 'Fünf Tuben für zerbrochenes Porzellan'],
+    'es-ES': ['Cinco tubos de cola de oro', 'Cinco tubos para porcelana rota'], fi: ['Viisi tuubia kultaliimaa', 'Viisi tuubia rikkinäiseen posliiniin'],
+    'fr-FR': ['Cinq tubes de colle d’or', 'Cinq tubes pour la porcelaine cassée'], it: ['Cinque tubetti di colla d’oro', 'Cinque tubetti per la porcellana rotta'],
+    no: ['Fem tuber gullim', 'Fem tuber til knust porselen'], 'nl-NL': ['Vijf tubes goudlijm', 'Vijf tubes voor gebroken porselein'],
+    pl: ['Pięć tubek złotego kleju', 'Pięć tubek do potłuczonej porcelany'], 'pt-BR': ['Cinco tubos de cola dourada', 'Cinco tubos para porcelana quebrada'],
+    cs: ['Pět tub zlatého lepidla', 'Pět tub na rozbitý porcelán'], tr: ['Beş tüp altın yapıştırıcı', 'Kırık porselen için beş tüp'],
+    id: ['Lima tabung lem emas', 'Lima tabung untuk porselen pecah'] } },
+  { sku: PFX + 'stationspaket', typ: 'NON_CONSUMABLE', kr: 39, loc: {
+    'en-US': ['The Station Pack', '1,000 coins, 3 rare parts, model railway'], sv: ['Stationspaketet', '1 000 mynt, 3 reservdelar, modelljärnväg'],
+    da: ['Stationspakken', '1.000 mønter, 3 reservedele, modeltog'], 'de-DE': ['Bahnhofspaket', '1.000 Münzen, 3 Ersatzteile, Modellbahn'],
+    'es-ES': ['Paquete de la estación', '1000 monedas, 3 piezas raras, tren modelo'], fi: ['Asemapaketti', '1 000 kolikkoa, 3 varaosaa, pienoisrata'],
+    'fr-FR': ['Pack de la gare', '1 000 pièces, 3 pièces rares, petit train'], it: ['Pacchetto Stazione', '1.000 monete, 3 ricambi, trenino'],
+    no: ['Stasjonspakken', '1 000 mynter, 3 reservedeler, modelltog'], 'nl-NL': ['Stationspakket', '1.000 munten, 3 onderdelen, modeltrein'],
+    pl: ['Pakiet Dworcowy', '1000 monet, 3 rzadkie części, kolejka'], 'pt-BR': ['Pacote da Estação', '1.000 moedas, 3 peças raras, trenzinho'],
+    cs: ['Nádražní balíček', '1 000 mincí, 3 vzácné díly, vláček'], tr: ['İstasyon Paketi', '1.000 jeton, 3 nadir parça, model tren'],
+    id: ['Paket Stasiun', '1.000 koin, 3 suku cadang langka, kereta mini'] } },
+  { sku: PFX + 'lyxinredning', typ: 'NON_CONSUMABLE', kr: 29, loc: {
+    'en-US': ['Luxury Decor', 'Velvet wallpaper, aquarium, globe lamp'], sv: ['Lyxinredningen', 'Sammetstapet, akvarium och globlampa'],
+    da: ['Luksusindretning', 'Fløjlstapet, akvarium og globuslampe'], 'de-DE': ['Luxus-Deko', 'Samttapete, Aquarium und Globuslampe'],
+    'es-ES': ['Decoración de lujo', 'Papel de terciopelo, acuario y lámpara'], fi: ['Luksussisustus', 'Samettitapetti, akvaario ja karttapallo'],
+    'fr-FR': ['Déco de luxe', 'Papier velours, aquarium, lampe globe'], it: ['Arredo di lusso', 'Carta da parati, acquario e lampada'],
+    no: ['Luksusinnredning', 'Fløyelstapet, akvarium og globuslampe'], 'nl-NL': ['Luxe inrichting', 'Fluweelbehang, aquarium en globelamp'],
+    pl: ['Luksusowy wystrój', 'Aksamitna tapeta, akwarium i lampa'], 'pt-BR': ['Decoração de luxo', 'Papel de veludo, aquário e luminária'],
+    cs: ['Luxusní výzdoba', 'Sametová tapeta, akvárium a lampa'], tr: ['Lüks Dekor', 'Kadife duvar kâğıdı, akvaryum, lamba'],
+    id: ['Dekorasi Mewah', 'Wallpaper beludru, akuarium, lampu'] } },
+  { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', kr: 249, loc: {
+    'en-US': ['Everything', 'All extras, decor, coins, parts and glue'], sv: ['Allt', 'Alla extra, inredning, mynt, delar och lim'],
+    da: ['Det hele', 'Alt ekstra, pynt, mønter, dele og lim'], 'de-DE': ['Alles', 'Alle Extras, Deko, Münzen, Teile, Leim'],
+    'es-ES': ['Todo', 'Extras, decoración, monedas, piezas y cola'], fi: ['Kaikki', 'Kaikki lisät, sisustus, kolikot ja liima'],
+    'fr-FR': ['Tout', 'Extras, déco, pièces, rechanges et colle'], it: ['Tutto', 'Extra, arredi, monete, ricambi e colla'],
+    no: ['Alt', 'Alle ekstra, pynt, mynter, deler og lim'], 'nl-NL': ['Alles', 'Alle extra’s, decor, munten, onderdelen'],
+    pl: ['Wszystko', 'Dodatki, wystrój, monety, części i klej'], 'pt-BR': ['Tudo', 'Extras, decoração, moedas, peças e cola'],
+    cs: ['Všechno', 'Doplňky, výzdoba, mince, díly a lepidlo'], tr: ['Her Şey', 'Tüm ekstralar, dekor, jeton ve parçalar'],
+    id: ['Semuanya', 'Semua ekstra, dekorasi, koin, dan lem'] } },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect

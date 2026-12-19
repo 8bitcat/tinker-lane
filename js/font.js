@@ -45,12 +45,50 @@ const G = {
   '♥': '.#.#./#####/#####/.###./..#../...../.....', '♪': '..##/..#./..#./..#./###./###./....', '→': '...../..#../...#./#####/...#./..#../.....',
   '✓': '...../....#/...#./#.#../.#.../...../.....', '✗': '...../#...#/.#.#./..#../.#.#./#...#/.....', '●': '..../.##./####/####/.##./..../....',
 };
-const ROWS = 9;
+// ---------- 15 språk (1.3): tecken med accent byggs av grundbokstaven + ett märke ----------
+// Gemener får märket i rad 0–1 (ovanför x-höjden). Versaler får det i två rader OVANFÖR versalhöjden (top = 2),
+// i radavståndet, så att bokstaven inte behöver tryckas ihop. Ogonek och cedilj läggs under baslinjen (rad 7–8).
+Object.assign(G, {
+  'ı': '././#/#/#/#/#', 'ß': '.##./#..#/#..#/#.#./#..#/#..#/#.#.', 'æ': '......./......./.##.##./...#..#/.######/#..#.../.##.###',
+  'Æ': '.#####/#..#../#..#../######/#..#../#..#../#..###', 'ø': '..../...#/.##./#.##/##.#/.##./#...', 'Ø': '.##./#..#/#.##/#.##/##.#/##.#/.##.',
+  'Ł': '#.../#.../#.#./##../#.../#.../####', 'œ': '......./......./.##.##./#..#..#/#..####/#..#.../.##.###', 'Œ': '.#####/#..#../#..#../#..###/#..#../#..#../.#####',
+  '¡': '#/./#/#/#/#/#/#', '¿': '..#./..../..#./.#../#.../#..#/.##.', '„': '..../..../..../..../..../.#.#/.#.#/#.#.', '‚': '../../../../../.#/.#/#.',
+});
+const MARK = {
+  acute: (w, l, r) => [[l === r ? Math.min(w - 1, r + 1) : r], [l]], grave: (w, l, r) => [[l === r ? Math.max(0, l - 1) : l], [r]],
+  circ: (w, l, r) => [[l, r], [Math.max(0, l - 1), Math.min(w - 1, r + 1)]], caron: (w, l, r) => [[Math.max(0, l - 1), Math.min(w - 1, r + 1)], [l, r]],
+  diaer: (w) => [[0, w - 1], []], tilde: (w) => [[...Array(w).keys()].filter((i) => i % 2 === 1), [...Array(w).keys()].filter((i) => i % 2 === 0)],
+  ring: (w, l, r) => [[l, r], []], dot: (w, l, r) => [[l, r], []],
+};
+const ACC = { '\u0301': 'acute', '\u0300': 'grave', '\u0302': 'circ', '\u030c': 'caron', '\u0306': 'caron', '\u0308': 'diaer', '\u0303': 'tilde', '\u030a': 'ring', '\u0307': 'dot' };
+const BYGG = 'ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿĄąĆćČčĎďĘęĚěĞğİŃńŇňŘřŚśŞşŠšŤťŮůŹźŻżŽž';
+for (const ch of BYGG) {
+  if (G[ch]) continue;
+  const [base, mark] = [...ch.normalize('NFD')];
+  let b = base === 'i' && mark ? 'ı' : base;
+  if (!G[b]) continue;
+  const rows = G[b].split('/'), w = Math.max(...rows.map((x) => x.length)), up = /[A-Z]/.test(b) || b === 'İ';
+  const l = Math.floor((w - 1) / 2), r = Math.ceil((w - 1) / 2), pad = (s) => s.padEnd(w, '.');
+  const mk = (cols) => pad([...Array(w).keys()].map((i) => (cols.includes(i) ? '#' : '.')).join(''));
+  let out = rows.map(pad), top = 0;
+  const I = { '\u0301': ['.#', '#.', '#.'], '\u0300': ['#.', '.#', '.#'], '\u0302': ['.#.', '#.#', '.#.'], '\u0308': ['#.#', '...', '.#.'] };   // smala i: märket får egen bredd
+  if (b === 'ı' && I[mark]) { const [a0, a1, st] = I[mark]; G[ch] = [a0, a1, ...rows.slice(2).map(() => st)].join('/'); continue; }
+  if (mark === '\u0328') { while (out.length < 9) out.push(pad('')); out[7] = mk([Math.max(0, w - 2)]); out[8] = mk([w - 1]); }        // ogonek
+  else if (mark === '\u0327') { while (out.length < 9) out.push(pad('')); out[7] = mk([l]); out[8] = mk([Math.max(0, l - 1)]); }       // cedilj
+  else if ((b === 'd' || b === 't') && mark === '\u030c') { out = out.map((x, i) => x + (i === 0 ? '.#' : i === 1 ? '#.' : '..')); }   // ď ť
+  else if (ACC[mark]) {
+    const [m0, m1] = MARK[ACC[mark]](w, l, r);
+    if (up) { out = [mk(m0), mk(m1), ...out]; top = 2; } else { out[0] = mk(m0); out[1] = mk(m1); }
+  } else continue;
+  G[ch] = out.join('/'); if (top) G[ch] = '^' + G[ch];
+}
+const ROWS = 9, TOP = 2, AH = ROWS + TOP;   // atlasen har två rader överst för versalernas accenter
 const glyphs = {};
 let atlasW = 0;
-for (const [ch, def] of Object.entries(G)) {
+for (const [ch, def0] of Object.entries(G)) {
+  const top = def0[0] === '^' ? TOP : 0, def = top ? def0.slice(1) : def0;
   const rows = def.split('/'), w = Math.max(...rows.map((r) => r.length));
-  glyphs[ch] = { w, rows, x: atlasW };
+  glyphs[ch] = { w, rows, x: atlasW, top };
   atlasW += w + 1;
 }
 const SPACE = 3;
@@ -58,9 +96,9 @@ const atlases = new Map();
 function atlas(color) {
   let a = atlases.get(color);
   if (a) return a;
-  a = document.createElement('canvas'); a.width = atlasW; a.height = ROWS;
+  a = document.createElement('canvas'); a.width = atlasW; a.height = AH;
   const c = a.getContext('2d'); c.fillStyle = color;
-  for (const g of Object.values(glyphs)) g.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '#') c.fillRect(g.x + x, y, 1, 1); });
+  for (const g of Object.values(glyphs)) g.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '#') c.fillRect(g.x + x, TOP - g.top + y, 1, 1); });
   atlases.set(color, a);
   return a;
 }
@@ -77,7 +115,7 @@ function raw(c, s, x, y, color, scale) {
   for (const ch of String(s)) {
     if (ch === ' ') { x += SPACE * scale; continue; }
     const g = glyphs[ch] || glyphs['?'];
-    c.drawImage(a, g.x, 0, g.w, ROWS, x, y, g.w * scale, ROWS * scale);
+    c.drawImage(a, g.x, 0, g.w, AH, x, y - TOP * scale, g.w * scale, AH * scale);
     x += (g.w + 1) * scale;
   }
 }

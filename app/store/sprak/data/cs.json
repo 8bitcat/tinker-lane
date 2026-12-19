@@ -1,0 +1,75 @@
+{
+  "gc": {
+    "tinkerlane.ach.first_fix": [
+      "První oprava",
+      "Oprav svou úplně první věc."
+    ],
+    "tinkerlane.ach.fix_25": [
+      "Šikovné ruce",
+      "Oprav 25 věcí."
+    ],
+    "tinkerlane.ach.fix_100": [
+      "Mistr opravář",
+      "Oprav 100 věcí."
+    ],
+    "tinkerlane.ach.fix_250": [
+      "Legenda uličky",
+      "Oprav 250 věcí."
+    ],
+    "tinkerlane.ach.bakery": [
+      "Čerstvě upečeno",
+      "Zrenovuj pekárnu."
+    ],
+    "tinkerlane.ach.lighthouse": [
+      "Světlo je zpět",
+      "Zrenovuj maják na konci uličky."
+    ],
+    "tinkerlane.ach.harbour_all": [
+      "Světla přístavu",
+      "Otevři všechny obchody v přístavu."
+    ],
+    "tinkerlane.ach.station": [
+      "Nastupovat!",
+      "Zrenovuj nádražní budovu."
+    ],
+    "tinkerlane.ach.station_all": [
+      "Velké otevření",
+      "Otevři všechny obchody u nádraží, až ke Grand Hotelu."
+    ],
+    "tinkerlane.ach.stars_10": [
+      "Tříhvězdičková dílna",
+      "Získej tři hvězdy u deseti různých věcí."
+    ],
+    "tinkerlane.ach.coll_1": [
+      "Sběratel",
+      "Dokonči sbírku v knize opravených věcí."
+    ],
+    "tinkerlane.ach.coll_all": [
+      "Plná police",
+      "Dokonči všechny sbírky."
+    ],
+    "tinkerlane.ach.streak_7": [
+      "Strážce lampy",
+      "Nech lampu v dílně svítit sedm dní v řadě."
+    ],
+    "tinkerlane.ach.decor_5": [
+      "Doma v dílně",
+      "Vybav dílnu pěti věcmi."
+    ],
+    "tinkerlane.lb.mended": [
+      "Opravené věci",
+      " věcí",
+      " věc"
+    ],
+    "tinkerlane.lb.shops": [
+      "Zrenovované obchody",
+      " obchodů",
+      " obchod"
+    ],
+    "tinkerlane.lb.stars": [
+      "Hvězdy v knize",
+      " hvězd",
+      " hvězda"
+    ]
+  }
+}

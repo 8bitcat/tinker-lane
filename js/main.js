@@ -11,6 +11,7 @@ import { W, _w } from './workshop.js';
 import { repair, stepNow, _skip, _plan } from './steps.js';
 import { unlock, music, ambience, play } from './sound.js';
 import { startShop } from './shop.js';
+import { startGC } from './gamecenter.js';
 import { startNotify, canAsk } from './notify.js';
 import { happyMoment } from './rate.js';
 import { startaAppuppdatering, appinfo, vidAppinfo } from './appupdate.js';
@@ -134,6 +135,7 @@ function boot() {
   markSession(); markDay();
   ensureQueue();
   startShop((k) => { if (k) G.onBought(k); });
+  startGC();
   startNotify(() => { if (G.screen !== 'workshop' && W.phase !== 'fix') G.go('workshop'); });
   setTimeout(() => G.gavor?.(), 5000);
   // nyheterna i 1.3 (expansionen E6): en ruta en gång för den som spelat förut, och «Nytt» på gatan tills den öppnats

@@ -1,0 +1,75 @@
+{
+  "gc": {
+    "tinkerlane.ach.first_fix": [
+      "Erste Reparatur",
+      "Repariere dein allererstes Ding."
+    ],
+    "tinkerlane.ach.fix_25": [
+      "Geschickte Hände",
+      "Repariere 25 Dinge."
+    ],
+    "tinkerlane.ach.fix_100": [
+      "Meister der Reparatur",
+      "Repariere 100 Dinge."
+    ],
+    "tinkerlane.ach.fix_250": [
+      "Legende der Gasse",
+      "Repariere 250 Dinge."
+    ],
+    "tinkerlane.ach.bakery": [
+      "Frisch gebacken",
+      "Renoviere die Bäckerei."
+    ],
+    "tinkerlane.ach.lighthouse": [
+      "Das Licht ist zurück",
+      "Renoviere den Leuchtturm am Ende der Gasse."
+    ],
+    "tinkerlane.ach.harbour_all": [
+      "Hafenlichter",
+      "Öffne alle Läden am Hafen."
+    ],
+    "tinkerlane.ach.station": [
+      "Alles einsteigen",
+      "Renoviere das Bahnhofsgebäude."
+    ],
+    "tinkerlane.ach.station_all": [
+      "Große Eröffnung",
+      "Öffne alle Läden am Bahnhof, bis hin zum Grand Hotel."
+    ],
+    "tinkerlane.ach.stars_10": [
+      "Drei-Sterne-Werkstatt",
+      "Hol dir drei Sterne bei zehn verschiedenen Dingen."
+    ],
+    "tinkerlane.ach.coll_1": [
+      "Sammler",
+      "Schließe eine Sammlung im Buch der reparierten Dinge ab."
+    ],
+    "tinkerlane.ach.coll_all": [
+      "Volles Regal",
+      "Schließe alle Sammlungen ab."
+    ],
+    "tinkerlane.ach.streak_7": [
+      "Lampenhüter",
+      "Lass die Werkstattlampe sieben Tage in Folge brennen."
+    ],
+    "tinkerlane.ach.decor_5": [
+      "Zuhause in der Werkstatt",
+      "Richte die Werkstatt mit fünf Dingen ein."
+    ],
+    "tinkerlane.lb.mended": [
+      "Reparierte Dinge",
+      " Dinge",
+      " Ding"
+    ],
+    "tinkerlane.lb.shops": [
+      "Renovierte Läden",
+      " Läden",
+      " Laden"
+    ],
+    "tinkerlane.lb.stars": [
+      "Sterne im Buch",
+      " Sterne",
+      " Stern"
+    ]
+  }
+}
