@@ -1,6 +1,6 @@
 {
-  "version": "1.0.4",
-  "title": "Ljudet spelas nu på iPhone",
-  "zip": "app-paket/tinkerlane-1.0.4.zip",
-  "sha256": "1f5e313304fb2668c675c12f81f871782a50b3068ea22a0893e44adce73f4960"
+  "version": "1.0.5",
+  "title": "Guiden visar alla steg, större knappar och fler animationer",
+  "zip": "app-paket/tinkerlane-1.0.5.zip",
+  "sha256": "523efc007b114d961a8d1052af8e47f0b4e6c61b050ed97af03eb530ca4b0caf"
 }
