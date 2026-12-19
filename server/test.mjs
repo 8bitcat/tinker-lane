@@ -72,7 +72,7 @@ try {
   check(!till.includes(C.kod), 'C får ingen push (tysta timmar 22–08 hos C)');
   check(!till.includes(D.kod), 'D får ingen push (ingen pushkod)');
   const tB = (d1.push || []).find((x) => x.kod === B.kod)?.text;
-  check(tB === "Foggy Owl solved today's case with 2 hints. Can you beat that?", `engelsk text till B: «${tB}»`);
+  check(tB === 'Foggy Owl mended 3 things in their workshop today. Customers are waiting at yours too!', `engelsk text till B: «${tB}»`);
   const bl2 = await get(`/vanner?id=${B.id}&dag=${idag}`);
   const a2 = bl2.vanner.find((x) => x.kod === A.kod);
   check(a2 && a2.idag && a2.idag.stjarnor === 3 && a2.idag.tips === 2 && a2.idag.ledtradar === 7 && a2.idag.t > 0 && a2.streak === 5 && a2.rang === 2, 'B ser A:s resultat i dag (stjärnor, tips, ledtrådar, t) + streak och rang');
@@ -88,9 +88,22 @@ try {
   const G = await ny('Copper Hare', 'en', TZ_DAG);
   await post('/van', { id: G.id, kod: F.kod });
   const d5 = await post('/dag', { id: G.id, dag: idag, stjarnor: 3, tips: 1, ledtradar: 2, nyckel, torr: true });
-  check(d5.push?.[0]?.text === 'Copper Hare löste dagens fall med 1 tips. Klarar du det?', `svensk text till F: «${d5.push?.[0]?.text}»`);
+  check(d5.push?.[0]?.text === 'Copper Hare lagade 3 saker i sin verkstad i dag. Hos dig väntar också kunder!', `svensk text till F: «${d5.push?.[0]?.text}»`);
   check((await post('/dag', { id: G.id, dag: idag, stjarnor: 3, tips: 1, ledtradar: 2 })).ok, '/dag utan testnyckel svarar { ok }');
 
+  // ---- gatan och gåvorna (rapportens s7) ----
+  check((await post('/reg', { id: B.id, gata: { o: ['bageri', 'bokhandel', 'DROP TABLE'], d: ['katt', 'lampa'], n: 42, t: 'tapet_gron' } })).kod === B.kod, '/reg tar emot gatan');
+  const gb = (await get(`/vanner?id=${A.id}&dag=${idag}`)).vanner.find((x) => x.kod === B.kod);
+  check(gb?.gata && gb.gata.o.join() === 'bageri,bokhandel' && gb.gata.d.length === 2 && gb.gata.n === 42 && gb.gata.t === 'tapet_gron', 'kompisens gata syns i listan, rensad');
+  check(gb?.gav === false, 'gav = false innan gåvan');
+  check((await post('/gava', { id: A.id, kod: B.kod, dag: idag })).ok, '/gava till en kompis');
+  check((await post('/gava', { id: A.id, kod: B.kod, dag: idag })).fel === 'idag', "/gava två gånger samma dag → fel:'idag'");
+  check((await post('/gava', { id: A.id, kod: E.kod, dag: idag })).fel === 'kod', "/gava till någon som inte är kompis → fel:'kod'");
+  check((await post('/gava', { id: A.id, kod: B.kod, dag: '2001-01-01' })).fel === 'dag', "/gava med fel datum → fel:'dag'");
+  check((await get(`/vanner?id=${A.id}&dag=${idag}`)).vanner.find((x) => x.kod === B.kod)?.gav === true, 'gav = true efter gåvan');
+  const h1 = await post('/gavor', { id: B.id });
+  check(h1.ok && h1.antal === 1 && h1.fran[0] === A.namn, '/gavor ger gåvan och givarens namn');
+  check((await post('/gavor', { id: B.id })).antal === 0, '… och bara en gång');
   // ---- ta bort en kompis ----
   check((await post('/van/bort', { id: A.id, kod: B.kod })).ok, '/van/bort svarar ok');
   check(!(await get(`/vanner?id=${A.id}`)).vanner.some((x) => x.kod === B.kod) && !(await get(`/vanner?id=${B.id}`)).vanner.some((x) => x.kod === A.kod), '… och relationen är borta åt båda håll');

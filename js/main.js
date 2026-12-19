@@ -62,6 +62,17 @@ function wishCheck() {
   persist();
 }
 G.wishCheck = wishCheck;
+// gåvor från kompisar (rapportens s7): hämtas vid start och när kompislistan uppdateras, och läggs i lådan direkt
+let gavorT = -99;
+G.gavor = async () => {
+  if (G.t - gavorT < 30) return; gavorT = G.t;
+  const r = await vanner.hamtaGavor();
+  if (!r || !r.antal) return;
+  S.glue += r.antal; persist();
+  G.st8('gava_fran_kompis');
+  const namn = [...new Set(r.fran)].slice(0, 3).join(', ');
+  G.show('reward', { icon: 'glue', title: L(['A gift from a friend', 'En gåva från en kompis']), body: r.antal === 1 ? L(['{0} left a tube of gold glue on your counter.', '{0} lämnade en tub guldlim på din disk.'], namn) : L(['{0} left {1} tubes of gold glue on your counter.', '{0} lämnade {1} tuber guldlim på din disk.'], namn, r.antal) });
+};
 // en kund med en sak som kräver ett verktyg man inte har
 G.onNeedTool = (cust, miss) => {
   const t = miss[0];
@@ -111,6 +122,7 @@ function boot() {
   ensureQueue();
   startShop((k) => { if (k) G.onBought(k); });
   startNotify(() => { if (G.screen !== 'workshop' && W.phase !== 'fix') G.go('workshop'); });
+  setTimeout(() => G.gavor?.(), 5000);
   if (isNew) G.st8('intro_start');
   // djuplänk tinkerlane://v/<kod> lägger till en kompis
   try {

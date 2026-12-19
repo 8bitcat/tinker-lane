@@ -15,6 +15,8 @@
 //   vanner.cachad()                  samma lista direkt ur localStorage, utan nätanrop (eller null)
 //   await vanner.rapportera({ dag, stjarnor, tips, ledtradar, streak, rang }) → { ok }
 //                                    (utan nät sparas resultatet och skickas vid nästa reg())
+//   await vanner.ge(kod)             en tub guldlim till en kompis, en gång om dagen → { ok } | { ok:false, fel:'idag'|'kod'|'nat' }
+//   await vanner.hamtaGavor()        { antal, fran:[namn] } – gåvorna kompisar lämnat (en gång), eller null
 //   vanner.delaLank()                https://tinkerlane.8bitcat.io/v/<kod>, eller null utan kod
 //   vanner.kodUrLank(text)           sex siffror ur «tinkerlane://v/123456», en https-länk eller inskriven text, annars null
 export const SERVER = 'https://tinkerlane.8bitcat.io';
@@ -79,7 +81,7 @@ export const vanner = {
   async reg(extra) {
     try {
       const minns = { ...(lasJson('reg') || {}) };
-      for (const k of ['namn', 'sprak', 'token', 'rang', 'streak']) if (extra && extra[k] !== undefined) minns[k] = extra[k];
+      for (const k of ['namn', 'sprak', 'token', 'rang', 'streak', 'gata']) if (extra && extra[k] !== undefined) minns[k] = extra[k];
       skriv('reg', JSON.stringify(minns));
       const j = await anrop('POST', '/reg', { ...minns, id: this.id(), sprak: minns.sprak || sprakNu(), tz: tidszon() });
       if (!j || !/^\d{6}$/.test(j.kod || '')) return null;
@@ -154,6 +156,19 @@ export const vanner = {
     } catch { return { ok: false, fel: 'nat' }; }
   },
 
+  // en tub guldlim i gåva till en kompis, en gång om dagen (rapportens s7) → { ok } | { ok:false, fel:'idag'|'kod'|'nat' }
+  async ge(kod) {
+    try {
+      const j = await anrop('POST', '/gava', { id: this.id(), kod: siffror(kod), dag: idagLokalt() });
+      if (!j) return { ok: false, fel: 'nat' };
+      if (j.ok) { const c = lasJson('vanner'); const f = c?.vanner?.find((v) => v.kod === siffror(kod)); if (f) { f.gav = true; skriv('vanner', JSON.stringify(c)); } }
+      return j.ok ? { ok: true } : { ok: false, fel: String(j.fel || 'kod') };
+    } catch { return { ok: false, fel: 'nat' }; }
+  },
+  // gåvorna som kompisar lämnat → { antal, fran:[namn] } (hämtas bara en gång), eller null utan nät
+  async hamtaGavor() {
+    try { const j = await anrop('POST', '/gavor', { id: this.id() }); return j && j.ok ? { antal: +j.antal || 0, fran: Array.isArray(j.fran) ? j.fran : [] } : null; } catch { return null; }
+  },
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },
   kodUrLank(text) {
     const s = String(text ?? ''), m = s.match(/\/v\/(\d{6})(?!\d)/) || s.trim().match(/^(\d{3})[\s-]?(\d{3})$/);

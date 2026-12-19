@@ -13,11 +13,13 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://tinkerlane.8b
 
 | Väg | In | Ut |
 |---|---|---|
-| `POST /reg` | `{ id, namn, sprak, tz, token?, rang?, streak? }` | `{ kod }` |
+| `POST /reg` | `{ id, namn, sprak, tz, token?, rang?, streak?, gata? }` | `{ kod }` |
 | `POST /van` | `{ id, kod }` | `{ ok:true, vanner:[…] }` eller `{ ok:false, fel }` |
 | `POST /van/bort` | `{ id, kod }` | `{ ok }` |
 | `GET /vanner?id=&dag=` | | `{ kod, vanner:[…] }` |
 | `POST /dag` | `{ id, dag, stjarnor, tips, ledtradar, streak, rang }` | `{ ok }` |
+| `POST /gava` | `{ id, kod, dag }` | `{ ok }` eller `{ ok:false, fel:'idag'\|'kod'\|'dag'\|'id' }` – en tub guldlim till en kompis, en per kompis och dag |
+| `POST /gavor` | `{ id }` | `{ ok, antal, fran:[namn] }` – gåvorna som väntar, markeras som hämtade |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
 | `GET /v/<kod>` | | landningssida (mörkblå) med «Open Tinker Lane» → `tinkerlane://v/<kod>` + App Store-länk |
 | `GET /` | | 200, en rad text |
@@ -35,7 +37,9 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://tinkerlane.8b
   - `rang`: tal eller kort text. `streak`: heltal.
 - **`/van`** gör relationen ömsesidig. `fel:'kod'` = koden finns inte, `'egen'` = din egen kod, `'full'` = någon av
   er har redan 30 kompisar, `'id'` = du har inte anropat `/reg` än.
-- **`/vanner`** – varje kompis: `{ kod, namn, rang, streak, idag, inne }`.
+- **`gata`** (2026-12-19, rapportens s7): `{ o:[butiks-id], d:[inrednings-id], n: lagade saker, t: tapetens id }`. Bara korta id
+  (`a-z_`, högst 16 tecken), högst 12 butiker och 16 saker. Visas för kompisar när de hälsar på.
+- **`/vanner`** – varje kompis: `{ kod, namn, rang, streak, idag, inne, gata, gav }` (`gav` = jag har gett en gåva i dag).
   - `idag` = `{ stjarnor, tips, ledtradar, t }` om kompisen spelat dagens is för dagen `dag` (i Tinker Lane är `tips` närmaste avståndet till mitten i px, 99 = ingen sten i boet, och `ledtradar` antal försök), annars `null`.
     `t` är när resultatet kom in (ms). Utelämnas `dag` används dagens datum i din tidszon.
   - `inne` = hördes av de senaste 5 minuterna.

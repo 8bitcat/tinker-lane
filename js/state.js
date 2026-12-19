@@ -154,6 +154,8 @@ export function closeDay() {
   persist();
 }
 
+// gatan som kompisar ser när de hälsar på (rapportens s7)
+export const gataNu = () => ({ o: Object.keys(S.open || {}), d: Object.keys(S.decor || {}).filter((k) => k !== 'tapet' && S.decor[k]), n: S.repaired | 0, t: S.decor?.tapet || '' });
 // ---------- veckans önskemål (rapportens s5) ----------
 // Tre mål per vecka (måndag–söndag), valda ur WISHES efter veckans nummer bland dem som går att nå nu.
 // Priset ges direkt när målet nås och läggs i S.wish.nya, så att main.js kan visa rutan.

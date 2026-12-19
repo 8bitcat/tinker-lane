@@ -5,7 +5,7 @@
 // - Frågan ställs efter första dagens slut: först spelets egen ruta (screens.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis har öppnat en ny butik».
 import { L, LANG } from './i18n.js';
-import { S, streakNow, today, nick } from './state.js';
+import { S, streakNow, today, nick, gataNu } from './state.js';
 import { vanner } from './vanner.js';
 import { PEOPLE, SHOPS } from './data.js';
 
@@ -59,7 +59,7 @@ async function schedule() {
 }
 // servern får veta att vi finns (och pushkoden om lov getts); anropas vid start och när appen kommer fram
 export function tellServer() {
-  try { vanner.reg({ namn: nick(), sprak: LANG, rang: S.shopIdx | 0, streak: streakNow(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
+  try { vanner.reg({ namn: nick(), sprak: LANG, rang: S.shopIdx | 0, streak: streakNow(), gata: gataNu(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
 }
 async function registerPush() {
   const pn = PN(); if (!pn) return;

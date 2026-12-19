@@ -11,7 +11,7 @@ import { person, silhouette } from './people.js';
 import { thumb } from './items.js';
 import { toolIcon, repair } from './steps.js';
 import { TOOLS, ITEM_INFO, PEOPLE, SHOPS, GIFTS, MORE, GLUE_COST, WINTER_GOAL, DECOR, WISH_PRIZE } from './data.js';
-import { buyDecor, S, persist, hasTool, buyTool, buyGlue, nextShop, canRenovate, renovate, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, offerLeft, nick, rollNick, today, capacity, wishes, wishDef, wishesDone } from './state.js';
+import { buyDecor, S, persist, hasTool, buyTool, buyGlue, nextShop, canRenovate, renovate, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, offerLeft, nick, rollNick, today, capacity, wishes, wishDef, wishesDone, gataNu } from './state.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
@@ -571,11 +571,46 @@ M.cards = (c) => {
   });
   endScroll(c);
 };
+// hos en kompis (rapportens s7): gatan med kompisens öppna butiker, verkstadens inredning och en gåva om dagen
+M.visit = (c, d) => {
+  const f = d.f || {}, g = f.gata || { o: [], d: [], n: 0 };
+  const r = modal(c, 236, 372, L(["{0}'s lane", '{0}s gata'], f.namn || 'Tinker'), () => G.show('friends'));
+  // kvällshimmel och gatsten, och kompisens senast öppnade butiker (högst fyra) i två rader
+  const SH = 214;
+  rect(c, r.x, r.y, r.w, SH, PAL.rain0); for (let yy = r.y; yy < r.y + SH; yy += 6) rect(c, r.x, yy, r.w, 2, PAL.rain1);
+  rainfall(c, r.x, r.y, r.w, SH, G.t);
+  const oppna = SHOPS.filter((sh) => (g.o || []).includes(sh.id)), visa = oppna.slice(-4);
+  text(c, L(['{0} of {1} shops open', '{0} av {1} butiker öppna'], oppna.length, SHOPS.length), r.x + r.w / 2, r.y + 4, { align: 'c', color: PAL.paper, shadow: PAL.ink0 });
+  if (!visa.length) para(c, L(['The lane is still waiting for its first shop.', 'Gatan väntar fortfarande på sin första butik.']), r.x + 20, r.y + 90, r.w - 40, { align: 'c', color: PAL.rain5 });
+  const fw = 72, fh = 52, gap = Math.floor((r.w - 2 * fw) / 3);
+  visa.forEach((sh, i) => facade(c, sh, r.x + gap + (i % 2) * (fw + gap), r.y + 42 + Math.floor(i / 2) * (fh + 40), fw, fh, 'open', G.t));
+  rect(c, r.x, r.y + SH - 6, r.w, 6, PAL.ink3); for (let xx = r.x; xx < r.x + r.w; xx += 8) rect(c, xx + 2, r.y + SH - 5, 4, 2, PAL.ink2);
+  // verkstaden
+  let y = r.y + SH + 6;
+  panel(c, r.x, y, r.w, 64, 'paper');
+  text(c, L(['The workshop', 'Verkstaden']), r.x + 8, y + 5, { color: PAL.rain3 });
+  text(c, L(['{0} things mended', '{0} saker lagade'], g.n | 0), r.x + r.w - 8, y + 5, { align: 'r', color: PAL.ink3 });
+  const dec = (g.d || []).filter((id) => DECOR.some((x) => x.id === id && !x.tapet));
+  if (!dec.length) text(c, L(['Not decorated yet', 'Inte inredd än']), r.x + 8, y + 26, { color: PAL.ink4 });
+  dec.slice(0, 11).forEach((id, i) => decorIcon(c, id, r.x + 8 + i * 20, y + 20));
+  if (g.t) { const tp = DECOR.find((x) => x.id === g.t); if (tp) text(c, L(tp.name), r.x + 8, y + 44, { color: PAL.ink2 }); }
+  y += 72;
+  // gåvan
+  const gav = !!f.gav;
+  button(c, r.x + 10, y, r.w - 20, 28, gav ? L(['Gift sent today', 'Gåvan skickad i dag']) : L(['Leave a tube of gold glue', 'Lämna en tub guldlim']), async () => {
+    if (f.gav || d.busy) return;
+    d.busy = true;
+    const res = await vanner.ge(f.kod);
+    d.busy = false;
+    if (res.ok || res.fel === 'idag') { f.gav = true; if (res.ok) { play('gava'); say1(L(['{0} will find it on the counter.', '{0} hittar den på disken.'], f.namn || 'Tinker'), 'good'); G.st8('gava_till_kompis'); } }
+    else say1(L(['No connection to the server right now.', 'Ingen kontakt med servern just nu.']), 'bad');
+  }, { kind: gav ? 'cream' : 'lamp', icon: gav ? 'check' : 'glue', disabled: gav });
+};
 // kompisar: sexsiffrig kod, smeknamn ur en fast lista, ingen inloggning
 const fr = { list: null, t: -99, code: '', busy: false, entering: false };
 M.friends = (c) => {
   const r = modal(c, 240, 340, L(['Friends', 'Vänner']), () => { fr.entering = false; G.close(); });
-  if (G.t - fr.t > 20 && !fr.busy) { fr.t = G.t; fr.busy = true; vanner.reg({ namn: nick(), sprak: LANG, rang: S.shopIdx, streak: streakNow() }).then(() => vanner.lista(today())).then((l) => { fr.list = l?.vanner || vanner.cachad?.()?.vanner || fr.list || []; fr.busy = false; }).catch(() => { fr.busy = false; }); }
+  if (G.t - fr.t > 20 && !fr.busy) { fr.t = G.t; fr.busy = true; vanner.reg({ namn: nick(), sprak: LANG, rang: S.shopIdx, streak: streakNow(), gata: gataNu() }).then(() => { G.gavor?.(); return vanner.lista(today()); }).then((l) => { fr.list = l?.vanner || vanner.cachad?.()?.vanner || fr.list || []; fr.busy = false; }).catch(() => { fr.busy = false; }); }
   const kod = vanner.kod();
   let y = r.y;
   panel(c, r.x, y, r.w, 54, 'wood');
@@ -614,8 +649,9 @@ M.friends = (c) => {
     panel(c, r.x, yy, r.w - 4, rowH - 3, 'paper');
     rect(c, r.x + 6, yy + 10, 6, 6, PAL.ink0); rect(c, r.x + 7, yy + 11, 4, 4, f.inne ? PAL.grn1 : PAL.cream3);
     text(c, f.namn || '?', r.x + 18, yy + 5, { color: PAL.ink1 });
-    text(c, L(['{0} shops open', '{0} butiker öppna'], f.rang | 0) + (f.streak ? ` · ${f.streak} ` + L(['days', 'dagar']) : ''), r.x + 18, yy + 15, { color: PAL.ink3 });
-    text(c, f.idag ? L(['{0} mended today', '{0} lagade i dag'], f.idag.stjarnor | 0) : L(['not yet today', 'inte än i dag']), r.x + r.w - 10, yy + 10, { align: 'r', color: f.idag ? PAL.grn2 : PAL.ink4 });
+    text(c, ((f.rang | 0) === 1 ? L(['1 shop', '1 butik']) : L(['{0} shops', '{0} butiker'], f.rang | 0)) + ' · ' + (f.idag ? L(['{0} today', '{0} i dag'], f.idag.stjarnor | 0) : L(['not today yet', 'inte i dag än'])), r.x + 18, yy + 15, { color: f.idag ? PAL.grn2 : PAL.ink3 });
+    // hälsa på (rapportens s7): kompisens gata, och en tub guldlim i gåva
+    button(c, r.x + r.w - 62, yy + 3, 54, 21, L(['Visit', 'Hälsa på']), () => { G.show('visit', { f }); G.st8('besok'); }, { kind: f.gav ? 'cream' : 'lamp' });
   });
   endScroll(c);
 };

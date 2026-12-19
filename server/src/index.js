@@ -47,6 +47,13 @@ const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
 
 // ---------- tvätt av indata ----------
 const heltal = (v, min, max) => Math.max(min, Math.min(max, Math.round(+v || 0)));
+// gatan (rapportens s7): öppna butiker, inredning och tända fönster, så att kompisar kan titta in. Bara korta id.
+const ID_KORT = /^[a-z_]{1,16}$/;
+function gataRen(g) {
+  if (!g || typeof g !== 'object' || Array.isArray(g)) return null;
+  const lista = (v, max) => (Array.isArray(v) ? v : []).map(String).filter((x) => ID_KORT.test(x)).slice(0, max);
+  return JSON.stringify({ o: lista(g.o, 12), d: lista(g.d, 16), n: heltal(g.n, 0, 99999), t: ID_KORT.test(String(g.t || '')) ? String(g.t) : '' });
+}
 const namnRen = (v) => String(v ?? '').replace(/[^\p{L}\p{N} '.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
 function rangRen(v) {
   if (typeof v === 'number' && Number.isFinite(v)) return heltal(v, 0, 9999);
@@ -200,6 +207,7 @@ export default {
         tz: d.tz == null ? null : tzRen(d.tz),
         rang: d.rang == null ? null : rangRen(d.rang),
         streak: d.streak == null ? null : heltal(d.streak, 0, 99999),
+        gata: d.gata == null ? null : gataRen(d.gata),
       };
       // token: utelämnad = oförändrad, null/'' = notiserna avstängda, annars APNs-koden
       if ('token' in d) {
@@ -227,6 +235,13 @@ export default {
       if (r.push.length) ctx.waitUntil(kompisPush(env, r.namn, p.stjarnor, r.push));
       return svar({ ok: true });
     }
+    if (sok === '/gava') {
+      const kod = String(d.kod ?? '').replace(/\D/g, ''), dag = String(d.dag || '');
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+      if (!dagOk(dag, nu)) return svar({ ok: false, fel: 'dag' });
+      return svar(await hub.gava(id, kod, dag, nu));
+    }
+    if (sok === '/gavor') return svar(await hub.gavor(id, nu));
     if (sok === '/bort') return svar(await hub.bort(id));
     return svar({ ok: false, fel: 'okänd adress' }, 404);
   },
@@ -247,7 +262,12 @@ export class Hub extends DurableObject {
         vpush TEXT, tb INTEGER NOT NULL DEFAULT 0, tb_t INTEGER);
       CREATE INDEX IF NOT EXISTS spelare_sedd ON spelare (sedd);
       CREATE INDEX IF NOT EXISTS spelare_token ON spelare (token);
-      CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));`);
+      CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));
+      CREATE TABLE IF NOT EXISTS gavor (fran TEXT NOT NULL, till TEXT NOT NULL, dag TEXT NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (fran, till, dag));
+      CREATE INDEX IF NOT EXISTS gavor_till ON gavor (till, hamtad);`);
+    // gatan kom till 2026-12-19 (rapportens s7): kolumnen läggs till i en befintlig databas
+    if (!this.rader('PRAGMA table_info(spelare)').some((c) => c.name === 'gata')) this.sql.exec('ALTER TABLE spelare ADD COLUMN gata TEXT');
   }
   rader(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   rad(q, ...a) { return this.rader(q, ...a)[0] || null; }
@@ -270,11 +290,11 @@ export class Hub extends DurableObject {
     let r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
     if (!r) {
       r = { kod: this.nyKod() };
-      this.sql.exec('INSERT INTO spelare (id, kod, namn, sprak, tz, rang, streak, sedd) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        id, r.kod, p.namn || 'Tinker', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
+      this.sql.exec('INSERT INTO spelare (id, kod, namn, sprak, tz, rang, streak, sedd, gata) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        id, r.kod, p.namn || 'Tinker', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu, p.gata);
     } else {
       this.sql.exec(`UPDATE spelare SET namn = COALESCE(?, namn), sprak = COALESCE(?, sprak), tz = COALESCE(?, tz), rang = COALESCE(?, rang),
-        streak = COALESCE(?, streak), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, nu, id);
+        streak = COALESCE(?, streak), gata = COALESCE(?, gata), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, p.gata, nu, id);
     }
     if (p.token !== undefined) {
       if (p.token) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ? AND id <> ?', p.token, id); // en telefon = en spelare
@@ -284,9 +304,11 @@ export class Hub extends DurableObject {
   }
   antal(kod) { return this.rad('SELECT COUNT(*) AS n FROM vanner WHERE a = ?', kod).n; }
   lista(kod, dag, nu) {
-    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd
+    const gett = new Set(this.rader('SELECT till FROM gavor WHERE fran = ? AND dag = ?', kod, dag || '').map((g) => g.till));
+    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.gata
       FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
       kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak,
+      gata: s.gata ? JSON.parse(s.gata) : null, gav: gett.has(s.kod),
       idag: s.dag && s.dag === dag ? { stjarnor: s.stjarnor, tips: s.tips, ledtradar: s.ledtradar, t: s.dag_t } : null,
       inne: nu - s.sedd < INNE,
     }));
@@ -332,9 +354,27 @@ export class Hub extends DurableObject {
     }
     return { ok: true, namn: jag.namn, push };
   }
+  // en tub guldlim till en kompis, högst en per kompis och dag (givarens datum)
+  gava(id, kod, dag, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'kod' };
+    if (this.rad('SELECT 1 AS x FROM gavor WHERE fran = ? AND till = ? AND dag = ?', jag.kod, kod, dag)) return { ok: false, fel: 'idag' };
+    this.sql.exec('INSERT INTO gavor (fran, till, dag, t) VALUES (?, ?, ?, ?)', jag.kod, kod, dag, nu);
+    this.sql.exec('DELETE FROM gavor WHERE t < ?', nu - 30 * DAG);
+    return { ok: true };
+  }
+  // gåvorna som väntar på mig: namnen, och de markeras som hämtade
+  gavor(id, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    const g = this.rader(`SELECT g.fran, g.dag, s.namn FROM gavor g LEFT JOIN spelare s ON s.kod = g.fran WHERE g.till = ? AND g.hamtad = 0 LIMIT 30`, jag.kod);
+    for (const x of g) this.sql.exec('UPDATE gavor SET hamtad = 1 WHERE fran = ? AND till = ? AND dag = ?', x.fran, jag.kod, x.dag);
+    return { ok: true, antal: g.length, fran: g.map((x) => x.namn || 'Tinker') };
+  }
   bort(id) {
     const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
-    if (r) { this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
+    if (r) { this.sql.exec('DELETE FROM gavor WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
     return { ok: true };
   }
   glomToken(tokens) { for (const t of tokens) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ?', t); }
