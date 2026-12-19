@@ -106,3 +106,15 @@
   (gratisnivåns gräns, se wrangler.toml).
 - Händelser: besok, gava_till_kompis, gava_fran_kompis. Prov: besöksprov mot en låtsasserver (riktigt tryck på gåvoknappen),
   spelprov och guideprov. 0 fel.
+
+## 2026-12-19 – 1.0.11 Hamnen, en andra gata efter fyren (rapportens s2)
+- Sex nya butiker ovanför fyren, en i taget efter fyren: Sjöboden, Fiskaffären, Segelmakaren, Tullhuset, Varvet och Krogen
+  Ankaret (behöver 22–32 lagningar, kostar 1 300–2 600 mynt och 0–2 reservdelar). På gatan ligger de över vatten med en
+  träbrygga, och skylten «Hamnen» (med ett ankare) sitter mellan fyren och hamnen. Före fyren står det
+  «Hamnen · öppnar när fyren lyser».
+- Fyra nya bybor med tre berättelser var: Fiskar-Greta (Sjöboden), Sjömannen Bo (Segelmakaren), Tullaren Ruth
+  (Tullhuset) och Varvsbyggaren Arvid (Varvet).
+- Fyra nya saker: skeppsklocka (irgrön av salt tills den är putsad), sextant, fyrlykta (sveper med ljuset när den är lagad)
+  och spelur (en dansare snurrar). Önskemålet «Laga 3 klockor» räknar skeppsklocka och spelur.
+- Rättning: bybor med lika många besök kom med samma sak samma dag (tre fickur i rad). Nu får de olika saker.
+- Prov: stegprov --drag på de fyra nya, hamnprov (gatan, Greta med skeppsklockan), spelprov 4 dagar och guideprov. 0 fel.
