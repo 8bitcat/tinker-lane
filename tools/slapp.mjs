@@ -20,5 +20,5 @@ const git = (...a) => execFileSync('git', a, { cwd: ROOT, stdio: 'inherit' });
 git('add', '-A');
 git('commit', '-q', '-m', `chore(release): ${V}${title ? ' – ' + title : ''}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`);
 git('tag', `v${V}`);
-git('push', '-q'); git('push', '-q', 'origin', `v${V}`);
+execFileSync('bash', [path.join(ROOT, 'tools', 'push.sh'), 'origin', 'main'], { cwd: ROOT, stdio: 'inherit' }); execFileSync('bash', [path.join(ROOT, 'tools', 'push.sh'), 'origin', `v${V}`], { cwd: ROOT, stdio: 'inherit' });   // 8bitcat-kontots token (tools/push.sh)
 console.log(`✓ ${V} släppt: webben om ~1 min, appen vid nästa start (+ en omstart)`);
