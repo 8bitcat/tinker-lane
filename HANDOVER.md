@@ -11,6 +11,8 @@ Uppdaterad 2026-12-19 kl. 21 av sessionen kingensdator-lucky-tarjan, uppdraget �
   - Kolla med `node asc/asc-iap.mjs lista` och `node asc/asc-event.mjs lage`.
   - Saknas något: kör `node asc/asc-iap.mjs allt`, `node asc/asc-event.mjs skapa station26` och `node asc/asc-event.mjs bilder station26 app/store/event/station26`.
 
+- **Namnet på telefonen är nu «Fix It Shop» (22 dec, regel 2.3.8, Apple avvisade Cargo Boat för samma sak).** Butiken heter «Fix It Shop: Cozy Repair Game», men bygge 4 och 5 visar «Tinker Lane» under ikonen. Bytt i `app/ios/App/App/Info.plist` (CFBundleDisplayName), `ios-linux/variant.sh` (NAMN → mallens CFBundleDisplayName) och `app/capacitor.config.json` (appName; den inbyggda kopian ignoreras av git och skrivs av `cap sync`). Inga InfoPlist.strings finns. Det har inte byggts för bara det här, så namnet följer med **nästa bygge**. Bygge 5 har fortfarande det gamla namnet: bygg 1.3 (6) innan 1.3 skickas in, i stället för att koppla bygge 5 (inskickskoll.py stoppar annars). Bundle-id, SKU och APPNAMN (SwiftPM-produkten) är oförändrade.
+
 ## Nästa steg (i den här ordningen)
 1. **Eventet station26:** när bilderna står COMPLETE (`asc-event.mjs lage`), kör `node asc/asc-event.mjs skicka station26`. Det granskas för sig och visas från 21 dec.
 2. **När 1.2 är godkänd** (inte före, och 1.2 dras inte tillbaka):
