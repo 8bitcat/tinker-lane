@@ -57,7 +57,8 @@ export const EVENTS = {
   // Spelet har redan Stationen (självuppdatering 1.0.12), så händelsen kan börja så snart den är godkänd. Högst 31 dagar.
   station26: {
     ref: 'Stationen öppnar 2026', lank: 'tinkerlane://station', badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
-    publish: '2026-12-21T08:00:00Z', start: '2026-12-22T07:00:00Z', slut: '2027-01-21T22:00:00Z',
+    // flyttad 22 dec: händelsen hann inte skapas före 21 dec, och tiderna måste ligga efter granskningen (ca ett dygn)
+    publish: '2026-12-23T08:00:00Z', start: '2026-12-24T07:00:00Z', slut: '2027-01-21T22:00:00Z',
     text: {
       sv: ['Stationen öppnar', 'En ny gata, nya grannar och nya lagningar', 'Ovanför hamnen vaknar den gamla stationen: sex butiker, fyra grannar och fem kluriga nya saker att laga.'],
       en: ['The Station Opens', 'A new street, new neighbours, new repairs', 'Above the harbour the old station wakes up: six shops, four neighbours and five tricky new things to mend.'],
