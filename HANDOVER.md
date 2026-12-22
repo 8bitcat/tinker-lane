@@ -9,10 +9,10 @@ Uppdaterad 2026-12-22 kl. 10:40 av sessionen kingensdator-elegant-swing (tornets
 - **Före inskicket:** inskickskollen gav 0 fel och 1 varning (iPad-bilder, de finns). Likhetskollen gav högst 16 %. Skärmbilderna finns för 15 språk × 3 storlekar.
 - **Game Center-bilderna** för streak_7 och decor_5 (27 st) saknades sedan 19 dec. Apple stoppade inskicket för det, och `asc-gamecenter.mjs bilder` lade upp dem.
 - **Självuppdateringar:** 1.0.12 (Stationen) och 1.0.13 (15 språk) är ute.
-- **Eventet `station26`** skapades 22 dec med nya tider: synas från 23 dec, start 24 dec, slut 21 jan. Se BESLUT.md.
+- **Eventet `station26`** skapades 22 dec med nya tider (synas från 23 dec, start 24 dec, slut 21 jan) men är **inte inskickat**. Det väntar på att 1.3 blir godkänd, se Nästa steg 1.
 
 ## Nästa steg (i den här ordningen)
-1. **Eventet station26:** när bilderna står COMPLETE (`node asc/asc-event.mjs lage`), kör `node asc/asc-event.mjs skicka station26`, om det inte redan är gjort.
+1. **Eventet station26 skickas först när 1.3 står som READY_FOR_SALE** (App Store-läget 22 dec). Innehållet och djuplänken `tinkerlane://station` finns först i 1.3, och högst två inskick får vänta samtidigt. Har tiderna i `asc/asc-event.mjs` (synas 23 dec, start 24 dec) hunnit passera: flytta dem framåt och kör `skapa station26`. Kör sedan `node asc/asc-event.mjs skicka station26`. Ingen vänteloop.
 2. **Om 1.3 avvisas:** läs avslaget, rätta, och skicka om med `node asc/asc-app.mjs skicka` (det skickar om det avvisade inskicket).
 3. **E6:** när 1.3 är ute, kör pushen «Ny värld öppen!» till spelare som slutat:
    - först torrt: `POST /test/nyvarld {nyckel, torr: true}` mot tinkerlane-servern;
