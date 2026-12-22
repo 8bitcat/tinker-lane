@@ -9,6 +9,13 @@ Inget arbete pågår, och inga bakgrundsjobb, vakter eller köjobb körs.
 - **E6-pushen «Ny gata öppen!»:** den torra körningen 22 dec gav 0 mottagare. Ingen spelare med pushtoken har varit borta i 2 dagar utan att redan ha fått den, så inget skickades.
 - **Självuppdateringar:** 1.0.12 (Stationen) och 1.0.13 (15 språk) är ute. Ingen ändring väntar.
 
+## Klart
+- **1.3:** bygge 6 heter «Fix It Shop» på telefonen (2.3.8). Det har texter och skärmbilder på 15 språk, fyra nya köp med butikens priser och Game Center, och är godkänt och ute.
+- **Före inskicket:** inskickskollen gav 0 fel, startprovet hittade inga kraschrapporter i TestFlight, likhetskollen gav högst 16 %, och Carl stod som INSTALLED i TestFlight.
+- **Eventet station26:** skapat på 15 språk med bilder och inskickat efter att 1.3 kom ut.
+- **E6:** torrkörd. Skriptet `tools/nyvarld.mjs` finns för nya varv.
+- **Startprovet** körs i `asc/asc-app.mjs skicka`.
+
 ## Väntar på
 - **Apple:** granskningen av eventet station26 (`55407603`). Tornet väcker sessionen när läget ändras.
 
@@ -22,13 +29,14 @@ Inget arbete pågår, och inga bakgrundsjobb, vakter eller köjobb körs.
 - Påminnelsen «kom tillbaka efter 3 dagar» är avstängd. Den behöver cron, och servern ska hålla sig på gratisnivån. Den slås på bara om Carl säger ja till en ny kostnad. `server/test.mjs` misslyckas därför på just det testet, och det är väntat.
 
 ## Bevis
-- **Git:** (22 dec kväll) eventet inskickat och `tools/nyvarld.mjs`; 7b63f30 (namnet), 69bd954 (startprovet), f81cb9e och 85d6782 (1.3 inskickad, eventets tider). Tidigare: 507f8ad (Stationen), b463ae6 (språken och servern), 31f0818 (typsnitt, Game Center, köp), e53d0a6 (1.0.13), 08662be (eventet).
+- **Git:** ac367f5 (eventet inskickat, `tools/nyvarld.mjs`), 7b63f30 (namnet), 69bd954 (startprovet), f81cb9e och 85d6782 (1.3 inskickad, eventets tider). Tidigare: 507f8ad (Stationen), b463ae6 (språken och servern), 31f0818 (typsnitt, Game Center, köp), e53d0a6 (1.0.13), 08662be (eventet).
 - **Loggar i mappen** (ignoreras av git):
   - `bygg-1.3-6.log`: bygge 6 VALID, `Info.plist ok … Fix It Shop`, inskickskollen.
   - `asc-bilder-1.3.log`: skärmbilderna.
   - `asc-iap-1.3.log`: köpen.
   - `gc-bilder-1.3.log`: Game Center-bilderna.
   - `skicka-1.3.log`: inskicket.
-  - `asc-event-station26.log`: eventet.
+  - `asc-event-station26.log`: eventet skapat.
+  - `asc-event-skicka.log`: eventet inskickat (`55407603`).
 - **BESLUT.md** har de rekommenderade valen: bygge 6 i stället för 5, att eventet flyttades och att det väntar på 1.3.
 - **Läget i ASC:** `node asc/asc-app.mjs koll`, `node asc/asc-app.mjs inskick`, `node asc/asc-event.mjs lage`, `node asc/asc-iap.mjs lista`.
