@@ -1,6 +1,6 @@
 // Före- och efterbilder till omritningen (OMRITNING.md): varje skärm i 390×844 @3x och ark med alla saker, figurer, ikoner och hus.
 //   node tools/omritning.mjs <fore|efter|prov> [filter] [lang]   → tools/out/omritning/<scen>-<fore|efter>.png
-// Ritas på grafikkortet och med åtta sidor parallellt.
+// Ritas på grafikkortet och med fyra sidor parallellt (datorn delas med andra) och högst 100 s.
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 import fs from 'fs';
@@ -129,12 +129,13 @@ const sida = async (sparning, namn) => {
   return [cx, pg];
 };
 const t0 = Date.now();
+const stopp = setTimeout(async () => { console.log('AVBRUTET efter 100 s', fel.join('\n')); await b.close().catch(() => {}); process.exit(2); }, 100000);
 try {
   const jobb = [
     ...Object.entries(ARK).map(([n, [f, a]]) => [n, async () => { const [cx, pg] = await sida(spar(), n); const d = await pg.evaluate(f, a); fs.writeFileSync(`${UT}/${n}-${lage}.png`, Buffer.from(d.split(',')[1], 'base64')); await cx.close(); }]),
     ...Object.entries(SCENER).map(([n, [s, f]]) => [n, async () => { const [cx, pg] = await sida(s, n); await f(pg); await pg.screenshot({ path: `${UT}/${n}-${lage}.png` }); await cx.close(); }]),
   ].filter(([n]) => !filter || new RegExp(filter).test(n));
-  await Promise.all(Array.from({ length: 8 }, async () => { for (let j; (j = jobb.shift());) { try { await j[1](); } catch (e) { fel.push(j[0] + ': ' + e.message.split('\n')[0]); } } }));
-} finally { await b.close(); srv.close(); }
+  await Promise.all(Array.from({ length: 4 }, async () => { for (let j; (j = jobb.shift());) { try { await j[1](); } catch (e) { fel.push(j[0] + ': ' + e.message.split('\n')[0]); } } }));
+} finally { clearTimeout(stopp); await b.close(); srv.close(); }
 console.log(`${((Date.now() - t0) / 1000).toFixed(1)} s`, fel.length ? '\n' + fel.join('\n') : 'inga fel');
 process.exit(fel.length ? 1 : 0);
