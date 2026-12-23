@@ -68,7 +68,7 @@ while (Date.now() - t0 < 200000) {
     await pg.waitForTimeout(300);
     dag++; console.log('dag klar', s.day, 'mynt', s.coins, 'lagat', s.rep);
     if (dag >= dagar) break;
-    const köpt = await pg.evaluate(() => { const t = window.__tl; t.G.modal = null; const ut = []; while (t.canRenovate()) { const sh = t.renovate(); t.G.onRenovated(sh); ut.push(sh.id); } for (const v of ['hammare', 'stamgaffel', 'symaskin']) if (t.buyTool(v)) ut.push(v); t.persist(); return ut; });
+    const köpt = await pg.evaluate(() => { const t = window.__tl; t.G.modal = null; const ut = []; while (t.canRenovate()) { const sh = t.renovate(); if (sh.etapp) { ut.push(`${sh.sh.id} del ${sh.etapp}`); continue; } t.G.onRenovated(sh); ut.push(sh.id); } for (const v of ['hammare', 'stamgaffel', 'symaskin']) if (t.buyTool(v)) ut.push(v); t.persist(); return ut; });
     if (köpt.length) console.log('  köpt/öppnat:', köpt.join(', '));
     await pg.goto(url(dag)); await pg.waitForTimeout(900);
     continue;

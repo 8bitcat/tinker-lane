@@ -1,6 +1,6 @@
 // Sparläget (tinkerlane.save) och köpen (tinkerlane.kop, för sig så att inget i spelet kan ta bort ett köp).
 // Här bor spelets regler: dagens kö, verktygen, gatan, sviten, dagens belöning och köpen.
-import { TOOLS, BASE_TOOLS, ITEM_INFO, PEOPLE, PEOPLE_ORDER, SHOPS, GIFTS, NICK_A, NICK_B, GLUE_COST, WINTER_GOAL, WISHES, WISH_PRIZE, STATION_ITEMS, COLLECTIONS } from './data.js';
+import { TOOLS, DECOR, BASE_TOOLS, ITEM_INFO, PEOPLE, PEOPLE_ORDER, SHOPS, GIFTS, NICK_A, NICK_B, GLUE_COST, WINTER_GOAL, WISHES, WISH_PRIZE, STATION_ITEMS, COLLECTIONS } from './data.js';
 
 const KEY = 'tinkerlane.save', KOP_KEY = 'tinkerlane.kop';
 const fresh = () => ({
@@ -8,9 +8,12 @@ const fresh = () => ({
   repaired: 0, shopIdx: 0, shopProg: 0, open: {}, visits: {}, cards: [], queue: null, served: 0, waiting: [],
   special: '', gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, days: [], sessions: 0,
   lastSeen: 0, nick: '', seen: {}, offer: 0, t0: Date.now(), teaseDay: 0, lit: 0, decor: {}, best: {}, mended: {}, coll: {},
+  bal: 1, gammal: 0, shopSteg: 0,
 });
-function read() { try { const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.tools = { ...fresh().tools, ...s.tools }; return s; } catch { return fresh(); } }
+// bal saknas i sparningar från före 1.0.14: den som redan har lagat något räknas som gammal och behåller butikernas gamla krav
+function read() { try { const p = JSON.parse(localStorage.getItem(KEY) || '{}'), s = { ...fresh(), ...p }; if (!p.bal && p.repaired > 0) s.gammal = 1; s.tools = { ...fresh().tools, ...s.tools }; return s; } catch { return fresh(); } }
 export const S = read();
+if (!S.gammal) for (const s of SHOPS) if (s.ny) s.need = s.ny;
 // lagade saker (samlingarna, 1.3): fylls i från stjärnorna och tack-korten för den som spelat förut
 if (!S.mended || typeof S.mended !== 'object') S.mended = {};
 if (!S.coll || typeof S.coll !== 'object') S.coll = {};
@@ -29,8 +32,11 @@ export const isWinter = () => { const md = today().slice(5); return md >= '12-15
 export const addDays = (date, n) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); return dateStr(d); };
 export function weekOf(date) { const d = new Date(date + 'T12:00:00'); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day + 3); const w1 = new Date(d.getFullYear(), 0, 4); return `${d.getFullYear()}-W${pad(1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7))}`; }
 export function markDay() { const t = today(); if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 400) S.days.shift(); persist(); } }
+// högst ett erbjudande per spelpass som spelet visar självt, och Startpaketet först
+let saljt = false;
+export const farSalja = (forst) => { if (saljt || (!forst && !S.offer && !kop.own.startpaket)) return false; saljt = true; return true; };
 // en ny session = appen öppnad efter minst 20 minuter borta (Startpaketet erbjuds från tredje sessionen)
-export function markSession() { const now = Date.now(); if (now - (S.lastSeen || 0) > 20 * 60e3) S.sessions++; S.lastSeen = now; persist(); }
+export function markSession() { const now = Date.now(); if (now - (S.lastSeen || 0) > 20 * 60e3) S.sessions++, saljt = false; S.lastSeen = now; persist(); }
 export function touch() { S.lastSeen = Date.now(); }
 
 // ---------- verktyg ----------
@@ -230,15 +236,38 @@ export function wishCount(kind, cust) {
 // ---------- gatan ----------
 export const nextShop = () => SHOPS[S.shopIdx] || null;
 export const shopReady = () => { const s = nextShop(); return !!s && S.shopProg >= s.need; };
-export const canRenovate = () => { const s = nextShop(); return !!s && S.shopProg >= s.need && S.coins >= s.cost && S.rare >= s.rare; };
+// Renoveringen betalas i delar, en per ungefär åtta lagningar, så att mynten har något att göra hela vägen. Summan är
+// butikens pris. Reservdelarna behövs till den sista delen, som öppnar butiken.
+export const delar = (s) => Math.max(1, Math.round(s.need / 8));
+export const delKrav = (s, j) => Math.ceil(s.need * j / delar(s));
+const betalt = (s, j) => (j >= delar(s) ? s.cost : Math.round(s.cost * j / delar(s) / 5) * 5);
+// hur många delar som går att betala nu (alla som är redo tas i ett tryck)
+function delRedo() {
+  const s = nextShop(); if (!s) return 0;
+  const n = delar(s), k = S.shopSteg | 0; let j = k;
+  while (j < n && S.shopProg >= delKrav(s, j + 1) && S.coins >= betalt(s, j + 1) - betalt(s, k) && (j + 1 < n || S.rare >= s.rare)) j++;
+  return j - k;
+}
+// nästa tryck: priset, om den sista delen ingår, och hur många lagningar som saknas till nästa del
+export function nastaDel() {
+  const s = nextShop(); if (!s) return null;
+  const k = S.shopSteg | 0, j = k + Math.max(1, delRedo());
+  return { j, av: delar(s), kost: betalt(s, j) - betalt(s, k), sista: j >= delar(s), kvar: Math.max(0, delKrav(s, k + 1) - S.shopProg) };
+}
+export const canRenovate = () => delRedo() > 0;
 export function renovate() {
   const s = nextShop();
   if (!s || !canRenovate()) return null;
-  S.coins -= s.cost; S.rare -= s.rare; S.open[s.id] = 1; S.shopIdx++; S.shopProg = 0;
+  const d = nastaDel();
+  S.coins -= d.kost;
+  if (!d.sista) { S.shopSteg = d.j; persist(); return { etapp: d.j, av: d.av, sh: s }; }
+  S.rare -= s.rare; S.open[s.id] = 1; S.shopIdx++; S.shopProg = 0; S.shopSteg = 0;
   wishCount('butik');
   persist();
   return s;
 }
+// allt som mynten räcker till är köpt: butikerna, verktygen och inredningen
+export const allBought = () => allOpen() && TOOLS.every((t) => hasTool(t.id)) && DECOR.every((d) => d.iap || S.decor[d.id]);
 export const allOpen = () => S.shopIdx >= SHOPS.length;
 
 // ---------- sviten (dagar i rad med minst en lagning). Förlåtande: ett frysskydd i veckan ----------
@@ -264,11 +293,12 @@ export const freezeLeft = () => S.streak.freeze !== weekOf(today());
 
 // ---------- dagens belöning: sju kort, ett per dag man spelar ----------
 export const giftReady = () => S.gift.last !== today();
+// 20 % extra mynt från tredje dagen man spelar. Räknar alla dagar, så en missad dag tar inget.
+export const giftBonus = () => S.days.length >= 3;
 export function takeGift() {
   if (!giftReady()) return null;
   const g = GIFTS[S.gift.i % 7], day = (S.gift.i % 7) + 1;
-  // sviten ger 20 % extra mynt från tredje dagen i rad
-  const bonus = streakNow() >= 3 && g.coins ? Math.round(g.coins * 0.2) : 0;
+  const bonus = giftBonus() && g.coins ? Math.round(g.coins * 0.2) : 0;
   S.coins += (g.coins || 0) + bonus; S.glue += g.glue || 0; S.rare += g.rare || 0;
   S.gift.i++; S.gift.last = today();
   persist();
@@ -289,9 +319,9 @@ export const PRODUCTS = {
   guldlim5: { usd: '$0.99', sek: '10 kr', icon: 'glue' },
   stationspaket: { once: true, usd: '$2.99', sek: '39 kr', icon: 'crate', nytt: 1 },
   lyxinredning: { once: true, usd: '$1.99', sek: '29 kr', icon: 'workshop', nytt: 1 },
-  allt: { once: true, usd: '$19.99', sek: '249 kr', icon: 'toolbox', best: 1, nytt: 1 },
+  allt: { once: true, usd: '$19.99', sek: '249 kr', icon: 'toolbox', nytt: 1 },
 };
-export const ORDER = ['stationspaket', 'lyxinredning', 'verktygslada', 'arbetsbank', 'startpaket', 'guldlim5', 'allt'];
+export const ORDER = ['startpaket', 'verktygslada', 'arbetsbank', 'lyxinredning', 'allt', 'stationspaket', 'guldlim5'];
 function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
@@ -312,5 +342,5 @@ export function grantProduct(k) {
   return true;
 }
 export function revokeProduct(k) { if (kop.own[k]) { delete kop.own[k]; persistKop(); } }
-// Startpaketet erbjuds i 72 timmar från tredje sessionen (det går alltid att köpa i butiken)
-export const offerLeft = () => (S.offer ? Math.max(0, S.offer + 72 * 3600e3 - Date.now()) : 0);
+// Startpaketets låda står på disken tills det köps eller spelaren säger «Inte nu». Ingen nedräkning: det säljs alltid i butiken
+export const offerOn = () => !!S.offer && !S.offerNej && !kop.own.startpaket;

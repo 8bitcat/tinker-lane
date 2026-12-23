@@ -1,11 +1,11 @@
 // Notiserna (grundreglerna: lokala påminnelser + push från vår egen server tinkerlane.8bitcat.io).
 // - Lokalt, schemalagt när appen går i bakgrunden: nya kunder nästa dag vid den tid man brukar spela (texterna
-//   roterar), en räddning för verkstadslampan (sviten) på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag,
+//   roterar) och en sista efter 3 och 7 dagar. Ingen varning om sviten: en missad dag kostar inget. Högst 2 per dag,
 //   aldrig 21–08, och ingenting efter 14 dagar utan appen.
 // - Frågan ställs efter första dagens slut: först spelets egen ruta (screens.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis har öppnat en ny butik».
 import { L, LANG } from './i18n.js';
-import { S, streakNow, today, nick, gataNu } from './state.js';
+import { S, streakNow, nick, gataNu } from './state.js';
 import { vanner } from './vanner.js';
 import { PEOPLE, SHOPS } from './data.js';
 
@@ -34,9 +34,8 @@ const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate(
 
 // alla notiser som borde ligga i kö just nu: [{ id, prio, t, body }]
 export function plan(now = Date.now()) {
-  const out = [], solved = S.streak.last === today(), sn = streakNow(), h = Math.min(20, Math.max(9, N.hour | 0));
+  const out = [], h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(now / DAY);
-  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(solved ? 1 : 0, 20, 15), body: L(['Your workshop lamp has burned for {0} days. Mend one thing tonight to keep it lit.', 'Verkstadslampan har lyst i {0} dagar. Laga en sak i kväll så slocknar den inte.'], sn) });
   out.push({ id: IDS.knock, prio: 1, t: at(1, h, 5), body: L(KNOCKS[(dayNo + 1) % KNOCKS.length]) });
   const who = S.waiting?.[0] ? L(PEOPLE[S.waiting[0].p]?.name || ['A villager', 'En bybo']) : L(['A villager', 'En bybo']);
   const sh = SHOPS[S.shopIdx];

@@ -9,7 +9,7 @@ import { play, blip } from './sound.js';
 import { person } from './people.js';
 import { thumb } from './items.js';
 import { PEOPLE, ITEM_INFO, AGAIN, NEED_TOOL, SHOPS, WINTER_LINES, DECOR, TROPHIES } from './data.js';
-import { nick, S, persist, ensureQueue, dayOver, capacity, finishRepair, sendWaiting, canFix, missingTools, toolOf, autoPolish, owns, offerLeft, nextShop, payFor, tipFor, hasTool, canRenovate } from './state.js';
+import { nick, S, persist, ensureQueue, dayOver, capacity, finishRepair, sendWaiting, canFix, missingTools, toolOf, autoPolish, owns, offerOn, nextShop, payFor, tipFor, hasTool, canRenovate, nastaDel } from './state.js';
 import { startRepair, drawRepair, previewRepair, progress, stepLabel, stepNow, repair, clearRepair, stepTool, toolIcon } from './steps.js';
 
 // W: verkstadens läge. phase: idle → enter → talk → fix → done → leave → idle
@@ -186,13 +186,11 @@ export function drawWorkshop(c, dt) {
   // disken
   rect(c, 0, counterY, V.W, 12, PAL.wood4); rect(c, 0, counterY + 1, V.W, 9, PAL.wood1); rect(c, 0, counterY + 1, V.W, 1, PAL.wood0); rect(c, 0, counterY + 8, V.W, 2, PAL.wood2);
   rect(c, 0, counterY + 12, V.W, 3, SHADOW);
-  // Startpaketet: en låda på disken så länge erbjudandet gäller
-  if (offerLeft() > 0 && !owns('startpaket') && W.phase !== 'fix') {
+  // Startpaketet: en låda på disken tills spelaren köper det eller säger «Inte nu»
+  if (offerOn() && W.phase !== 'fix') {
     const bx = x + w / 2 + 6, by = counterY - 14;
     icon(c, 'crate', bx, by);
     if (Math.sin(G.t * 4) > 0) rect(c, bx + 14, by - 2, 2, 2, PAL.lamp0);
-    const tag = Math.max(1, Math.ceil(offerLeft() / 3600e3)) + ' h', tw = textW(tag) + 6;
-    panel(c, bx + 8 - tw / 2, by - 13, tw, 11, 'brass'); text(c, tag, bx + 8, by - 11, { align: 'c', color: PAL.ink0 });
     hit(bx - 6, by - 14, 28, 30, () => { G.st8('startpaket_lada'); G.show('offer'); });
   }
   // arbetsbänken
@@ -218,7 +216,7 @@ export function drawWorkshop(c, dt) {
     drawRepair(c, box, W.phase === 'fix' || W.phase === 'done' ? dt : 0);
   } else if (cust && (W.phase === 'enter' || W.phase === 'talk')) {
     // saken ligger stor på bänken medan kunden berättar, med vad som är fel
-    previewRepair(c, box, cust, W.phase === 'enter' ? Math.min(1, W.t / 0.9) : 1);
+    previewRepair(c, box, cust, W.phase === 'enter' ? Math.min(1, W.t / 0.9) : 1, S.repaired === 0);
     if (W.phase === 'talk') { const f = L(ITEM_INFO[cust.item].fel || ['', '']), lw = textW(f) + 14, ly = benchY + benchH - 58; if (f) { label(c, x + (w - lw) / 2, ly, lw, 14); text(c, f, x + w / 2, ly + 3, { align: 'c', color: PAL.ink1 }); } }
   } else if (!cust && dayOver()) {
     // dagens slut: skylten «Stäng för i dag»
@@ -343,7 +341,7 @@ function drawInfo(c, Lo) {
   // skylten till höger på första raden: en butik som kan öppna går före Extra arbetsbänk
   if (W.phase !== 'fix' && W.phase !== 'done') {
     const ns = nextShop();
-    const sign = ns && canRenovate() ? { t: L(['{0} can open >', '{0} kan öppna >'], L(ns.name)), kind: 'lamp', fn: () => { G.st8('renovera_skylt'); G.go('lane'); } }
+    const sign = ns && canRenovate() ? { t: L(nastaDel().sista ? ['{0} can open >', '{0} kan öppna >'] : ['Renovate {0} >', 'Renovera {0} >'], L(ns.name)), kind: 'lamp', fn: () => { G.st8('renovera_skylt'); G.go('lane'); } }
       : W.benchSign ? { t: L(['+2 customers a day >', '+2 kunder om dagen >']), kind: 'brass', fn: () => { G.st8('arbetsbank_skylt'); G.go('shop', { mark: 'arbetsbank', from: 'skylt' }); } } : null;
     if (sign) { const bw = textW(sign.t) + 10; button(c, x + w - bw - 2, infoY, bw, 12, sign.t, sign.fn, { kind: sign.kind, noRivets: true }); }
   }
