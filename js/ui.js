@@ -88,7 +88,7 @@ export function button(c, x, y, w, h, label, fn, o = {}) {
   rect(c, x + 2, y0 + 1, w - 4, hh - 2, K.mid); rect(c, x + 1, y0 + 2, w - 2, hh - 4, K.mid);
   rect(c, x + 1, y0 + 2, w - 2, Math.max(1, Math.round(hh * 0.42) - 2), M);
   rect(c, x + 2, y0 + 1, w - 4, 1, K.top); rect(c, x + 1, y0 + 2, 1, hh - 7, K.top);
-  const lh = down || h <= 14 ? 1 : 3; rect(c, x + 1, y0 + hh - 1 - lh, w - 2, lh - 1, K.low); rect(c, x + 2, y0 + hh - 2, w - 4, 1, K.low);
+  const lh = down ? 1 : h <= 16 ? 2 : 3; rect(c, x + 1, y0 + hh - 1 - lh, w - 2, lh - 1, K.low); rect(c, x + 2, y0 + hh - 2, w - 4, 1, K.low);
   // nitar i hörnen
   if (h >= 16 && w >= 30 && !o.noRivets) for (const [a, b] of [[4, 4], [w - 6, 4], [4, h - 9], [w - 6, h - 9]]) { rect(c, x + a, y0 + b, 2, 2, K.low); rect(c, x + a, y0 + b, 1, 1, K.top); }
   const tw = textW(label) + (o.icon ? 18 : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 10) / 2) + dy;

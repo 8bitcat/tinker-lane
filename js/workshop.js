@@ -390,7 +390,7 @@ function drawInfo(c, Lo) {
     const ns = nextShop();
     const sign = ns && canRenovate() ? { t: L(nastaDel().sista ? ['{0} can open >', '{0} kan öppna >'] : ['Renovate {0} >', 'Renovera {0} >'], L(ns.name)), kind: 'lamp', fn: () => { G.st8('renovera_skylt'); G.go('lane'); } }
       : W.benchSign ? { t: L(['+2 customers a day >', '+2 kunder om dagen >']), kind: 'brass', fn: () => { G.st8('arbetsbank_skylt'); G.go('shop', { mark: 'arbetsbank', from: 'skylt' }); } } : null;
-    if (sign) { const bw = textW(sign.t) + 10; button(c, x + w - bw - 2, infoY, bw, 12, sign.t, sign.fn, { kind: sign.kind, noRivets: true }); }
+    if (sign) { const bw = textW(sign.t) + 10; button(c, x + w - bw - 2, infoY - 1, bw, 15, sign.t, sign.fn, { kind: sign.kind, noRivets: true }); }
   }
   const s = nextShop();
   if (s) text(c, L(['Lane', 'Gatan']) + ': ' + L(s.name) + ` ${Math.min(S.shopProg, s.need)}/${s.need}`, x + 6, infoY + 14, { color: PAL.brass1 });

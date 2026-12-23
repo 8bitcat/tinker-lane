@@ -12,7 +12,7 @@ import { person, silhouette } from './people.js';
 import { thumb } from './items.js';
 import { toolIcon, repair } from './steps.js';
 import { decorIcon } from './ikoner.js';
-import { facade } from './husen.js';
+import { facade, kortNamn } from './husen.js';
 import { kvallsvy, kompisgata, rad, radLjus, mellan, gavelmark, taget, marke, ANKARE, LOKET } from './gata.js';
 import { TOOLS, ITEM_INFO, PEOPLE, SHOPS, GIFTS, MORE, GLUE_COST, WINTER_GOAL, DECOR, WISH_PRIZE, COLLECTIONS, TROPHIES } from './data.js';
 import { buyDecor, S, persist, hasTool, buyTool, buyGlue, nextShop, canRenovate, renovate, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, giftBonus, delar, delKrav, nastaDel, nick, rollNick, today, capacity, wishes, wishDef, wishesDone, gataNu, decorLocked, collProgress, collsDone } from './state.js';
@@ -134,7 +134,7 @@ export function drawLane(c, dt) {
     if (ren >= 0) renovating(c, sh, fx, yy, ren);
     else facade(c, sh, fx, yy, 96, 70, open ? 'open' : isNext ? 'next' : 'locked', G.t, isNext ? S.shopProg / sh.need : 0);
     panel(c, ix, yy + 2, iw, 70, open ? 'paper' : isNext ? 'paper' : 'dark');
-    text(c, L(sh.name), ix + 6, yy + 8, { color: open || isNext ? PAL.ink1 : PAL.ink3 });
+    text(c, textW(L(sh.name)) > iw - 28 ? kortNamn(L(sh.name), iw - 28) : L(sh.name), ix + 6, yy + 8, { color: open || isNext ? PAL.ink1 : PAL.ink3 });
     if (open) { icon(c, 'check', ix + iw - 20, yy + 4); para(c, L(sh.about), ix + 6, yy + 20, iw - 12, { color: PAL.ink3 }); const who = Object.entries(PEOPLE).find(([, p]) => p.home === sh.id); if (who) person(c, who[0], ix + iw - 16, yy + 66, { s: 6, t: G.t, mood: 'glad' }); }
     else if (isNext) {
       const prog = Math.min(sh.need, S.shopProg);
@@ -218,7 +218,7 @@ export function drawShop(c) {
   fond(c, 'butik', 0, top, V.W, bot - top, (g, W, H) => bradvagg(g, 0, 0, W, H, '#6a4028', 14, 9));
   const mark = G.data?.mark, pitch = G.data?.pitch;
   const tools = TOOLS.filter((t) => t.cost);
-  const rowH = 48, pitchH = pitch ? 30 : 0;
+  const radMax = Math.max(...[...TOOLS, ...DECOR].map((q) => wrap(L(q.about), w - 116).length)), rowH = 30 + Math.max(2, radMax) * 9, pitchH = pitch ? 30 : 0;
   const contentH = pitchH + 18 + tools.length * rowH + rowH + 26 + 22 + DECOR.length * rowH + ORDER.length * 90 + 70;
   const off = scroll(c, 'shop', 0, top, V.W, bot - top, contentH);
   let y = top + 4 - off;
@@ -355,11 +355,12 @@ export function drawModal(c) { const f = M[G.modal]; if (f) f(c, G.mdata || {});
 M.gift = (c, d) => {
   // guidens sista steg pekar på gåvan: när den öppnas är guiden klar
   if ((S.seen.guide | 0) === 4) { S.seen.guide = 99; persist(); G.st8('guide_klar'); }
-  const r = modal(c, 236, 262, L(['Daily gift', 'Dagens gåva']), d.got ? null : G.close);
-  para(c, L(['A gift for every day you open the workshop. A missed day takes nothing away.', 'En gåva för varje dag du öppnar verkstaden. En missad dag tar inte bort något.']), r.x + 2, r.y, r.w - 4, { color: PAL.ink3, align: 'c' });
+  const intro = L(['A gift for every day you open the workshop. A missed day takes nothing away.', 'En gåva för varje dag du öppnar verkstaden. En missad dag tar inte bort något.']);
+  const r = modal(c, 236, 262, L(['Daily gift', 'Dagens gåva']), d.got ? null : G.close), y0 = r.y + 2 + Math.max(2, wrap(intro, r.w - 4).length) * LINE;   // långa språk: korten börjar längre ner
+  para(c, intro, r.x + 2, r.y, r.w - 4, { color: PAL.ink3, align: 'c' });
   const cw = Math.floor((r.w - 12) / 4), ch = 52, cur = S.gift.i % 7, ready = giftReady();
   GIFTS.forEach((g, i) => {
-    const col = i % 4, row = Math.floor(i / 4), gx = r.x + col * (cw + 4) + (row ? cw / 2 + 2 : 0), gy = r.y + 26 + row * (ch + 6);
+    const col = i % 4, row = Math.floor(i / 4), gx = r.x + col * (cw + 4) + (row ? cw / 2 + 2 : 0), gy = y0 + row * (ch + 6);
     const taken = i < cur || (i === cur && !ready), now = i === cur && ready;
     if (d.got && i === d.got.i) {
       // kortet vänds: smalnar av, byter sida och växer ut igen
@@ -369,11 +370,11 @@ M.gift = (c, d) => {
       return;
     }
     panel(c, gx, gy, cw, ch, now ? 'lamp' : taken ? 'paper' : 'crate');
-    text(c, L(['Day {0}', 'Dag {0}'], i + 1), gx + cw / 2, gy + 4, { align: 'c', color: taken ? PAL.ink4 : now ? PAL.ink0 : PAL.cream });
+    text(c, L(['Day {0}', 'Dag {0}'], i + 1), gx + cw / 2, gy + 4, { align: 'c', color: taken ? PAL.ink4 : now ? PAL.ink0 : PAL.paper, shadow: taken || now ? null : PAL.ink1 });
     const ic = g.rare ? 'rare' : g.glue ? 'glue' : 'coin';
     icon(c, ic, gx + cw / 2 - 8, gy + 16, { alpha: taken ? 0.4 : 1 });
-    text(c, g.coins ? String(g.coins) + (g.rare ? '+★' : '') : g.glue ? '1' : '1', gx + cw / 2, gy + 36, { align: 'c', color: taken ? PAL.ink4 : now ? PAL.ink0 : PAL.brass0 });
-    if (taken) icon(c, 'check', gx + cw - 16, gy + 2);
+    text(c, g.coins ? String(g.coins) + (g.rare ? '+★' : '') : g.glue ? '1' : '1', gx + cw / 2, gy + 36, { align: 'c', color: taken ? PAL.ink4 : now ? PAL.ink0 : PAL.paper, shadow: taken || now ? null : PAL.ink1 });
+    if (taken) icon(c, 'check', gx + cw - 17, gy + 32);
   });
   const sn = streakNow();
   text(c, (sn === 1 ? L(['Streak: 1 day', 'Svit: 1 dag']) : L(['Streak: {0} days', 'Svit: {0} dagar'], sn)) + (giftBonus() ? ' · +20%' : ''), r.x + r.w / 2, r.y + r.h - 46, { align: 'c', color: PAL.lamp3 });
@@ -390,7 +391,7 @@ M.gift = (c, d) => {
     play('gava'); G.st8('gava');
     const parts = [got.coins && `${got.coins + got.bonus} ` + L(['coins', 'mynt']), got.glue && L(['a tube of gold glue', 'en tub guldlim']), got.rare && L(['a rare spare part', 'en sällsynt reservdel'])].filter(Boolean);
     const col = gi % 4, row = Math.floor(gi / 4), cwid = Math.floor((r.w - 12) / 4);
-    G.mdata = { got: { g: got, i: gi, t0: G.t, x: r.x + col * (cwid + 4) + (row ? cwid / 2 + 2 : 0) + cwid / 2 - 8, y: r.y + 26 + row * 58 + 16,
+    G.mdata = { got: { g: got, i: gi, t0: G.t, x: r.x + col * (cwid + 4) + (row ? cwid / 2 + 2 : 0) + cwid / 2 - 8, y: y0 + row * 58 + 16,
       reward: { icon: got.rare ? 'rare' : got.glue ? 'glue' : 'coin', title: L(['Day {0}', 'Dag {0}'], got.day), body: parts.join(', ') + (got.bonus ? ` (+20 %: ${got.bonus})` : '') + '.' } } };
     G.coinFrom = before; G.coinDelay = 1.1;
   }, { kind: 'lamp', icon: 'gift' });
@@ -410,7 +411,7 @@ const bookGroups = () => {
   return [...COLLECTIONS.map((cl) => ({ cl, items: cl.items })), ...(rest.length ? [{ cl: null, items: rest }] : [])];
 };
 M.book = (c) => {
-  const cols = 4, ch = 56, HEAD = 34;
+  const cols = 4, ch = 56, HEAD = 40;
   const r = modal(c, 226, 330, L(['Mended things', 'Lagade saker']), G.close), cw = Math.floor((r.w - 4) / cols);
   const groups = bookGroups();
   const total = 26 + groups.reduce((a, g) => a + HEAD + Math.ceil(g.items.length / cols) * ch, 0);
@@ -422,15 +423,15 @@ M.book = (c) => {
     if (y0 > r.y - HEAD && y0 < r.y + r.h) {
       const done = g.cl && S.coll[g.cl.id], n = g.cl ? collProgress(g.cl) : 0;
       panel(c, r.x + 2, y0, r.w - 4, HEAD - 4, done ? 'brass' : 'wood');
-      text(c, g.cl ? L(g.cl.name) : L(['Winter week', 'Vinterveckan']), r.x + 8, y0 + 4, { color: done ? PAL.ink0 : PAL.paper });
+      text(c, g.cl ? L(g.cl.name) : L(['Winter week', 'Vinterveckan']), r.x + 8, y0 + 4, { color: done ? PAL.ink0 : PAL.paper, shadow: done ? null : PAL.ink1 });
       if (g.cl) {
-        text(c, done ? '✓ ' + L(['Complete', 'Klar']) : `${n}/${g.items.length}`, r.x + r.w - 30, y0 + 4, { align: 'r', color: done ? PAL.grn3 : PAL.lamp0 });
+        text(c, done ? '✓ ' + L(['Complete', 'Klar']) : `${n}/${g.items.length}`, r.x + r.w - 30, y0 + 4, { align: 'r', color: done ? PAL.grn3 : PAL.lamp0, shadow: done ? null : PAL.ink1 });
         const p = g.cl.prize, bits = [p.coins && `${p.coins}`, p.rare && `+${p.rare}`, p.glue && `+${p.glue}`].filter(Boolean);
-        let bx = r.x + 8; const by = y0 + 15;
-        icon(c, 'coin', bx, by - 3); text(c, `${p.coins}`, bx + 18, by, { color: done ? PAL.ink1 : PAL.cream2 }); bx += 22 + textW(`${p.coins}`);
-        if (p.rare) { icon(c, 'rare', bx, by - 3); text(c, `${p.rare}`, bx + 18, by, { color: done ? PAL.ink1 : PAL.cream2 }); bx += 26; }
-        if (p.glue) { icon(c, 'glue', bx, by - 3); text(c, `${p.glue}`, bx + 18, by, { color: done ? PAL.ink1 : PAL.cream2 }); bx += 26; }
-        trophyIcon(c, g.cl.decor, r.x + r.w - 16, y0 + 14, !done);
+        let bx = r.x + 8; const by = y0 + 20;
+        icon(c, 'coin', bx, by - 3); text(c, `${p.coins}`, bx + 18, by, { color: done ? PAL.ink1 : PAL.paper, shadow: done ? null : PAL.ink1 }); bx += 22 + textW(`${p.coins}`);
+        if (p.rare) { icon(c, 'rare', bx, by - 3); text(c, `${p.rare}`, bx + 18, by, { color: done ? PAL.ink1 : PAL.paper, shadow: done ? null : PAL.ink1 }); bx += 26; }
+        if (p.glue) { icon(c, 'glue', bx, by - 3); text(c, `${p.glue}`, bx + 18, by, { color: done ? PAL.ink1 : PAL.paper, shadow: done ? null : PAL.ink1 }); bx += 26; }
+        trophyIcon(c, g.cl.decor, r.x + r.w - 16, y0 + 17, !done);
         void bits;
       }
     }
@@ -472,10 +473,10 @@ M.wishes = (c) => {
   let y = r.y + 34;
   W.g.forEach((g, i) => {
     const def = wishDef(g.id); if (!def) return;
-    panel(c, r.x + 2, y, r.w - 4, 40, g.done ? 'paper' : 'cream');
-    text(c, L(def.text, def.n), r.x + 10, y + 6, { color: g.done ? PAL.grn2 : PAL.ink1 });
-    const bw = r.w - 62; matare(c, r.x + 10, y + 21, bw, 8, g.k / def.n, g.done ? PAL.grn1 : PAL.lamp2);
-    text(c, `${g.k}/${def.n}`, r.x + 10 + bw, y + 31, { align: 'r', color: PAL.ink3 });
+    panel(c, r.x + 2, y, r.w - 4, 41, 'paper');
+    text(c, L(def.text, def.n), r.x + 10, y + 4, { color: g.done ? PAL.grn2 : PAL.ink1 });
+    const bw = r.w - 62; matare(c, r.x + 10, y + 16, bw, 8, g.k / def.n, g.done ? PAL.grn1 : PAL.lamp2);
+    text(c, `${g.k}/${def.n}`, r.x + 10 + bw, y + 26, { align: 'r', color: PAL.ink3 });
     const pris = WISH_PRIZE[i] || 'glue';
     icon(c, pris, r.x + r.w - 38, y + 12);
     if (g.done) icon(c, 'check', r.x + r.w - 22, y + 12);
@@ -486,13 +487,13 @@ M.wishes = (c) => {
 };
 // belöningsruta: ikon, rubrik, text, ett tryck stänger
 M.reward = (c, d) => {
-  const r = modal(c, 220, d.shop ? 210 : 170, d.title || '', G.close);
+  const r = modal(c, 220, d.shop ? 224 : 170, d.title || '', G.close);
   const k = Math.min(1, (G.t - (d.t0 ??= G.t)) * 3);
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + G.t; rect(c, r.x + r.w / 2 + Math.cos(a) * 30 * k, r.y + 22 + Math.sin(a) * 14 * k, 2, 2, [PAL.lamp1, PAL.brass0, PAL.rose1, PAL.teal0][i % 4]); }
-  if (d.shop) facade(c, d.shop, r.x + r.w / 2 - 48, r.y + 2, 96, 70, 'open', G.t);
+  if (d.shop) facade(c, d.shop, r.x + r.w / 2 - 48, r.y + 18, 96, 70, 'open', G.t);
   else if (d.tool) { rect(c, r.x + r.w / 2 - 14, r.y + 6, 28, 28, PAL.cream2); toolIcon(c, d.tool, r.x + r.w / 2 - 8, r.y + 12); }
   else icon(c, d.icon || 'star', r.x + r.w / 2 - 8, r.y + 12);
-  const ty = d.shop ? r.y + 80 : r.y + 42;
+  const ty = d.shop ? r.y + 98 : r.y + 42;
   para(c, d.body || '', r.x + 4, ty, r.w - 8, { color: PAL.ink1, align: 'c' });
   button(c, r.x + 40, r.y + r.h - 28, r.w - 80, 22, L(['Lovely!', 'Härligt!']), G.close, { kind: 'lamp' });
 };
@@ -601,9 +602,9 @@ M.cards = (c) => {
     if (yy < r.y - rowH || yy > r.y + r.h) return;
     const P2 = PEOPLE[cd.p], vis = P2.visits[cd.v];
     panel(c, r.x, yy, r.w - 4, rowH - 4, 'paper');
-    person(c, cd.p, r.x + 16, yy + 44, { s: 7, still: true, mood: 'glad' });
-    text(c, L(P2.name) + ' · ' + (cd.v + 1) + '/3', r.x + 32, yy + 4, { color: PAL.rain3 });
-    if (vis) para(c, '«' + L(vis.thanks) + '»', r.x + 32, yy + 15, r.w - 40, { color: PAL.ink1, lh: 10 });
+    person(c, cd.p, r.x + 18, yy + 48, { s: 7, still: true, mood: 'glad' });
+    text(c, L(P2.name) + ' · ' + (cd.v + 1) + '/3', r.x + 37, yy + 4, { color: PAL.rain3 });
+    if (vis) para(c, '«' + L(vis.thanks) + '»', r.x + 37, yy + 15, r.w - 46, { color: PAL.ink1, lh: 10 });
   });
   endScroll(c);
 };
@@ -650,7 +651,7 @@ M.friends = (c) => {
   let y = r.y;
   panel(c, r.x, y, r.w, 54, 'wood');
   text(c, L(['Your friend code', 'Din kompiskod']), r.x + 8, y + 5, { color: PAL.paper });
-  text(c, kod ? kod.slice(0, 3) + ' ' + kod.slice(3) : '· · ·', r.x + 8, y + 17, { scale: 2, color: PAL.brass1 });
+  text(c, kod ? kod.slice(0, 3) + ' ' + kod.slice(3) : '· · ·', r.x + 8, y + 17, { scale: 2, color: PAL.paper, shadow: PAL.ink1 });
   text(c, nick(), r.x + 8, y + 40, { color: PAL.cream });
   iconButton(c, r.x + r.w - 52, y + 28, 'restore', () => { rollNick(); fr.t = -99; }, { size: 20 });
   iconButton(c, r.x + r.w - 26, y + 28, 'share', () => G.invite?.(), { size: 20, on: true });

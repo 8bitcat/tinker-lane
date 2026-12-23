@@ -61,9 +61,15 @@ function dorr(g, x, y, w, h, col, o = {}) {
   lada(g, x + 2, y + 13, w - 4, h - 16, ramp5(c)[2], { inre: 1 }); rect(g, x + w - 4, y + 12, 2, 2, T(GULD)); rect(g, x - 3, y + h, w + 6, 2, T(STEN)); rect(g, x - 3, y + h + 1, w + 6, 1, K);
 }
 function markis(g, x, y, w, a, b = VIT) { a = T(a); b = T(b); for (let j = 0; j < 8; j++) { rect(g, x - Math.floor(j / 3) - 1, y + j, w + Math.floor(j / 3) * 2 + 2, 1, K); for (let i = 0; i < w + Math.floor(j / 3) * 2; i++) { const f = Math.floor((i + 2 - Math.floor(j / 3)) / 5) % 2 ? b : a; rect(g, x - Math.floor(j / 3) + i, y + j, 1, 1, j === 0 ? ramp5(f)[1] : j > 5 ? ramp5(f)[3] : f); } } for (let i = 0; i < w + 4; i += 5) { rect(g, x - 2 + i, y + 8, 5, 2, K); rect(g, x - 1 + i, y + 8, 3, 1, ramp5(Math.floor(i / 5) % 2 ? b : a)[3]); } }
+// skyltens text: utan artikel, och på långa språk utan sista leden om den ändå inte får plats
+export function kortNamn(s, max) {
+  let q = s.replace(/^(the|der|die|das|le|la|les|el|los|las|il|lo|i|gli|de|het|o|a|os|as) |^l['’]/i, ''); q = q[0].toUpperCase() + q.slice(1);
+  while (textW(q) > max && / /.test(q)) q = q.replace(/( (de|du|des|da|do|di|del|della|van|von|der|d))? [^ ]+$/i, '');
+  return q;
+}
 // namnskylten. Texten skrivs bara på öppna hus; bredden följer språket
 function namn(g, sh, cx, y, max = 88) {
-  const s = L(sh.name).replace(/^The /, ''), w = Math.min(max, Math.max(40, textW(s) + 10)), x = Math.round(cx - w / 2), col = T(sh.sign); lada(g, x, y, w, 12, col); rect(g, x + 1, y + 10, w - 2, 1, ramp5(col)[3]);
+  const s = kortNamn(L(sh.name), max - 4), w = Math.min(max, Math.max(40, textW(s) + 10)), x = Math.round(cx - w / 2), col = T(sh.sign); lada(g, x, y, w, 12, col); rect(g, x + 1, y + 10, w - 2, 1, ramp5(col)[3]);
   if (OPEN) { g.save(); g.beginPath(); g.rect(x + 2, y, w - 4, 12); g.clip(); text(g, s, Math.round(cx), y + 2, { align: 'c', color: sh.sign === '#3e2c2c' || sh.sign === '#4e6e86' ? '#ffe9b0' : PAL.ink1 }); g.restore(); }
 }
 function flagga(g, x, y, col, d = 1) { rect(g, x, y, 1, 13, K); if (!OPEN) return; const a = d > 0 ? x + 1 : x - 9; rect(g, a - 0, y, 9, 7, K); rect(g, a, y + 1, 8, 5, col); rect(g, a, y + 1, 8, 1, ramp5(col)[1]); rect(g, a, y + 3, 8, 1, VIT); }
