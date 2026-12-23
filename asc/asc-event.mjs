@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Händelser i App Store (In-App Events) för Tinker Lane via API (kopierad från lanternfolk-fantasy-rpg 2026-12-19, rapportens p6).
 // Händelsen hör till Vinterveckan i spelet (js/state.js isWinter 15 dec–7 jan: vinterkunder, snöglober och julgransfötter,
 // fem lagade vintersaker ger vinterlyktan). Nyckeln (94H7H2CY53) läses bara för att signera anropen – skrivs aldrig ut.

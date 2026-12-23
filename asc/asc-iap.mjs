@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Tinker Lanes köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // quillmoor-cases/app/tools/asc-iap.mjs 2026-12-13 (via Pebblepond), köpen ändrade för Tinker Lane 2026-12-14. Priser i SEK med Sverige som basland (Apple räknar om övriga länder):
 // exakt kronpriset i KONCEPT.md (eller närmaste svenska nivå). Alla länder utom Kina.

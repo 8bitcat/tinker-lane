@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Game Center för Tinker Lane / Fix It Shop via App Store Connect API (1.3, expansion E5). Kopia av Santa Surfers verktyg.
 // Nyckeln (94H7H2CY53, App Manager) läses bara för att signera anropen – skrivs aldrig ut.
 //   node asc/asc-gamecenter.mjs forutsattning     GAME_CENTER på App ID:t (slås på om den saknas, gratis) och om
