@@ -218,7 +218,7 @@ function litet(c, x, y, L, G, o) {
 }
 
 // en liten silhuett med en ledtråd om saken (morgondagens kö)
-export function silhouette(c, x, y) {
-  ellipse(c, x, y, 7, 1.5, SHADOW);
-  rect(c, x - 5, y - 9, 10, 9, PAL.rain1); rect(c, x - 6, y - 7, 12, 7, PAL.rain1); disc(c, x, y - 14, 5.5, PAL.rain1); rect(c, x - 4, y - 18, 3, 1, PAL.rain3); rect(c, x - 5, y - 17, 1, 4, PAL.rain3); rect(c, x - 6, y - 7, 1, 5, PAL.rain3);
+export function silhouette(c, x, y, id = 'elsa') {
+  const L = PEOPLE[id]?.look || ME, G = GARDEROB[id] || GARDEROB.me; ellipse(c, x, y, 6, 1.5, SHADOW);
+  sprite(c, x, y, 26, 36, 13, 33, (g, ax, ay) => { litet(g, ax, ay, L, G, { bob: 0, blink: 1, mood: 'hm' }); g.save(); g.globalCompositeOperation = 'source-atop'; rect(g, 0, 0, 26, 36, '#3e5a7c'); g.restore(); }, 'sil' + id);
 }

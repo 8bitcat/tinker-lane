@@ -6,7 +6,7 @@ import { startServer } from './serve.mjs';
 import fs from 'fs';
 const [lage = 'prov', filter = '', lang = 'sv'] = process.argv.slice(2);
 const UT = 'tools/out/omritning'; fs.mkdirSync(UT, { recursive: true });
-const port = 8900 + Math.floor(Math.random() * 90), srv = await startServer(port);
+const port = 21000 + Math.floor(Math.random() * 9000), srv = await startServer(port);
 const ALLA = ['bageri', 'bokhandel', 'blommor', 'kafe', 'klocktorn', 'musik', 'posten', 'fyren', 'sjobod', 'fisk', 'segel', 'tull', 'varv', 'krog', 'station', 'leksak', 'hatt', 'biograf', 'observatorium', 'hotell'];
 const oppna = (n) => Object.fromEntries(ALLA.slice(0, n).map((s) => [s, 1]));
 const spar = (o = {}) => ({

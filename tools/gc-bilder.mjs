@@ -15,7 +15,7 @@ const BILDER = {
   stars_10: { stars: 3 }, coll_1: { trophies: ['pokal_gatan'] }, coll_all: { trophies: ['pokal_gatan', 'pokal_vind', 'pokal_hamnen', 'pokal_stationen'] },
   streak_7: { icon: 'flame' }, decor_5: { item: 'spelur' },
 };
-const b = await chromium.launch();
+const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pg = await b.newPage({ viewport: { width: 400, height: 800 } });
 await pg.route('**/tinkerlane.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[]}' }));
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));

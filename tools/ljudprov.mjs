@@ -7,7 +7,7 @@ const MOTOR = process.argv[2] || 'webkit';
 const PORT = 9400 + Math.floor(Math.random() * 200);
 const srv = await startServer(PORT);
 // «chrome» = datorns Google Chrome (har AAC-avkodaren, som Playwrights egen Chromium saknar)
-const br = MOTOR === 'chrome' ? await pw.chromium.launch({ channel: 'chrome' }) : await pw[MOTOR].launch();
+const br = MOTOR === 'chrome' ? await pw.chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }) : await pw[MOTOR].launch();
 const pg = await br.newPage();
 const fel = [];
 pg.on('pageerror', (e) => fel.push(e.message));

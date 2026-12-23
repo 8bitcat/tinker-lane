@@ -6,7 +6,7 @@ import fs from 'fs';
 import { startServer } from './serve.mjs';
 const PORT = 9600 + Math.floor(Math.random() * 300);
 const srv = await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 fs.mkdirSync('shots', { recursive: true });
 const fel = [];
 const sida = async (utanNat) => {

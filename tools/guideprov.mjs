@@ -7,7 +7,7 @@ import fs from 'fs';
 const lang = process.argv[2] || 'sv', port = +(process.argv[3] || 9193);
 const srv = await startServer(port);
 fs.mkdirSync('shots', { recursive: true });
-const b = await chromium.launch({ args: ['--use-angle=d3d11'] });
+const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pg = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true });
 const fel = [], h8 = [];
 pg.on('pageerror', (e) => fel.push('pageerror: ' + e.message + ' ' + (e.stack || '').split('\n').slice(0, 3).join(' | ')));
