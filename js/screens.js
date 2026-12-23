@@ -11,7 +11,7 @@ import { person, silhouette } from './people.js';
 import { thumb } from './items.js';
 import { toolIcon, repair } from './steps.js';
 import { TOOLS, ITEM_INFO, PEOPLE, SHOPS, GIFTS, MORE, GLUE_COST, WINTER_GOAL, DECOR, WISH_PRIZE, COLLECTIONS, TROPHIES } from './data.js';
-import { buyDecor, S, persist, hasTool, buyTool, buyGlue, nextShop, canRenovate, renovate, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, offerLeft, nick, rollNick, today, capacity, wishes, wishDef, wishesDone, gataNu, decorLocked, collProgress, collsDone } from './state.js';
+import { buyDecor, S, persist, hasTool, buyTool, buyGlue, nextShop, canRenovate, renovate, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, giftBonus, delar, delKrav, nastaDel, nick, rollNick, today, capacity, wishes, wishDef, wishesDone, gataNu, decorLocked, collProgress, collsDone } from './state.js';
 import { buy, restore, priceText, canBuy, available } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
@@ -214,9 +214,11 @@ export function drawLane(c, dt) {
       const prog = Math.min(sh.need, S.shopProg);
       text(c, L(['Mended: {0}/{1}', 'Lagat: {0}/{1}'], prog, sh.need), ix + 6, yy + 20, { color: PAL.ink3 });
       const bw = iw - 12; rect(c, ix + 6, yy + 31, bw, 6, PAL.ink0); rect(c, ix + 7, yy + 32, Math.round((bw - 2) * prog / sh.need), 4, PAL.lamp2);
-      const cost = `${sh.cost}` + (sh.rare ? ` + ${sh.rare}` : '');
-      const ready = prog >= sh.need;
-      button(c, ix + 4, yy + 44, iw - 8, 22, ready ? L(['Renovate · {0}', 'Renovera · {0}'], cost) : L(['{0} more to mend', '{0} kvar att laga'], sh.need - prog), () => doRenovate(), { kind: canRenovate() ? 'lamp' : 'dark', icon: ready ? 'coin' : null, disabled: !canRenovate(), onDisabled: () => { play('fel'); say1(!ready ? L(['Mend more things in the workshop first.', 'Laga fler saker i verkstaden först.']) : S.coins < sh.cost ? L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']) : L(['You need a rare spare part. Special orders and daily gifts give them.', 'Du behöver en sällsynt reservdel. Specialbeställningar och dagens gåva ger sådana.']), 'bad'); } });
+      // renoveringen betalas i delar: ljusa streck i mätaren visar var nästa del kan göras, grönt är det som är klart
+      const nd = nastaDel(), ready = nd.kvar === 0, cost = `${nd.kost}` + (nd.sista && sh.rare ? ` + ${sh.rare}` : '');
+      if (S.shopSteg) rect(c, ix + 7, yy + 32, Math.round((bw - 2) * Math.min(prog, delKrav(sh, S.shopSteg)) / sh.need), 4, PAL.grn1);
+      for (let j = 1; j < delar(sh); j++) rect(c, ix + 7 + Math.round((bw - 2) * delKrav(sh, j) / sh.need), yy + 32, 1, 4, PAL.cream2);
+      button(c, ix + 4, yy + 44, iw - 8, 22, ready ? L(['Renovate · {0}', 'Renovera · {0}'], cost) : L(['{0} more to mend', '{0} kvar att laga'], nd.kvar), () => doRenovate(), { kind: canRenovate() ? 'lamp' : 'dark', icon: ready ? 'coin' : null, disabled: !canRenovate(), onDisabled: () => { play('fel'); if (ready && S.coins < nd.kost) window.balans8?.valutaSlut(); say1(!ready ? L(['Mend more things in the workshop first.', 'Laga fler saker i verkstaden först.']) : S.coins < nd.kost ? L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']) : L(['You need a rare spare part. Special orders and daily gifts give them.', 'Du behöver en sällsynt reservdel. Specialbeställningar och dagens gåva ger sådana.']), 'bad'); } });
       if (sh.rare) icon(c, 'rare', ix + iw - 22, yy + 16);
     } else { icon(c, 'lock', ix + iw - 20, yy + 4); para(c, L(['Opens after {0}.', 'Öppnar efter {0}.'], L(SHOPS[i - 1].name).toLowerCase()), ix + 6, yy + 22, iw - 12, { color: PAL.ink4 }); }
   }
@@ -255,6 +257,11 @@ export function drawLane(c, dt) {
 function doRenovate() {
   const sh = renovate();
   if (!sh) return;
+  if (sh.etapp) {
+    play('butik_oppnar'); G.st8('butik_del');
+    say1(L(['{0}: part {1} of {2} is renovated!', '{0}: del {1} av {2} är renoverad!'], L(sh.sh.name), sh.etapp, sh.av), 'good');
+    return;
+  }
   play('butik_oppnar');
   G.st8('butik_' + sh.id);
   // först renoveras huset på gatan (2,4 s), sedan rutan
@@ -301,7 +308,7 @@ export function drawShop(c) {
     text(c, L(t.name), x + 28, y + 7, { color: PAL.ink1 });
     para(c, L(t.about), x + 28, y + 17, w - 116, { color: PAL.ink3, lh: 9 });
     if (own) text(c, '✓ ' + L(['Owned', 'Ägs']), x + w - 8, y + 13, { align: 'r', color: PAL.grn2 });
-    else button(c, x + w - 76, y + 7, 70, 22, String(t.cost), () => { if (buyTool(t.id)) { play('kop'); G.st8('verktyg_' + t.id); G.show('reward', { tool: t.id, title: L(t.name), body: L(t.about) }); } else { play('fel'); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= t.cost ? 'lamp' : 'dark', icon: 'coin' });
+    else button(c, x + w - 76, y + 7, 70, 22, String(t.cost), () => { if (buyTool(t.id)) { play('kop'); G.st8('verktyg_' + t.id); G.show('reward', { tool: t.id, title: L(t.name), body: L(t.about) }); } else { play('fel'); window.balans8?.valutaSlut(); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= t.cost ? 'lamp' : 'dark', icon: 'coin' });
     if (hl) { rect(c, x - 2, y - 2, w + 4, 1, PAL.lamp1); rect(c, x - 2, y + rowH - 4, w + 4, 1, PAL.lamp1); }
     y += rowH;
   }
@@ -310,7 +317,7 @@ export function drawShop(c) {
   icon(c, 'glue', x + 8, y + 9);
   text(c, L(['Tube of gold glue', 'Tub guldlim']) + `  (${S.glue})`, x + 28, y + 7, { color: PAL.ink1 });
   para(c, L(['One tube mends one piece of china.', 'En tub lagar en sak av porslin.']), x + 28, y + 17, w - 116, { color: PAL.ink3, lh: 9 });
-  button(c, x + w - 76, y + 7, 70, 22, String(GLUE_COST), () => { if (buyGlue()) play('kop'); else { play('fel'); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= GLUE_COST ? 'lamp' : 'dark', icon: 'coin' });
+  button(c, x + w - 76, y + 7, 70, 22, String(GLUE_COST), () => { if (buyGlue()) play('kop'); else { play('fel'); window.balans8?.valutaSlut(); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= GLUE_COST ? 'lamp' : 'dark', icon: 'coin' });
   y += rowH + 6;
   // inredningen för mynt
   heading(c, L(['Decorate the workshop', 'Inred verkstaden']), x, y); y += 16;
@@ -326,7 +333,7 @@ export function drawShop(c) {
     else if (d.iap && !own) button(c, x + w - 76, y + 7, 70, 22, L(['Use', 'Använd']), () => { buyDecor(d); play('klick'); }, { kind: 'cream' });
     else if (own && !d.tapet) text(c, '✓ ' + L(['In the workshop', 'I verkstaden']), x + w - 8, y + 13, { align: 'r', color: PAL.grn2 });
     else if (own) button(c, x + w - 76, y + 7, 70, 22, on ? L(['In use', 'Används']) : L(['Use', 'Använd']), () => { buyDecor(d); play('klick'); }, { kind: on ? 'green' : 'cream' });
-    else button(c, x + w - 76, y + 7, 70, 22, String(d.cost), () => { if (buyDecor(d)) { play('kop'); G.st8('inred_' + d.id); G.show('reward', { icon: 'workshop', title: L(d.name), body: L(d.about) + ' ' + L(['Have a look in the workshop!', 'Titta i verkstaden!']) }); } else { play('fel'); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= d.cost ? 'lamp' : 'dark', icon: 'coin' });
+    else button(c, x + w - 76, y + 7, 70, 22, String(d.cost), () => { if (buyDecor(d)) { play('kop'); G.st8('inred_' + d.id); G.show('reward', { icon: 'workshop', title: L(d.name), body: L(d.about) + ' ' + L(['Have a look in the workshop!', 'Titta i verkstaden!']) }); } else { play('fel'); window.balans8?.valutaSlut(); say1(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), 'bad'); } }, { kind: S.coins >= d.cost ? 'lamp' : 'dark', icon: 'coin' });
     y += rowH;
   }
   y += 6;
@@ -343,9 +350,7 @@ export function drawShop(c) {
     para(c, productAbout(k), x + 28, y + 18, w - 116, { color: PAL.ink3, lh: 9 });
     if (own) text(c, '✓ ' + L(['Unlocked', 'Upplåst']), x + w - 8, y + 14, { align: 'r', color: PAL.grn2 });
     else button(c, x + w - 78, y + 9, 72, 24, priceText(k), () => doBuy(k), { kind: 'lamp' });
-    // märkena: Bäst värde (Allt), Populärast (Verktygslådan) och Nytt (köpen i 1.3)
-    const tag = PRODUCTS[k].best ? L(['Best value', 'Bäst värde']) : k === 'verktygslada' ? L(['Most popular', 'Populärast']) : '';
-    if (tag && !own) { const tw2 = textW(tag) + 8; rect(c, x + w - 78 + 36 - tw2 / 2 - 1, y + 36, tw2 + 2, 11, PAL.ink0); rect(c, x + w - 78 + 36 - tw2 / 2, y + 37, tw2, 9, PAL.grn1); text(c, tag, x + w - 78 + 36, y + 38, { align: 'c', color: PAL.paper }); }
+    // märket Nytt (köpen i 1.3). Inga «Populärast» eller «Bäst värde»: vi har inga siffror som visar det
     if (PRODUCTS[k].nytt && !own) nyttTag(c, x + w - 30, y - 3);
     if (hl && Math.sin(G.t * 6) > 0) { rect(c, x - 2, y - 2, w + 4, 2, PAL.lamp1); rect(c, x - 2, y + h - 4, w + 4, 2, PAL.lamp1); }
     y += h + 4;
@@ -461,7 +466,7 @@ M.gift = (c, d) => {
     if (taken) icon(c, 'check', gx + cw - 16, gy + 2);
   });
   const sn = streakNow();
-  text(c, (sn === 1 ? L(['Streak: 1 day', 'Svit: 1 dag']) : L(['Streak: {0} days', 'Svit: {0} dagar'], sn)) + (sn >= 3 ? ' · +20%' : ''), r.x + r.w / 2, r.y + r.h - 46, { align: 'c', color: PAL.lamp3 });
+  text(c, (sn === 1 ? L(['Streak: 1 day', 'Svit: 1 dag']) : L(['Streak: {0} days', 'Svit: {0} dagar'], sn)) + (giftBonus() ? ' · +20%' : ''), r.x + r.w / 2, r.y + r.h - 46, { align: 'c', color: PAL.lamp3 });
   if (d.got) {
     // efter vändningen flyger priset upp till överraden, sedan belöningsrutan
     const got = d.got.g, k = (G.t - d.got.t0 - 0.5) / 0.6;
@@ -476,7 +481,7 @@ M.gift = (c, d) => {
     const parts = [got.coins && `${got.coins + got.bonus} ` + L(['coins', 'mynt']), got.glue && L(['a tube of gold glue', 'en tub guldlim']), got.rare && L(['a rare spare part', 'en sällsynt reservdel'])].filter(Boolean);
     const col = gi % 4, row = Math.floor(gi / 4), cwid = Math.floor((r.w - 12) / 4);
     G.mdata = { got: { g: got, i: gi, t0: G.t, x: r.x + col * (cwid + 4) + (row ? cwid / 2 + 2 : 0) + cwid / 2 - 8, y: r.y + 26 + row * 58 + 16,
-      reward: { icon: got.rare ? 'rare' : got.glue ? 'glue' : 'coin', title: L(['Day {0}', 'Dag {0}'], got.day), body: parts.join(', ') + (got.bonus ? L([' (streak bonus +{0})', ' (svitbonus +{0})'], got.bonus) : '') + '.' } } };
+      reward: { icon: got.rare ? 'rare' : got.glue ? 'glue' : 'coin', title: L(['Day {0}', 'Dag {0}'], got.day), body: parts.join(', ') + (got.bonus ? ` (+20 %: ${got.bonus})` : '') + '.' } } };
     G.coinFrom = before; G.coinDelay = 1.1;
   }, { kind: 'lamp', icon: 'gift' });
   else text(c, L(['Come back tomorrow for the next card.', 'Kom tillbaka i morgon för nästa kort.']), r.x + r.w / 2, r.y + r.h - 24, { align: 'c', color: PAL.ink3 });
@@ -485,7 +490,7 @@ M.streak = (c) => {
   const r = modal(c, 220, 170, L(['Your streak', 'Din svit']), G.close);
   icon(c, 'flame', r.x + r.w / 2 - 8, r.y + 2);
   text(c, streakNow() === 1 ? L(['1 day in a row', '1 dag i rad']) : L(['{0} days in a row', '{0} dagar i rad'], streakNow()), r.x + r.w / 2, r.y + 22, { align: 'c', color: PAL.lamp3 });
-  para(c, L(['Mend at least one thing a day to keep the lamp lit. Miss a day and the lamp guard saves your streak once a week. From day 3 your daily gift gives 20 % more coins.', 'Laga minst en sak om dagen så hålls lampan tänd. Missar du en dag räddar lampvakten sviten en gång i veckan. Från dag 3 ger dagens gåva 20 % mer mynt.']), r.x + 2, r.y + 36, r.w - 4, { color: PAL.ink1 });
+  para(c, L(['Mend one thing a day and the number grows. The lamp guard covers one missed day a week, and a missed day never costs you anything. From the third day you play, the daily gift gives 20 % more coins.', 'Laga en sak om dagen så växer siffran. Lampvakten täcker en missad dag i veckan, och en missad dag kostar dig aldrig något. Från tredje dagen du spelar ger dagens gåva 20 % mer mynt.']), r.x + 2, r.y + 36, r.w - 4, { color: PAL.ink1 });
   text(c, freezeLeft() ? L(['Lamp guard: ready', 'Lampvakten: redo']) : L(['Lamp guard: used this week', 'Lampvakten: använd i veckan']), r.x + r.w / 2, r.y + r.h - 18, { align: 'c', color: freezeLeft() ? PAL.grn2 : PAL.ink4 });
 };
 // boken «Lagade saker» (rapportens s4), med samlingarna (1.3): varje samling har framsteg, pris och pokal
@@ -582,26 +587,24 @@ M.reward = (c, d) => {
   para(c, d.body || '', r.x + 4, ty, r.w - 8, { color: PAL.ink1, align: 'c' });
   button(c, r.x + 40, r.y + r.h - 28, r.w - 80, 22, L(['Lovely!', 'Härligt!']), G.close, { kind: 'lamp' });
 };
-// startpaketet: en låda på disken i 72 timmar
+// startpaketet: en låda på disken, utan nedräkning
 M.offer = (c) => {
   if (owns('startpaket')) { G.close(); return; }
-  const r = modal(c, 226, 236, L(['A crate on the counter', 'En låda på disken']), G.close);
+  const r = modal(c, 226, 218, L(['A crate on the counter', 'En låda på disken']), G.close);
   icon(c, 'crate', r.x + r.w / 2 - 8, r.y + 2);
   para(c, L(['Someone left a crate for the workshop. Inside: 500 coins, 3 tubes of gold glue and a rare spare part – enough to open the next shop sooner.', 'Någon har ställt en låda till verkstaden. I den: 500 mynt, 3 tuber guldlim och en sällsynt reservdel – nog för att öppna nästa butik tidigare.']), r.x + 2, r.y + 22, r.w - 4, { color: PAL.ink1, align: 'c' });
-  const left = offerLeft();
-  if (left > 0) { const h = Math.floor(left / 3600e3), m = Math.floor((left % 3600e3) / 60e3); text(c, L(['Here for {0} h {1} min', 'Står kvar i {0} h {1} min'], h, m), r.x + r.w / 2, r.y + r.h - 82, { align: 'c', color: PAL.lamp3 }); }
   button(c, r.x + 16, r.y + r.h - 64, r.w - 32, 26, productName('startpaket') + ' · ' + priceText('startpaket'), () => { G.close(); doBuy('startpaket'); }, { kind: 'lamp', icon: 'crate' });
-  button(c, r.x + 16, r.y + r.h - 32, r.w - 32, 24, L(['Not now', 'Inte nu']), () => { G.st8('startpaket_nej'); G.close(); }, { kind: 'cream' });
+  button(c, r.x + 16, r.y + r.h - 32, r.w - 32, 24, L(['Not now', 'Inte nu']), () => { G.st8('startpaket_nej'); S.offerNej = 1; persist(); G.close(); }, { kind: 'cream' });
 };
 // verktyget som fattas: köp för mynt, eller Verktygslådan
 M.toolneed = (c, d) => {
   const r = modal(c, 226, 246, L(['A new tool', 'Ett nytt verktyg']), G.close);
   const t = d.tool;
   rect(c, r.x + r.w / 2 - 14, r.y + 2, 28, 28, PAL.cream2); toolIcon(c, t, r.x + r.w / 2 - 8, r.y + 8);
-  para(c, L(['{0} will come back when you have a {1}. Buy it for coins in the shop – or get the Toolbox and mend radios and teddy bears today.', '{0} kommer tillbaka när du har {1}. Köp den för mynt i butiken – eller ta Verktygslådan och laga radioapparater och nallar redan i dag.'], d.who, toolName(t).toLowerCase()), r.x + 2, r.y + 36, r.w - 4, { color: PAL.ink1, align: 'c' });
+  para(c, L(d.salj ? ['{0} will come back when you have a {1}. Buy it for coins in the shop – or get the Toolbox and mend radios and teddy bears today.', '{0} kommer tillbaka när du har {1}. Köp den för mynt i butiken – eller ta Verktygslådan och laga radioapparater och nallar redan i dag.'] : ['{0} will come back when you have the {1}.', '{0} kommer tillbaka när du har {1}.'], d.who, toolName(t).toLowerCase()), r.x + 2, r.y + 36, r.w - 4, { color: PAL.ink1, align: 'c' });
   const cost = TOOLS.find((q) => q.id === t).cost;
   button(c, r.x + 10, r.y + r.h - 90, r.w - 20, 24, L(['To the shop · {0} coins', 'Till butiken · {0} mynt'], cost), () => { G.close(); G.go('shop', { mark: t, from: 'verktyg' }); }, { kind: 'brass', icon: 'coin' });
-  if (!owns('verktygslada') && (t === 'symaskin' || t === 'lodkolv')) button(c, r.x + 10, r.y + r.h - 61, r.w - 20, 24, productName('verktygslada') + ' · ' + priceText('verktygslada'), () => { G.close(); doBuy('verktygslada'); }, { kind: 'lamp', icon: 'toolbox' });
+  if (d.salj) button(c, r.x + 10, r.y + r.h - 61, r.w - 20, 24, productName('verktygslada') + ' · ' + priceText('verktygslada'), () => { G.close(); doBuy('verktygslada'); }, { kind: 'lamp', icon: 'toolbox' });
   button(c, r.x + 10, r.y + r.h - 31, r.w - 20, 24, L(['Later', 'Senare']), G.close, { kind: 'cream' });
 };
 M.glue = (c) => {
@@ -612,7 +615,7 @@ M.glue = (c) => {
 };
 // dagens slut: kvällsvy över gatan och morgondagens kö
 M.dayend = (c, d) => {
-  const pitch = d.left > 0 && !owns('arbetsbank');
+  const pitch = d.pitch;
   if (pitch && !d.seen) { d.seen = 1; G.st8('arbetsbank_kvall_visad'); }
   const r = modal(c, 236, 330 + (pitch ? 44 : 0), L(['Evening on Tinker Lane', 'Kväll på Tinker Lane']), null, 'crate');
   rect(c, r.x, r.y, r.w, 112, PAL.rain0);

@@ -4,7 +4,7 @@ import { cv, ctx, resize, V, setSnow } from './gfx.js';
 import { initInput, begin, end, scrollTo } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
-import { isWinter, canRenovate, renovate, buyTool, dayOver, S, isNew, persist, markDay, markSession, touch, bumpStreak, closeDay, owns, offerLeft, ensureQueue, capacity, toolOf, wishes, wishDef, wishesDone } from './state.js';
+import { isWinter, canRenovate, renovate, buyTool, dayOver, S, isNew, persist, markDay, markSession, touch, bumpStreak, closeDay, owns, allBought, farSalja, ensureQueue, capacity, toolOf, wishes, wishDef, wishesDone } from './state.js';
 import { PEOPLE, WISH_PRIZE } from './data.js';
 import { drawScreen, drawModal, productName, toolName } from './screens.js';
 import { W, _w } from './workshop.js';
@@ -34,6 +34,7 @@ G.onFixed = () => {
 // kunden har betalat
 G.onPaid = (cust, res) => {
   const st = bumpStreak();
+  if (allBought()) window.balans8?.ingetAttKopa();
   markDay();
   G.st8(S.repaired === 1 ? 'intro_klar' : 'lagning_klar');
   if (S.repaired === 1) G.st8('forsta_vinst');
@@ -85,23 +86,26 @@ G.gavor = async () => {
 G.onNeedTool = (cust, miss) => {
   const t = miss[0];
   G.st8('verktyg_saknas');
-  if (!S.seen['need_' + t]) { S.seen['need_' + t] = 1; persist(); G.show('toolneed', { tool: t, who: L(PEOPLE[cust.p].name) }); }
+  if (!S.seen['need_' + t]) { S.seen['need_' + t] = 1; persist(); G.show('toolneed', { tool: t, who: L(PEOPLE[cust.p].name), salj: !owns('verktygslada') && !owns('allt') && (t === 'symaskin' || t === 'lodkolv') && farSalja() }); }
   else say1(L(['{0} will come back when you have the {1}.', '{0} kommer tillbaka när du har {1}.'], L(PEOPLE[cust.p].name), toolName(t).toLowerCase()));
 };
 // stäng dagen: kvällsvyn, och efter den erbjudanden och frågor
 G.onCloseDay = () => {
-  const d = { day: S.day, served: S.served, earned: W.earned, left: (S.queue || []).length };
+  const d = { day: S.day, served: S.served, earned: W.earned, left: (S.queue || []).length }, fraga = S.day === 1 && canAsk();
+  // Startpaketet från tredje sessionen, som en låda på disken. Extra arbetsbänk får synas i kvällsrutan när inget annat erbjuds i passet
+  const start = !fraga && (S.sessions >= 3 || S.day >= 2) && !owns('startpaket') && !S.offer && farSalja(true);
+  d.pitch = !start && !fraga && d.left > 0 && !owns('arbetsbank') && !owns('allt') && farSalja();
   closeDay();
   W.earned = 0;
   G.st8('dag_' + Math.min(d.day, 14));
   G.show('dayend', d);
   // notisfrågan efter första dagen (spelets egen ruta först, sedan Apples)
-  if (d.day === 1 && canAsk()) G.show('notis');
-  // Startpaketet från tredje sessionen, som en låda på disken i 72 timmar
-  else if ((S.sessions >= 3 || d.day >= 2) && !owns('startpaket') && !S.offer) { S.offer = Date.now(); persist(); G.show('offer'); G.st8('startpaket_visad'); }
+  if (fraga) G.show('notis');
+  else if (start) { S.offer = Date.now(); persist(); G.show('offer'); G.st8('startpaket_visad'); }
 };
 G.onNewDay = () => { ensureQueue(); music('verkstad'); };
 G.onRenovated = (sh) => {
+  window.balans8?.niva(S.shopIdx);
   G.show('reward', { shop: sh, title: L(['{0} is open!', '{0} har öppnat!'], L(sh.name)), body: L(sh.about) + ' ' + L(['New villagers will come to your workshop.', 'Nya bybor kommer till din verkstad.']) });
   happyMoment('butik', S.days.length);
   wishCheck();
@@ -149,7 +153,7 @@ function boot() {
       if (/^tinkerlane:\/\/station/.test(e?.url || '')) { if (S.seen.guide >= 99 && W.phase !== 'fix') { G.go('lane'); scrollTo('lane', 0); G.st8('event_station'); } return; }
       const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Kompis tillagd!'])); G.show('friends'); } });
   } catch { /* ok */ }
-  void offerLeft; void toolOf;
+  void toolOf;
 }
 boot();
 
@@ -157,7 +161,7 @@ let last = performance.now();
 // ?fart=4 snabbar upp tiden (bara för proven)
 const FART = (() => { try { const f = Number(new URLSearchParams(location.search).get('fart')); return f > 0 && f <= 10 ? f : 1; } catch { return 1; } })();
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000) * (window.__fart || FART); last = now; G.t += dt;
+  const dt = Math.min(0.1, (now - last) / 1000) * (window.__fart || FART); last = now; G.t += dt; window.balans8?.tick(Math.min(0.1, dt));
   ctx.imageSmoothingEnabled = false;
   begin();
   drawScreen(ctx, G.modal ? 0 : dt);

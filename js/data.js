@@ -279,6 +279,7 @@ export const NEED_TOOL = [['I can wait until you have the right tool. I will com
 
 // ---------- gatan: butikerna i ordning från verkstaden bort mot fyren ----------
 // need = antal lagade saker medan butiken är nästa på tur, cost = mynt för renoveringen, rare = sällsynta reservdelar
+// ny = antalet för den som börjar spela från 1.0.14 (balansen: allt ska räcka i tre veckor). Den som redan spelar behåller need (state.js gammal).
 export const SHOPS = [
   { id: 'bageri', name: ['The Bakery', 'Bageriet'], need: 4, cost: 100, rare: 0, col: '#ec8c8c', roof: '#b25466', sign: '#fff4dc', about: ['Fresh bread, warm windows.', 'Nybakat bröd och varma fönster.'] },
   { id: 'bokhandel', name: ['The Bookshop', 'Bokhandeln'], need: 6, cost: 180, rare: 0, col: '#5cb4a8', roof: '#3a7c78', sign: '#f2dca0', about: ['Stories on every shelf.', 'Berättelser på varje hylla.'] },
@@ -289,19 +290,19 @@ export const SHOPS = [
   { id: 'posten', name: ['The Post Office', 'Postkontoret'], need: 16, cost: 800, rare: 1, col: '#ff9a84', roof: '#c23e3a', sign: '#fff4dc', about: ['Letters, parcels and news from afar.', 'Brev, paket och nyheter långt bortifrån.'] },
   { id: 'fyren', name: ['The Lighthouse', 'Fyren'], need: 20, cost: 1100, rare: 2, col: '#fff4dc', roof: '#e8604c', sign: '#4e6e86', about: ['The light at the end of Tinker Lane.', 'Ljuset längst bort på Tinker Lane.'] },
   // Hamnen (rapportens s2): en andra gata nedanför fyren, öppnas en butik i taget efter fyren
-  { id: 'sjobod', hamn: 1, name: ['The Boathouse', 'Sjöboden'], need: 22, cost: 1300, rare: 1, col: '#c23e3a', roof: '#3e2c2c', sign: '#fff4dc', about: ['Nets, oars and the smell of tar.', 'Nät, åror och doften av tjära.'] },
-  { id: 'fisk', hamn: 1, name: ['The Fishmonger', 'Fiskaffären'], need: 24, cost: 1500, rare: 0, col: '#a8e4f0', roof: '#364e68', sign: '#fff4dc', about: ['Herring on Fridays, gossip every day.', 'Sill på fredagar, skvaller varje dag.'] },
-  { id: 'segel', hamn: 1, name: ['The Sailmaker', 'Segelmakaren'], need: 26, cost: 1700, rare: 1, col: '#f2e0b8', roof: '#3a7c78', sign: '#3e2c2c', about: ['Canvas, rope and a sail for every boat.', 'Segelduk, rep och ett segel till varje båt.'] },
-  { id: 'tull', hamn: 1, name: ['The Customs House', 'Tullhuset'], need: 28, cost: 1900, rare: 1, col: '#e2c27e', roof: '#56321e', sign: '#fff4dc', about: ['Every ship that docks is written down here.', 'Varje skepp som lägger till skrivs upp här.'] },
-  { id: 'varv', hamn: 1, name: ['The Boatyard', 'Varvet'], need: 30, cost: 2200, rare: 1, col: '#6a8ea4', roof: '#2a1c1e', sign: '#f6d050', about: ['A new boat takes shape on the slipway.', 'En ny båt tar form på slipen.'] },
-  { id: 'krog', hamn: 1, name: ['The Anchor Inn', 'Krogen Ankaret'], need: 32, cost: 2600, rare: 2, col: '#86c04a', roof: '#386c2e', sign: '#fff4dc', about: ['Songs by the fire when the ferry comes in.', 'Sång vid brasan när färjan kommer in.'] },
+  { id: 'sjobod', hamn: 1, name: ['The Boathouse', 'Sjöboden'], need: 22, ny: 34, cost: 1300, rare: 1, col: '#c23e3a', roof: '#3e2c2c', sign: '#fff4dc', about: ['Nets, oars and the smell of tar.', 'Nät, åror och doften av tjära.'] },
+  { id: 'fisk', hamn: 1, name: ['The Fishmonger', 'Fiskaffären'], need: 24, ny: 40, cost: 1500, rare: 0, col: '#a8e4f0', roof: '#364e68', sign: '#fff4dc', about: ['Herring on Fridays, gossip every day.', 'Sill på fredagar, skvaller varje dag.'] },
+  { id: 'segel', hamn: 1, name: ['The Sailmaker', 'Segelmakaren'], need: 26, ny: 46, cost: 1700, rare: 1, col: '#f2e0b8', roof: '#3a7c78', sign: '#3e2c2c', about: ['Canvas, rope and a sail for every boat.', 'Segelduk, rep och ett segel till varje båt.'] },
+  { id: 'tull', hamn: 1, name: ['The Customs House', 'Tullhuset'], need: 28, ny: 52, cost: 1900, rare: 1, col: '#e2c27e', roof: '#56321e', sign: '#fff4dc', about: ['Every ship that docks is written down here.', 'Varje skepp som lägger till skrivs upp här.'] },
+  { id: 'varv', hamn: 1, name: ['The Boatyard', 'Varvet'], need: 30, ny: 58, cost: 2200, rare: 1, col: '#6a8ea4', roof: '#2a1c1e', sign: '#f6d050', about: ['A new boat takes shape on the slipway.', 'En ny båt tar form på slipen.'] },
+  { id: 'krog', hamn: 1, name: ['The Anchor Inn', 'Krogen Ankaret'], need: 32, ny: 64, cost: 2600, rare: 2, col: '#86c04a', roof: '#386c2e', sign: '#fff4dc', about: ['Songs by the fire when the ferry comes in.', 'Sång vid brasan när färjan kommer in.'] },
   // Stationen (1.3, expansionen E1): en tredje gata ovanför hamnen, längre och dyrare för varje butik
-  { id: 'station', sta: 1, name: ['The Station House', 'Stationshuset'], need: 34, cost: 2900, rare: 1, col: '#c86c48', roof: '#3e2c2c', sign: '#f2dca0', about: ['The first train in twenty years.', 'Det första tåget på tjugo år.'] },
-  { id: 'leksak', sta: 1, name: ['The Toy Shop', 'Leksaksaffären'], need: 36, cost: 3200, rare: 1, col: '#ffc8c0', roof: '#c23e3a', sign: '#fff4dc', about: ['Tin soldiers, tops and a train set.', 'Tennsoldater, snurror och ett tågset.'] },
-  { id: 'hatt', sta: 1, name: ['The Hatter', 'Hattmakaren'], need: 38, cost: 3500, rare: 2, col: '#a8e4d8', roof: '#3a7c78', sign: '#3e2c2c', about: ['A hat for every head on the lane.', 'En hatt till varje huvud på gatan.'] },
-  { id: 'biograf', sta: 1, name: ['The Picture House', 'Biografen'], need: 40, cost: 3900, rare: 2, col: '#e8604c', roof: '#56321e', sign: '#fff0a0', about: ['Saturday matinée, popcorn included.', 'Lördagsmatiné, popcorn ingår.'] },
-  { id: 'observatorium', sta: 1, name: ['The Observatory', 'Observatoriet'], need: 42, cost: 4300, rare: 2, col: '#d8d0c0', roof: '#364e68', sign: '#f2dca0', about: ['A dome full of stars.', 'En kupol full av stjärnor.'] },
-  { id: 'hotell', sta: 1, name: ['The Grand Hotel', 'Grand Hotell'], need: 45, cost: 5000, rare: 3, col: '#e0b8f0', roof: '#7a4ca8', sign: '#f6d050', about: ['Chandeliers, a ballroom and the best view of the lane.', 'Ljuskronor, en balsal och gatans bästa utsikt.'] },
+  { id: 'station', sta: 1, name: ['The Station House', 'Stationshuset'], need: 34, ny: 70, cost: 2900, rare: 1, col: '#c86c48', roof: '#3e2c2c', sign: '#f2dca0', about: ['The first train in twenty years.', 'Det första tåget på tjugo år.'] },
+  { id: 'leksak', sta: 1, name: ['The Toy Shop', 'Leksaksaffären'], need: 36, ny: 74, cost: 3200, rare: 1, col: '#ffc8c0', roof: '#c23e3a', sign: '#fff4dc', about: ['Tin soldiers, tops and a train set.', 'Tennsoldater, snurror och ett tågset.'] },
+  { id: 'hatt', sta: 1, name: ['The Hatter', 'Hattmakaren'], need: 38, ny: 78, cost: 3500, rare: 2, col: '#a8e4d8', roof: '#3a7c78', sign: '#3e2c2c', about: ['A hat for every head on the lane.', 'En hatt till varje huvud på gatan.'] },
+  { id: 'biograf', sta: 1, name: ['The Picture House', 'Biografen'], need: 40, ny: 82, cost: 3900, rare: 2, col: '#e8604c', roof: '#56321e', sign: '#fff0a0', about: ['Saturday matinée, popcorn included.', 'Lördagsmatiné, popcorn ingår.'] },
+  { id: 'observatorium', sta: 1, name: ['The Observatory', 'Observatoriet'], need: 42, ny: 86, cost: 4300, rare: 2, col: '#d8d0c0', roof: '#364e68', sign: '#f2dca0', about: ['A dome full of stars.', 'En kupol full av stjärnor.'] },
+  { id: 'hotell', sta: 1, name: ['The Grand Hotel', 'Grand Hotell'], need: 45, ny: 90, cost: 5000, rare: 3, col: '#e0b8f0', roof: '#7a4ca8', sign: '#f6d050', about: ['Chandeliers, a ballroom and the best view of the lane.', 'Ljuskronor, en balsal och gatans bästa utsikt.'] },
 ];
 
 // ---------- samlingarna (1.3, expansionen E3): laga allt i en samling en gång och få priset + en pokal ----------

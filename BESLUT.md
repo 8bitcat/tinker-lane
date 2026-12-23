@@ -1,5 +1,15 @@
 # Beslut (Carl frågas inte – rekommenderat val, en rad per beslut)
 
+## 2026-12-23 – 1.0.14 Balansrundan (balansagenten, gren balans)
+- **Mätt i 1.0.13:** en van spelare (20 min om dagen) öppnade alla 20 butiker på 12 dagar, och nio av tio köp låg upp till 19 minuter isär.
+- **Renoveringen i delar:** en del per ungefär åtta lagningar. Summan är butikens gamla pris, och reservdelarna behövs bara till sista delen. Alla delar som är redo betalas i ett tryck.
+- **Hamnen och Stationen räcker längre för nya spelare:** 34–90 lagningar per butik i stället för 22–45. De åtta första butikerna är oförändrade. Den som redan har lagat något behåller de gamla kraven (`gammal` i sparningen).
+- **Första lagningen är kortare:** en skruv, en oljedroppe och två dammfläckar.
+- **Ärligare butik:** nedräkningen på Startpaketet, «Populärast» och «Bäst värde» är borta. Allt för 249 kr kostar mer än de andra köpen tillsammans, så «Bäst värde» stämde inte. Högst ett erbjudande per spelpass, och Startpaketet först.
+- **Inget straff för en missad dag:** 20 % extra i gåvan gäller från tredje speldagen och försvinner aldrig. Kvällsnotisen om att lampan slocknar är borttagen.
+- **Mätning:** `js/balans8.js` skickar öppnad butik, slut på mynt och inget kvar att köpa.
+- **Kvar:** mynten räcker till mycket mer än det som finns att köpa efter dag 4. Det kräver mer inredning.
+
 ## 14 dec
 - 2026-12-14 Namnet var redan reserverat: Tinker Lane, Apple ID 6846817380, bundle-id io.eightbitcat.tinkerlane. Ingen ny app skapas.
 - 2026-12-14 Motorn: konceptet nämner Cafe Tycoon (kö, betalning, sparande, köp, notiser) och Farm Dreams (dagsrytm). Appskalet tas i stället från Pebblepond Curl, samma konceptfabrik, som redan gått hela vägen till inskick 14 dec: köp (StoreKit 2), notiser, stats8, betygsfråga, kompisserver, självuppdatering, hemmabygge (ios-linux) och ASC-verktyg. Kundkön, dagsrytmen och lagningsmomenten skrivs nya för Tinker Lane. Logiken återanvänds, utseendet ritas nytt (grundregel 1).

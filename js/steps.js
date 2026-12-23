@@ -81,8 +81,10 @@ export function _skip() {
 
 export function startRepair(cust, opts = {}) {
   const it = ITEMS[cust.item];
+  // allra första lagningen är kortare: en skruv, en oljedroppe och två dammfläckar, så att första betalningen kommer snabbt
+  const kort = (s) => (!opts.first ? s : s.pts ? { ...s, pts: s.pts.slice(0, 1) } : s.t === 'putsa' ? { ...s, n: 2 } : s);
   const seed = (cust.p || 'x').length * 13 + (cust.v | 0) * 7 + (cust.item.length);
-  const steps = it.steps.map((s, i) => {
+  const steps = it.steps.map(kort).map((s, i) => {
     const r = { ...s, i, prog: 0 };
     if (s.t === 'skruv') r.screws = s.pts.map(([x, y]) => ({ x, y, ang: 0, acc: 0, out: false, fly: 0 }));
     if (s.t === 'olja') r.drops = s.pts.map(([x, y]) => ({ x, y, hold: 0, done: false }));
@@ -149,9 +151,9 @@ function next() {
 let off = null;
 // förhandsvisning medan kunden berättar: saken ligger trasig på bänken, utan lådor, hand eller finger
 let PV = null;
-export function previewRepair(c, box, cust, alpha = 1) {
+export function previewRepair(c, box, cust, alpha = 1, first = false) {
   const keep = R;
-  if (!PV || PV.cust !== cust) PV = startRepair(cust);
+  if (!PV || PV.cust !== cust) PV = startRepair(cust, { first });
   R = PV; R.preview = true;
   try { c.save(); c.globalAlpha = alpha; drawRepair(c, box, 0, true); c.restore(); } finally { R = keep; }
 }
