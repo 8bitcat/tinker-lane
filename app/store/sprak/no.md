@@ -51,11 +51,10 @@ pikselspill,avslappende,landsby,klokke,bamse,radio,håndverk,rolig,fikse,vinter,
 
 **What's New**
 ```
-Stasjonen er åpen:
-• En tredje gate over havna med seks nye butikker, fra Stasjonshuset til Grand Hotell
-• Fire nye landsbyfolk med egne historier, og fem vanskeligere ting å reparere
-• Samlinger: reparer alt i én for en premie og et trofé på hylla
-• Ny innredning: stasjonsblå tapet, en modelljernbane og en lysekrone
-• Game Center-prestasjoner og topplister
-• Nå på 15 språk
+Alt er tegnet på nytt for hånd, piksel for piksel:
+• Alle 33 ting å reparere, både utenpå og inni
+• Hver butikk i gaten har sin egen form og varene sine i vinduet
+• Nytt utseende for innbyggerne, verkstedet, havnen og stasjonen
+• Tydeligere knapper, ikoner og kort
+• Et nytt appikon
 ```

@@ -51,11 +51,10 @@ réparation,pixel,relaxant,village,horloge,nounours,radio,bricolage,calme,histoi
 
 **What's New**
 ```
-La Gare est ouverte :
-• Une troisième rue au-dessus du port avec six nouvelles boutiques, de la Gare au Grand Hôtel
-• Quatre nouveaux villageois avec leurs propres histoires, et cinq objets plus difficiles à réparer
-• Collections : répare tous leurs objets pour un prix et un trophée sur ton étagère
-• Nouvelle déco : papier peint bleu gare, train miniature et lustre
-• Succès et classements Game Center
-• Désormais en 15 langues
+Tout a été redessiné à la main, pixel par pixel :
+• Les 33 objets à réparer, dehors comme dedans
+• Chaque boutique de la ruelle a sa propre forme et ses produits en vitrine
+• Un nouveau look pour les habitants, l’atelier, le port et la gare
+• Des boutons, icônes et cartes plus clairs
+• Une nouvelle icône d’app
 ```

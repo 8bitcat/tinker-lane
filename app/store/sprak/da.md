@@ -51,11 +51,10 @@ pixel,afslappende,ur,restaurere,bamse,radio,hygge,landsby,håndværk,butik,histo
 
 **What's New**
 ```
-Stationen er åben:
-• En tredje gade oven for havnen med seks nye butikker, fra stationsbygningen til Grand Hotel
-• Fire nye naboer med deres egne historier og fem sværere ting at reparere
-• Samlinger: reparér alt i en samling for en præmie og et trofæ på hylden
-• Ny indretning: stationsblåt tapet, en modeljernbane og en lysekrone
-• Game Center-præstationer og ranglister
-• Nu på 15 sprog
+Alt er tegnet om i hånden, pixel for pixel:
+• Alle 33 ting, der kan repareres, både udenpå og indeni
+• Hver butik i gaden har sin egen form og sine varer i vinduet
+• Beboerne, værkstedet, havnen og stationen har fået nyt udseende
+• Tydeligere knapper, ikoner og kort
+• Et nyt appikon
 ```

@@ -6,6 +6,7 @@
 // platta ramper utan brus, markskugga under det som står på bänken.
 import { PAL, SHADOW, rect, ellipse, glow, line, rnd, selout } from '../js/gfx.js';
 import { ITEMS } from '../js/items.js';
+import { ramp5, kula, lada, ror, svarv, poly } from '../js/rita.js';
 const ut = document.getElementById('ut');
 function sak(id, t = 0.4) {
   const k = document.createElement('canvas'); k.width = k.height = 96; const c = k.getContext('2d');
@@ -18,15 +19,10 @@ function sak(id, t = 0.4) {
 }
 // skruvmejseln snett på bänken: röd plastskaft med ljus kant, mässingshylsa, stålklinga
 function mejsel() {
-  const k = document.createElement('canvas'); k.width = k.height = 48; const c = k.getContext('2d');
-  line(c, 6, 41, 22, 25, PAL.red2, 7);
-  line(c, 6, 40, 21, 25, PAL.red1, 5);
-  line(c, 7, 37, 18, 26, PAL.red0, 1);
-  for (const t of [0.35, 0.6]) { const x = 6 + 16 * t, y = 41 - 16 * t; line(c, x - 2, y - 2, x + 2, y + 2, PAL.red2, 1); }
-  line(c, 22, 25, 26, 21, PAL.brass2, 5); line(c, 22, 24, 25, 21, PAL.brass0, 1);
-  line(c, 26, 21, 40, 7, PAL.grey2, 3); line(c, 26, 20, 39, 7, PAL.grey0, 1);
-  rect(c, 39, 6, 3, 3, PAL.grey2);
-  selout(k);
+  const k = document.createElement('canvas'); k.width = k.height = 52; const c = k.getContext('2d');
+  ror(c, 26, 25, 44, 7, 3, 3, '#c0ccd4'); rect(c, 43, 4, 4, 4, '#e8f0f4');
+  ror(c, 6, 45, 23, 28, 10, 8, '#d8483e'); for (const t of [0.3, 0.55]) line(c, 3 + 17 * t, 41 - 17 * t, 9 + 17 * t, 47 - 17 * t, '#9c2c34', 1);
+  ror(c, 23, 28, 27, 24, 7, 5, '#e2b04c'); selout(k);
   return k;
 }
 // fyrudd gnista: platt, gul med gräddvit mitt
@@ -36,27 +32,22 @@ function gnista(c, x, y, s = 2) {
 }
 function ikon() {
   const S = 128, k = document.createElement('canvas'); k.width = k.height = S; const c = k.getContext('2d');
-  // panelväggen: stående brädor, fog i mörk ton med ljus kant till vänster
-  rect(c, 0, 0, S, 92, PAL.wood3);
-  for (let x = 4; x < S; x += 16) { rect(c, x, 0, 1, 92, PAL.wood4); rect(c, x + 1, 0, 1, 92, PAL.wood2); }
-  for (let i = 0; i < 8; i++) rect(c, 8 + Math.floor(rnd(i * 7) * 7) * 16, 8 + Math.floor(rnd(i * 3 + 1) * 70), 1, 4, PAL.wood4);
-  // lampskenet: platta ringar
-  glow(c, 64, 26, 72, PAL.lamp1, 0.75);
-  // lampan: sladd och grön skärm
-  ellipse(c, 64, 0, 14, 5, PAL.grn3); ellipse(c, 64, -1, 13, 5, PAL.grn2); rect(c, 54, 0, 8, 1, PAL.grn1);
-  rect(c, 59, 4, 10, 1, PAL.lamp0); rect(c, 61, 5, 6, 1, PAL.lamp1);
-  // bänken: breda plankor, fog i mörk ton med ljus kant under, framkanten ljus
-  rect(c, 0, 92, S, 36, '#6a4028');
-  rect(c, 0, 92, S, 1, PAL.wood1); rect(c, 0, 93, S, 2, PAL.wood2);
-  for (const [y, j] of [[108, 38], [122, 92]]) { rect(c, 0, y, S, 1, PAL.wood4); rect(c, 0, y + 1, S, 1, PAL.wood3); rect(c, j, y - 13, 1, 13, PAL.wood4); rect(c, j + 1, y - 13, 1, 13, PAL.wood3); }
-  rect(c, 14, 101, 6, 1, '#5e3822'); rect(c, 104, 115, 6, 1, '#5e3822');
+  // väggen i varm panel, med lampans sken i platta ringar
+  const V = '#a8683a', R = ramp5(V); rect(c, 0, 0, S, 96, V);
+  for (let x = -4, n = 0; x < S; x += 17, n++) { rect(c, x, 0, 1, 96, R[4]); rect(c, x + 1, 0, 1, 96, R[1]); for (let j = 0; j < 3; j++) { const y = 10 + Math.floor(rnd(n * 7 + j) * 76); rect(c, x + 5 + (j * 4) % 9, y, 1, 7, R[3]); } }
+  glow(c, 64, 34, 78, PAL.lamp1, 1.5);
+  // den gröna lampan
+  svarv(c, 'ikonlampa', 64, -6, 13, (v) => 7 + v * 17, '#3f8a50'); rect(c, 41, 7, 46, 2, '#fff0a0'); rect(c, 40, 6, 48, 1, PAL.ink0);
+  // arbetsbänken med den blågröna mattan
+  rect(c, 0, 92, S, 36, PAL.ink0); rect(c, 0, 93, S, 35, '#c08048'); rect(c, 0, 93, S, 2, '#f0c080'); rect(c, 0, 95, S, 1, '#d89a5c'); for (const y of [106, 119]) { rect(c, 0, y, S, 1, '#8a5430'); rect(c, 0, y + 1, S, 1, '#d8985c'); }
+  poly(c, [[14, 98], [114, 98], [124, 124], [4, 124]], '#3f7c74', PAL.ink0); poly(c, [[17, 100], [111, 100], [112, 102], [16, 102]], '#68a89c'); for (let i = 1; i < 6; i++) line(c, 14 + i * 17, 101, 4 + i * 20, 123, '#4f8e84');
   // klockan med markskugga
-  ellipse(c, 64, 101, 30, 4, SHADOW);
+  ellipse(c, 64, 108, 34, 5, 'rgba(20,30,36,0.4)');
   c.imageSmoothingEnabled = false;
-  c.drawImage(sak('klocka'), 16, 8);
+  c.drawImage(sak('klocka'), 16, 14);
   // skruvmejseln med skugga
-  ellipse(c, 98, 114, 16, 3, SHADOW);
-  c.drawImage(mejsel(), 76, 84);
+  ellipse(c, 104, 120, 18, 3, 'rgba(20,30,36,0.4)');
+  c.drawImage(mejsel(), 78, 76);
   // gnistor runt den lagade klockan
   gnista(c, 22, 32, 3); gnista(c, 108, 44, 2); gnista(c, 28, 70, 2); gnista(c, 104, 18, 1);
   ut.width = ut.height = 1024; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(k, 0, 0, 1024, 1024);

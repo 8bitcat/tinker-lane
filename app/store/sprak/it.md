@@ -51,11 +51,10 @@ riparazione,officina,pixel,rilassante,vicolo,orologio,orsetto,radio,artigiano,ca
 
 **What's New**
 ```
-La Stazione è aperta:
-• Una terza via sopra il porto con sei nuovi negozi, dalla Stazione al Grand Hotel
-• Quattro nuovi vicini con le loro storie, e cinque oggetti più difficili da riparare
-• Collezioni: ripara tutti gli oggetti di una collezione per un premio e un trofeo sul tuo scaffale
-• Nuovi arredi: carta da parati blu stazione, un treno in miniatura e un lampadario
-• Obiettivi e classifiche di Game Center
-• Ora in 15 lingue
+Tutto è stato ridisegnato a mano, pixel per pixel:
+• Tutti i 33 oggetti da riparare, fuori e dentro
+• Ogni negozio della via ha la sua forma e la sua merce in vetrina
+• Nuovo aspetto per gli abitanti, il laboratorio, il porto e la stazione
+• Pulsanti, icone e schede più chiari
+• Una nuova icona dell’app
 ```

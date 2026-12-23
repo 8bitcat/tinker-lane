@@ -378,9 +378,9 @@ function drawInfo(c, Lo) {
   const { x, w, infoY } = Lo;
   rect(c, 0, infoY - 2, V.W, 28, '#4a2a1a'); rect(c, 0, infoY - 2, V.W, 1, PAL.wood3); rect(c, 0, infoY - 1, V.W, 1, '#38201a');
   if (W.phase === 'fix' || W.phase === 'done') {
-    const p = progress(), bw = w - 74;
-    text(c, L(['Fixed', 'Lagad']), x + 6, infoY + 3, { color: PAL.cream2 });
-    matare(c, x + 40, infoY + 2, bw, 9, p);
+    const p = progress(), lab = L(['Fixed', 'Lagad']), mx = Math.max(40, textW(lab) + 12), bw = w - 34 - mx;
+    text(c, lab, x + 6, infoY + 3, { color: PAL.cream2 });
+    matare(c, x + mx, infoY + 2, bw, 9, p);
     text(c, Math.round(p * 100) + '%', x + w - 6, infoY + 3, { align: 'r', color: PAL.lamp1 });
   } else {
     text(c, L(['Customers today', 'Kunder i dag']) + `: ${S.served}/${capacity()}`, x + 6, infoY + 3, { color: PAL.cream2 });

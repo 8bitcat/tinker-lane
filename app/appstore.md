@@ -64,11 +64,10 @@ https://8bitcat.github.io/tinker-lane/
 
 **What's New** (max 4 000)
 ```
-Stationen har öppnat:
-• En tredje gata ovanför hamnen med sex nya butiker, från Stationshuset till Grand Hotell
-• Fyra nya bybor med egna berättelser, och fem svårare saker att laga
-• Samlingar: laga allt i en samling för ett pris och en pokal på hyllan
-• Ny inredning: stationsblå tapet, modelljärnväg och ljuskrona
-• Prestationer och topplistor i Game Center
-• Nu på 15 språk
+Allt i spelet är omritat för hand, bildpunkt för bildpunkt:
+• Alla 33 saker att laga, både utsidan och insidan
+• Varje butik på gatan har en egen form och sina varor i fönstret
+• Byborna, verkstaden, hamnen och Stationen ser nya ut
+• Tydligare knappar, ikoner och kort
+• En ny appikon
 ```
