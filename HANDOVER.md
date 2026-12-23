@@ -8,7 +8,7 @@ Uppdaterad 2026-12-23 kväll av sessionen tinker-lane-7f (omritningen, Opus 5.6)
 - **Kvar efter godkännandet av 1.4:** Game Center-bilderna (ritade, `app/store/gamecenter/`) laddas upp i ett eget inskick med `node asc/asc-gamecenter.mjs`.
 - **Eventet station26** visar den gamla grafiken. Det rörs inte medan det granskas eller pågår.
 - **Filer:** `js/rita.js` (ritverktyg), `js/items.js` (sakerna), `js/people.js`, `js/ikoner.js`, `js/husen.js` (butikerna), `js/gata.js` (marken), `js/workshop.js`, `js/screens.js`, `js/ui.js`. Bilder: `node tools/omritning.mjs prov <regex> <språk>`.
-- **Balansen:** `krav.mjs tinkerlane` missar 11 av 16 mål. Ligger hos «balans fixaren». Nästa ändring utgår från main efter 1.0.15.
+- **Balansen:** två små missar kvar efter 1.0.14 (första belöningen 34 s, något nytt 13 av 14 dagar). «balans fixaren» rättar dem på main som egen självuppdatering när 1.4 är godkänd.
 
 ## Läget 22 dec
 - **1.3 (bygge 6) är ute i App Store** (READY_FOR_DISTRIBUTION 22 dec, inskick `4ed7f342`). De fyra nya köpen (guldlim5 10 kr, stationspaket 39 kr, lyxinredning 29 kr, allt 249 kr) och Game Center (14 prestationer, 3 topplistor) är godkända.
