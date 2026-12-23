@@ -153,3 +153,4 @@
 - 2026-12-23 · Går ut som självuppdatering 1.0.15 och som version 1.4 med ny ikon och nya App Store-bilder. Game Center-bilderna byts efter godkännandet i ett eget inskick (rekommenderat val, Apples timkvot).
 - 2026-12-23 · Butiksbilderna görs bara i 6,9 tum och iPad. De gamla 6,5-tumsbilderna är borttagna ur mappen (finns kvar i git).
 - 2026-12-23 · **Balansen:** `krav.mjs tinkerlane` gav 5 av 16 mål, men den mätningen gällde 1.0.13. Balans fixaren har mätt koden i 1.0.14: två små missar är kvar, första belöningen 34 s (mål 30) och något nytt 13 av 14 dagar. Balans fixaren rättar dem i en egen självuppdatering när 1.4 är godkänd. Omritningen ändrar inga siffror.
+- 2026-12-23 · **1.4 inskickad:** bygge 7, inskick `2c7ccff7`, AFTER_APPROVAL. Likhetskollen gav högst 14 %, inskickskollen 0 fel, bildkontrollen 180 av 180 bilder. Självuppdateringar väntar tills 1.4 är godkänd.

@@ -3,7 +3,7 @@ Uppdaterad 2026-12-23 kväll av sessionen tinker-lane-7f (omritningen, Opus 5.6)
 
 ## Omritningen 23 dec (nyast)
 - **All grafik är omritad i kod** och ute som självuppdatering **1.0.15**. Före och efter: https://kingensdator.taildec823.ts.net/rapport/tinker-lane-omritning/
-- **1.4 (bygge 7)** har ny appikon och nya App Store-bilder. Läget: `node asc/asc-app.mjs inskick`.
+- **1.4 (bygge 7)** med ny appikon och nya App Store-bilder är inskickad 23 dec 17:46, inskick `2c7ccff7`, AFTER_APPROVAL. Bygget ligger i TestFlight.
 - **App Store-bilderna och ikonen byts 23 dec 2026 (datumet 1.4 godkänns).** Siffrorna före och efter går inte att jämföra rakt av.
 - **Kvar efter godkännandet av 1.4:** Game Center-bilderna (ritade, `app/store/gamecenter/`) laddas upp i ett eget inskick med `node asc/asc-gamecenter.mjs`.
 - **Eventet station26** visar den gamla grafiken. Det rörs inte medan det granskas eller pågår.
