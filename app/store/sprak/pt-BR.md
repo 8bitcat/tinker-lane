@@ -51,11 +51,10 @@ tinker lane,oficina,reparo,relaxante,pixel,vila,relógio,ursinho,rádio,artesana
 
 **What's New**
 ```
-A Estação abriu:
-• Uma terceira rua acima do porto com seis lojas novas, da Estação ao Grande Hotel
-• Quatro novos moradores com suas próprias histórias, e cinco objetos mais difíceis de consertar
-• Coleções: conserte tudo de uma e ganhe um prêmio e um troféu para a prateleira
-• Nova decoração: papel azul-estação, um ferrorama e um lustre
-• Conquistas e placares no Game Center
-• Agora em 15 idiomas
+Tudo foi redesenhado à mão, pixel por pixel:
+• Todas as 33 coisas para consertar, por fora e por dentro
+• Cada loja da rua tem um formato próprio e seus produtos na vitrine
+• Visual novo para os moradores, a oficina, o porto e a estação
+• Botões, ícones e cartões mais claros
+• Um novo ícone do app
 ```

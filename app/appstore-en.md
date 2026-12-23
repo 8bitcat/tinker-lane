@@ -87,11 +87,10 @@ https://8bitcat.github.io/tinker-lane/
 
 **What's New** (max 4 000)
 ```
-The Station is open:
-• A third street above the harbour with six new shops, from the Station House to the Grand Hotel
-• Four new villagers with their own stories, and five harder things to mend
-• Collections: mend every thing in one for a prize and a trophy on your shelf
-• New decor: station-blue wallpaper, a model railway and a chandelier
-• Game Center achievements and leaderboards
-• Now in 15 languages
+Everything has been redrawn by hand, pixel by pixel:
+• All 33 things to mend, inside and out
+• A shape of its own for every shop on the lane, with its goods in the window
+• New looks for the villagers, the workshop, the harbour and the station
+• Clearer buttons, icons and cards
+• A new app icon
 ```

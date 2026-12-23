@@ -51,11 +51,10 @@ pixel,ontspannend,klok,restaureren,teddybeer,radio,knutselen,dorp,herstellen,win
 
 **What's New**
 ```
-Het station is open:
-• Een derde straat boven de haven met zes nieuwe winkels, van het stationsgebouw tot het Grand Hotel
-• Vier nieuwe buren met hun eigen verhalen, en vijf lastigere dingen om te repareren
-• Verzamelingen: repareer alles uit een verzameling voor een prijs en een trofee op je plank
-• Nieuwe decoratie: stationsblauw behang, een modelspoor en een kroonluchter
-• Game Center-prestaties en ranglijsten
-• Nu in 15 talen
+Alles is met de hand opnieuw getekend, pixel voor pixel:
+• Alle 33 dingen om te repareren, van buiten en van binnen
+• Elke winkel in de steeg heeft een eigen vorm en zijn waren in de etalage
+• Een nieuw uiterlijk voor de bewoners, de werkplaats, de haven en het station
+• Duidelijkere knoppen, pictogrammen en kaarten
+• Een nieuw app-icoon
 ```

@@ -51,11 +51,10 @@ pixel,entspannend,uhr,restaurieren,teddy,radio,basteln,dorf,handwerk,laden,gesch
 
 **What's New**
 ```
-Der Bahnhof hat geöffnet:
-• Eine dritte Straße über dem Hafen mit sechs neuen Läden, vom Bahnhofsgebäude bis zum Grand Hotel
-• Vier neue Nachbarn mit eigenen Geschichten und fünf schwierigere Dinge zum Reparieren
-• Sammlungen: Repariere alles in einer Sammlung für einen Preis und einen Pokal im Regal
-• Neue Deko: bahnhofsblaue Tapete, eine Modelleisenbahn und ein Kronleuchter
-• Game Center-Erfolge und Bestenlisten
-• Jetzt in 15 Sprachen
+Alles wurde von Hand neu gezeichnet, Pixel für Pixel:
+• Alle 33 Dinge zum Reparieren, außen und innen
+• Jeder Laden in der Gasse hat eine eigene Form und seine Waren im Fenster
+• Neuer Look für Nachbarn, Werkstatt, Hafen und Bahnhof
+• Klarere Knöpfe, Symbole und Karten
+• Ein neues App-Symbol
 ```

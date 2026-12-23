@@ -28,14 +28,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 9100 + Math.floor(Math.random() * 300);
+const PORT = 21000 + Math.floor(Math.random() * 9000);
 const IAP = process.argv[2] === 'iap';
 const SPRAK = IAP ? ['en'] : process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
 const ENHET = { iphone69: { vp: [440, 956], dpr: 3 }, iphone65: { vp: [414, 896], dpr: 3 }, ipad: { vp: [1032, 1376], dpr: 2 }, iap: { vp: [414, 736], dpr: 3 } };
-const ENHETER = IAP ? ['iap'] : process.argv[3] ? [process.argv[3]] : ['iphone69', 'iphone65', 'ipad'];
+const ENHETER = IAP ? ['iap'] : process.argv[3] ? [process.argv[3]] : ['iphone69', 'ipad']   // bara 6,9 tum och iPad (Apple skalar ner resten);
 const fel = [];
 const srv = await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 for (const lang of SPRAK) for (const enh of ENHETER) {
   const E = ENHET[enh];
   const pg = await br.newPage({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr, hasTouch: true });
@@ -70,7 +70,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
       <style>html,body{margin:0;font-variant-ligatures:none;font-feature-settings:'liga' 0,'clig' 0;width:${W0}px;height:${H0}px;background:#56321e;overflow:hidden}
       .b{height:${band}px;display:flex;align-items:center;justify-content:center;padding:0 ${Math.round(W0 * 0.06)}px;text-align:center;font:600 ${Math.round(W0 * (enh === 'ipad' ? 0.062 : 0.088))}px/1.08 'Pixelify Sans',monospace;color:#fff8ec;text-shadow:0 3px 0 #2a1c1e}
       .b span{color:#f6d050}
-      img{display:block;margin:0 auto;width:${iw}px;height:${ih}px;border:4px solid #2a1c1e;border-radius:${Math.round(W0 * 0.05)}px;image-rendering:pixelated;box-sizing:border-box}</style></head>
+      img{display:block;margin:0 auto;width:${iw}px;height:${ih}px;border:4px solid #2a1c1e;border-radius:${Math.round(W0 * 0.05)}px;image-rendering:auto;box-sizing:border-box}</style></head>
       <body><div class="b"><div>${txt.replace(/fi/g, 'f&#8204;i').replace(/^(\S+)/, '<span>$1</span>')}</div></div><img src="data:image/png;base64,${raw.toString('base64')}"></body></html>`);
     await komp.evaluate(() => document.fonts.ready);
     await komp.waitForTimeout(150);

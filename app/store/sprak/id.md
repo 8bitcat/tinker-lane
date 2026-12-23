@@ -51,11 +51,10 @@ tinker lane,perbaiki,restorasi,pixel,jam,boneka,radio,desa,kerajinan,tenang,simu
 
 **What's New**
 ```
-Stasiun sudah buka:
-• Jalan ketiga di atas pelabuhan dengan enam toko baru, dari Gedung Stasiun sampai Grand Hotel
-• Empat warga baru dengan cerita mereka sendiri, dan lima barang yang lebih sulit diperbaiki
-• Koleksi: perbaiki semua barang dalam satu koleksi untuk hadiah dan piala di rakmu
-• Dekorasi baru: wallpaper biru stasiun, kereta miniatur, dan lampu gantung
-• Pencapaian dan papan peringkat Game Center
-• Kini dalam 15 bahasa
+Semuanya digambar ulang dengan tangan, piksel demi piksel:
+• Semua 33 benda untuk diperbaiki, luar dan dalam
+• Setiap toko di gang punya bentuk sendiri dan barangnya di jendela
+• Tampilan baru untuk warga, bengkel, pelabuhan, dan stasiun
+• Tombol, ikon, dan kartu yang lebih jelas
+• Ikon aplikasi baru
 ```

@@ -51,11 +51,10 @@ pixel,relaxační,vesnice,hodiny,medvídek,rádio,řemeslo,renovace,zima,simulá
 
 **What's New**
 ```
-Nádraží je otevřené:
-• Třetí ulice nad přístavem se šesti novými obchody, od nádražní budovy po Grand Hotel
-• Čtyři noví sousedé s vlastními příběhy a pět těžších věcí k opravě
-• Sbírky: oprav všechno v jedné a získej odměnu a pohár na polici
-• Nová výzdoba: nádražní modrá tapeta, modelová železnice a lustr
-• Úspěchy a žebříčky v Game Center
-• Nyní v 15 jazycích
+Všechno je ručně překreslené, pixel po pixelu:
+• Všech 33 věcí k opravě, zvenku i zevnitř
+• Každý obchod v uličce má vlastní tvar a zboží ve výloze
+• Nový vzhled sousedů, dílny, přístavu a nádraží
+• Přehlednější tlačítka, ikony a karty
+• Nová ikona aplikace
 ```

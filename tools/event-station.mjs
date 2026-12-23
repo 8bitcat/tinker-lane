@@ -10,7 +10,7 @@ import path from 'node:path';
 const RA = process.argv.includes('--rå');
 const UT = 'app/store/event/station26';
 fs.mkdirSync(UT, { recursive: true });
-const PORT = 9300 + Math.floor(Math.random() * 400), srv = await startServer(PORT), br = await chromium.launch();
+const PORT = 9300 + Math.floor(Math.random() * 400), srv = await startServer(PORT), br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const fel = [];
 const OPEN = 'bageri bokhandel blommor kafe klocktorn musik posten fyren sjobod fisk segel tull varv krog station leksak hatt biograf observatorium'.split(' ');
 const pg = await br.newPage({ viewport: { width: 216, height: 384 }, deviceScaleFactor: 1 });

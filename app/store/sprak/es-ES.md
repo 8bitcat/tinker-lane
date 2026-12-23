@@ -51,11 +51,10 @@ reparar,arreglar,pixel,relajante,pueblo,reloj,osito,radio,manualidades,tranquilo
 
 **What's New**
 ```
-La Estación ya está abierta:
-• Una tercera calle sobre el puerto con seis tiendas nuevas, desde la Estación hasta el Gran Hotel
-• Cuatro vecinos nuevos con sus propias historias, y cinco cosas más difíciles de reparar
-• Colecciones: repara todas las cosas de una para ganar un premio y un trofeo para tu estante
-• Decoración nueva: papel pintado azul estación, un tren en miniatura y una lámpara de araña
-• Logros y clasificaciones de Game Center
-• Ahora en 15 idiomas
+Todo se ha vuelto a dibujar a mano, píxel a píxel:
+• Los 33 objetos para reparar, por fuera y por dentro
+• Cada tienda de la calle tiene su propia forma y sus productos en el escaparate
+• Nuevo aspecto para los vecinos, el taller, el puerto y la estación
+• Botones, iconos y tarjetas más claros
+• Un nuevo icono de la app
 ```

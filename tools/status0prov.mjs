@@ -4,7 +4,7 @@ import * as pw from 'playwright';
 import { startServer } from './serve.mjs';
 const PORT = 9600 + Math.floor(Math.random() * 200);
 const srv = await startServer(PORT);
-const br = await pw.chromium.launch({ channel: 'chrome' });
+const br = await pw.chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pg = await br.newPage();
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await pg.addInitScript(() => {

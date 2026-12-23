@@ -3,8 +3,8 @@
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 import fs from 'fs';
-const srv = await startServer(8993);
-const b = await chromium.launch(); const pg = await b.newPage();
-await pg.goto('http://127.0.0.1:8993/tools/ikon.html'); await pg.waitForFunction(() => window.__ut);
+const srv = await startServer(27993);
+const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }); const pg = await b.newPage();
+await pg.goto('http://127.0.0.1:27993/tools/ikon.html'); await pg.waitForFunction(() => window.__ut);
 for (const [n, f] of [['appicon', 'ikon'], ['splash', 'splash']]) { const d = await pg.evaluate((f) => window.__ut[f](), f); fs.writeFileSync(`assets/ui/${n}.png`, Buffer.from(d.split(',')[1], 'base64')); console.log('✓ assets/ui/' + n + '.png'); }
 await b.close(); srv.close();

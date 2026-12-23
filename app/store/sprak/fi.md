@@ -51,11 +51,10 @@ tinker lane,korjauspeli,verstas,pikselipeli,rentouttava,kello,nalle,radio,kylä,
 
 **What's New**
 ```
-Asema on auki:
-• Kolmas katu sataman yläpuolella ja kuusi uutta kauppaa Asemarakennuksesta Grand Hoteliin
-• Neljä uutta kyläläistä omine tarinoineen ja viisi vaikeampaa korjattavaa
-• Kokoelmat: korjaa kokoelman kaikki esineet, niin saat palkinnon ja pokaalin hyllyllesi
-• Uutta sisustusta: asemansininen tapetti, pienoisrautatie ja kattokruunu
-• Game Center -saavutukset ja -tulostaulut
-• Nyt 15 kielellä
+Kaikki on piirretty uudelleen käsin, pikseli pikseliltä:
+• Kaikki 33 korjattavaa esinettä, ulkoa ja sisältä
+• Jokaisella kadun kaupalla on oma muotonsa ja tavarat ikkunassa
+• Uusi ilme kyläläisille, pajalle, satamalle ja asemalle
+• Selkeämmät painikkeet, kuvakkeet ja kortit
+• Uusi appikuvake
 ```

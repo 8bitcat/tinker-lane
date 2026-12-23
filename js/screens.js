@@ -1,7 +1,8 @@
 // Skärmarna och rutorna: överraden, flikraden (Verkstad, Gatan, Butik, Mer), gatan, butiken, «Mer» och rutorna
 // (dagens belöning, startpaketet, verktyget som fattas, belöningar, dagens slut, notisfrågan, guiden, kompisar,
 // fler spel och tack-korten). Allt ritas som mässingsskyltar och etiketter på trälådor.
-import { V, PAL, SHADOW, rect, px, disc, ball, ellipse, line, glow, rainfall, dither, panel, icon, label, sprite, snowing } from './gfx.js';
+import { V, PAL, SHADOW, rect, px, disc, ball, ellipse, line, glow, rainfall, dither, panel, icon, label, sprite, snowing, fond, rnd } from './gfx.js';
+import { ramp5, bland, kula, lada, cyl, svarv, poly, ror, ring, tecken, stampel, bage } from './rita.js';
 import { text, para, wrap, textW, LINE } from './font.js';
 import { button, iconButton, hit, modal, scroll, endScroll, scrollTo, dot } from './ui.js';
 import { G, say1 } from './app.js';
@@ -10,13 +11,16 @@ import { play, setMusic, setSfx, musicOn, soundOn } from './sound.js';
 import { person, silhouette } from './people.js';
 import { thumb } from './items.js';
 import { toolIcon, repair } from './steps.js';
+import { decorIcon } from './ikoner.js';
+import { facade, kortNamn } from './husen.js';
+import { kvallsvy, kompisgata, rad, radLjus, mellan, gavelmark, taget, marke, ANKARE, LOKET } from './gata.js';
 import { TOOLS, ITEM_INFO, PEOPLE, SHOPS, GIFTS, MORE, GLUE_COST, WINTER_GOAL, DECOR, WISH_PRIZE, COLLECTIONS, TROPHIES } from './data.js';
 import { buyDecor, S, persist, hasTool, buyTool, buyGlue, nextShop, canRenovate, renovate, streakNow, giftReady, takeGift, freezeLeft, owns, PRODUCTS, ORDER, giftBonus, delar, delKrav, nastaDel, nick, rollNick, today, capacity, wishes, wishDef, wishesDone, gataNu, decorLocked, collProgress, collsDone } from './state.js';
 import { buy, restore, priceText, canBuy, available } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID } from './config.js';
-import { drawWorkshop, W, pstar, trophyIcon } from './workshop.js';
+import { drawWorkshop, W, pstar, trophyIcon, matare } from './workshop.js';
 import { GC } from './gamecenter.js';
 
 const openUrl = (u) => { try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) B.open({ url: u }); else window.open(u, '_blank'); } catch { window.open(u, '_blank'); } };
@@ -32,11 +36,23 @@ const productAbout = (k) => L({
   allt: ['Toolbox, workbench, all decor, 3,000 coins, 6 rare parts, 10 gold glue.', 'Verktygslådan, bänken, all inredning, 3 000 mynt, 6 reservdelar, 10 guldlim.'],
 }[k] || ['', '']);
 
+// en vägg av liggande brädor med egen ton per bräda, ådring och kvistar (bakgrunder)
+export function bradvagg(g, x, y, w, h, col, bh = 12, fro = 1) {
+  const R = ramp5(col);
+  for (let yy = 0, n = 0; yy < h; yy += bh, n++) {
+    const hh = Math.min(bh, h - yy), t = bland(col, n % 2 ? R[1] : R[3], rnd(n * 13 + fro) * 0.28); rect(g, x, y + yy, w, hh, t);
+    rect(g, x, y + yy, w, 1, bland(t, R[1], 0.4)); if (hh === bh) rect(g, x, y + yy + bh - 1, w, 1, R[4]);
+    for (let k = 0; k < w / 34; k++) { const q = rnd(n * 31 + k * 7 + fro), gx = Math.floor(q * w), gl = 8 + Math.floor(q * 97 % 18); rect(g, x + gx, y + yy + 3 + Math.floor(q * 53 % Math.max(1, bh - 6)), Math.min(gl, w - gx), 1, bland(t, R[3], 0.55)); }
+    const sk = Math.floor(rnd(n * 17 + fro * 3) * w); if (hh === bh) { rect(g, x + sk, y + yy, 1, bh, R[4]); rect(g, x + sk + 1, y + yy + 1, 1, bh - 2, bland(t, R[1], 0.4)); for (const a of [-3, 3]) rect(g, x + sk + a, y + yy + (bh >> 1), 1, 1, R[4]); }
+  }
+}
+
 // ---------- överraden ----------
 export function drawHud(c) {
   const y = V.top, x = V.cx, w = V.cw;
-  // HUD-bandet i trä: ljus överkant, mörk underkant, skugga under (Drömgården-UI)
-  rect(c, 0, 0, V.W, y + 25, PAL.wood3); rect(c, 0, y + 1, V.W, 1, PAL.wood2); rect(c, 0, y + 22, V.W, 2, PAL.wood4); rect(c, 0, y + 24, V.W, 1, PAL.ink0); rect(c, 0, y + 25, V.W, 2, SHADOW);
+  // HUD-bandet: en takbjälke i trä med mässingslist, skugga under
+  fond(c, 'hud', 0, 0, V.W, y + 25, (g, W, H) => { bradvagg(g, 0, 0, W, H - 24, '#6e4226', 11); bradvagg(g, 0, H - 24, W, 22, '#7c4a2a', 11, 3); rect(g, 0, H - 25, W, 1, PAL.wood4); rect(g, 0, H - 24, W, 1, PAL.wood2); rect(g, 0, H - 3, W, 3, PAL.wood4); rect(g, 0, H - 3, W, 1, PAL.brass2); rect(g, 0, H - 2, W, 1, PAL.brass3); });
+  rect(c, 0, y + 25, V.W, 2, SHADOW);
   text(c, L(['Day {0}', 'Dag {0}'], S.day), x + 6, y + 8, { color: PAL.cream });
   let cx = x + 6 + textW(L(['Day {0}', 'Dag {0}'], S.day)) + 8;
   // mynträknaren: räknas upp när mynten landar (G.coinFrom sätts av betalningen och gåvan) och studsar
@@ -61,13 +77,13 @@ export function drawHud(c) {
 const TABS = [['workshop', 'workshop', ['Workshop', 'Verkstad']], ['lane', 'lane', ['Lane', 'Gatan']], ['shop', 'shop', ['Shop', 'Butik']], ['more', 'menu', ['More', 'Mer']]];
 export function drawTabs(c) {
   const y = V.H - V.bot - 32, tw = V.cw / 4;
-  rect(c, 0, y - 1, V.W, V.H - y + 1, PAL.wood3); rect(c, 0, y - 1, V.W, 1, PAL.ink0); rect(c, 0, y, V.W, 1, PAL.wood2);
+  fond(c, 'flik', 0, y - 1, V.W, V.H - y + 1, (g, W, H) => { bradvagg(g, 0, 0, W, H, '#6e4226', 12, 5); rect(g, 0, 0, W, 1, PAL.wood4); rect(g, 0, 1, W, 1, PAL.brass3); });
   TABS.forEach(([id, ic, name], i) => {
     const bx = Math.round(V.cx + i * tw + 2), on = G.screen === id;
     const d = id === 'lane' ? canRenovate() : id === 'shop' ? TOOLS.some((t) => t.cost && !hasTool(t.id) && S.coins >= t.cost) && !S.seen['afford_' + TOOLS.find((t) => t.cost && !hasTool(t.id) && S.coins >= t.cost)?.id] : false;
-    button(c, bx, y + 3, Math.round(tw) - 4, 26, '', () => { if (G.screen !== id) { G.go(id, id === 'shop' ? { from: 'flik' } : null); if (id === 'shop') { const t = TOOLS.find((q) => q.cost && !hasTool(q.id) && S.coins >= q.cost); if (t) { S.seen['afford_' + t.id] = 1; persist(); } } } }, { kind: on ? 'lamp' : 'wood', dot: d, noRivets: true });
-    icon(c, ic, bx + Math.round(tw / 2) - 10, y + 5);
-    text(c, L(name), bx + Math.round(tw / 2) - 2, y + 19, { align: 'c', color: on ? PAL.ink0 : PAL.cream2 });
+    button(c, bx, y + 2, Math.round(tw) - 4, 30, '', () => { if (G.screen !== id) { G.go(id, id === 'shop' ? { from: 'flik' } : null); if (id === 'shop') { const t = TOOLS.find((q) => q.cost && !hasTool(q.id) && S.coins >= q.cost); if (t) { S.seen['afford_' + t.id] = 1; persist(); } } } }, { kind: on ? 'lamp' : 'flik', dot: d, noRivets: true });
+    icon(c, ic, bx + Math.round(tw / 2) - 10, y + 3 + (on ? 0 : 0));
+    text(c, L(name), bx + Math.round(tw / 2) - 2, y + 19, { align: 'c', color: on ? PAL.ink0 : PAL.paper });
     // «Nytt» (1.3): på Gatan tills spelaren har tittat på Stationen, i Butiken tills de nya köpen har setts
     if ((id === 'lane' && S.seen.nyttGata === 1) || (id === 'shop' && S.seen.nyttButik !== 1 && S.repaired > 0)) nyttTag(c, bx + Math.round(tw) - 24, y - 4);
   });
@@ -79,79 +95,11 @@ export function nyttTag(c, x, y) {
 }
 
 // ---------- gatan: butikerna från verkstaden bort mot fyren ----------
-// Husen i Drömgården-stilen: tegeltak i rader med takfot som skuggar väggen, vägg i mönstrat material (puts med
-// stenfot, eller brädor), spröjsade fönster med gult ljus eller blå reflex, blomlåda, dörr och en lykta vid foten.
-// Stängda hus är grå-bruna med brädor för fönstren. Allt ritas med PAL.ink0 som kontur och får sel-out via sprite().
-const ramp = (hex, f) => { const n = parseInt(hex.slice(1), 16); const k = (v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => k(v).toString(16).padStart(2, '0')).join(''); };
-export function facade(c, shop, x, y, w, h, state, t, frac = 0) {
-  if (c.__z) return;
-  sprite(c, Math.round(x), Math.round(y), w + 24, h + 36, 12, 24, (g, ax, ay) => drawFacade(g, shop, ax, ay, w, h, state, t, frac));
-  // skenet från fönster och lykta ovanpå (utan kontur)
-  const open = state === 'open', lit = open ? 4 : Math.round(frac * 4);
-  if (shop.id !== 'fyren') for (let i = 0; i < lit; i++) glow(c, x + 6 + (i % 2) * (w - 26) + 7, y + 30 + Math.floor(i / 2) * 15 + 5, 12, PAL.lamp1, 0.7);
-  if (open && shop.id !== 'fyren') glow(c, x + w - 4, y + h - 22, 14, PAL.lamp1, 0.9);
-  if (open && shop.id === 'fyren') { const tw = Math.round(w * 0.36), tx = x + Math.round((w - tw) / 2); glow(c, tx + tw / 2, y + 7, 40, PAL.lamp0, 1.6); const a = t * 1.2; c.save(); c.globalAlpha = 0.22; c.fillStyle = PAL.lamp0; c.beginPath(); c.moveTo(tx + tw / 2, y + 7); c.lineTo(tx + tw / 2 + Math.cos(a) * 120, y + 7 + Math.sin(a) * 14 - 6); c.lineTo(tx + tw / 2 + Math.cos(a) * 120, y + 7 + Math.sin(a) * 14 + 6); c.fill(); c.restore(); }
-}
-function drawFacade(c, shop, x, y, w, h, state, t, frac) {
-  const open = state === 'open', K = PAL.ink0;
-  const wall = open ? shop.col : '#a09484', roof = open ? shop.roof : '#6a5e58';
-  // markskugga
-  ellipse(c, x + w / 2, y + h + 1, w / 2 + 4, 3, SHADOW);
-  if (shop.id === 'fyren') {
-    const tw = Math.round(w * 0.36), tx = x + Math.round((w - tw) / 2);
-    rect(c, tx - 1, y + 10, tw + 2, h - 10, K);
-    for (let i = 0; i < h - 12; i++) rect(c, tx + Math.round(i * 0.08), y + 11 + i, tw - Math.round(i * 0.16), 1, Math.floor(i / 8) % 2 ? (open ? PAL.red1 : '#8a7a70') : (open ? PAL.paper : '#b0a898'));
-    rect(c, tx - 5, y + 1, tw + 10, 12, K); rect(c, tx - 4, y + 2, tw + 8, 10, open ? PAL.lamp0 : '#8a8278'); rect(c, tx - 4, y + 7, tw + 8, 1, K);
-    rect(c, tx + 1, y - 4, tw - 2, 6, K); rect(c, tx + 2, y - 3, tw - 4, 4, PAL.red2);
-    rect(c, tx + Math.round(tw / 2) - 3, y + h - 12, 6, 11, K); rect(c, tx + Math.round(tw / 2) - 2, y + h - 11, 4, 10, open ? PAL.wood2 : '#8a8278');
-    if (state === 'next') for (let i = 0; i < Math.round(frac * 6); i++) rect(c, tx + 3 + (i % 2) * (tw - 9), y + 20 + Math.floor(i / 2) * 12, 3, 4, PAL.lamp1);
-    return;
-  }
-  // väggen: puts med en stenfot (öppna) eller grå puts (stängda)
-  rect(c, x, y + 10, w, h - 10, K); rect(c, x + 1, y + 11, w - 2, h - 12, wall);
-  for (let yy = y + 16; yy < y + h - 10; yy += 7) for (let xx = x + 3 + ((yy - y) % 14 ? 0 : 5); xx < x + w - 6; xx += 11) rect(c, xx, yy, 3, 1, ramp(wall, -0.1));
-  rect(c, x + 1, y + h - 9, w - 2, 8, open ? '#b0a898' : '#8a8278');
-  for (let xx = x + 1, n = 0; xx < x + w - 1; xx += 8, n++) { rect(c, xx, y + h - 9 + (n % 2) * 4, 1, 4, '#645e58'); }
-  rect(c, x + 1, y + h - 9, w - 2, 1, '#d8d0c0'); rect(c, x + 1, y + h - 5, w - 2, 1, '#645e58');
-  // taket: tegel i rader med ljus överkant, takfot som skuggar väggen, skorsten
-  rect(c, x + w - 24, y - 6, 8, 12, K); rect(c, x + w - 23, y - 5, 6, 11, '#c8503e'); rect(c, x + w - 23, y - 5, 6, 1, '#e8705a');
-  for (let i = 0; i < 12; i++) rect(c, x + 6 - i * 0.6, y + i - 1, w - 12 + i * 1.2, 1, i === 0 ? K : i % 3 === 1 ? ramp(roof, 0.28) : i % 3 === 0 ? ramp(roof, -0.22) : roof);
-  for (let i = 0; i < 4; i++) for (let xx = x + 8 + (i % 2) * 4; xx < x + w - 8; xx += 8) rect(c, xx - i * 2, y + i * 3 + 1, 1, 2, ramp(roof, -0.25));
-  rect(c, x - 2, y + 10, w + 4, 2, K); rect(c, x - 1, y + 10, w + 2, 1, ramp(roof, -0.3));
-  // snö på taket under Vinterveckan
-  if (snowing()) { for (let i = 0; i < 3; i++) rect(c, x + 6 - i * 0.6, y + i, w - 12 + i * 1.2, 1, i === 2 ? '#d8e4ec' : '#fff8ec'); for (let xx = x + 8; xx < x + w - 8; xx += 9) rect(c, xx, y + 3, 3, 1, '#fff8ec'); }
-  rect(c, x + 1, y + 12, w - 2, 2, ramp(wall, -0.28));
-  if (!open && shop.id !== 'verkstad') { // rök syns bara över öppna hus
-  } else { const k = (t * 0.4) % 1; c.save(); c.globalAlpha = 0.55 * (1 - k); ellipse(c, x + w - 20 + k * 4, y - 9 - k * 10, 2 + k * 2, 2 + k, '#f0e4cc'); c.restore(); }
-  // skylten: en träskylt
-  const sw = Math.min(w - 14, 70), sx = x + Math.round((w - sw) / 2);
-  rect(c, sx, y + 15, sw, 11, K); rect(c, sx + 1, y + 16, sw - 2, 9, open ? shop.sign : '#b0a898'); rect(c, sx + 1, y + 16, sw - 2, 1, open ? ramp(shop.sign, 0.4) : '#d8d0c0');
-  if (open) text(c, L(shop.name).replace(/^(The |)/, ''), x + w / 2, y + 17, { align: 'c', color: shop.sign === '#3e2c2c' ? PAL.brass0 : PAL.ink1 });
-  // fönstren: spröjs, gult ljus eller blå reflex; stängda har brädor för
-  const nWin = 4, lit = open ? nWin : Math.round(frac * nWin);
-  for (let i = 0; i < nWin; i++) {
-    const wx = x + 6 + (i % 2) * (w - 26), wy = y + 30 + Math.floor(i / 2) * 15;
-    rect(c, wx - 1, wy - 1, 16, 13, K); rect(c, wx, wy, 14, 11, PAL.paper);
-    if (i < lit) { rect(c, wx + 1, wy + 1, 12, 9, PAL.lamp1); rect(c, wx + 1, wy + 1, 12, 3, PAL.lamp0); }
-    else { rect(c, wx + 1, wy + 1, 12, 9, open ? PAL.rain3 : '#4e5a64'); rect(c, wx + 2, wy + 2, 2, 1, PAL.rain5); rect(c, wx + 2, wy + 3, 1, 2, PAL.rain5); }
-    rect(c, wx + 7, wy + 1, 1, 9, PAL.paper); rect(c, wx + 1, wy + 5, 12, 1, PAL.paper);
-    if (!open && i >= lit) { rect(c, wx - 2, wy + 2, 18, 3, K); rect(c, wx - 1, wy + 3, 16, 1, PAL.wood1); rect(c, wx - 2, wy + 7, 18, 3, K); rect(c, wx - 1, wy + 8, 16, 1, PAL.wood2); }
-    // blomlåda under de nedre fönstren
-    if (open && i >= 2) { rect(c, wx - 1, wy + 12, 16, 4, K); rect(c, wx, wy + 13, 14, 2, PAL.wood2); for (let f = 0; f < 4; f++) { rect(c, wx + 1 + f * 4, wy + 10, 2, 2, [PAL.red1, PAL.lamp1, PAL.rose1, PAL.paper][(f + i) % 4]); rect(c, wx + 2 + f * 4, wy + 12, 1, 1, PAL.grn2); } }
-  }
-  // dörren (två rutor hög) med markis
-  const dw = 14, dx = x + Math.round(w / 2 - dw / 2), dy = y + h - 24;
-  rect(c, dx - 1, dy - 1, dw + 2, 24, K); rect(c, dx, dy, dw, 23, open ? PAL.wood2 : '#8a8278'); rect(c, dx, dy, dw, 1, open ? PAL.wood1 : '#b0a898'); rect(c, dx + dw - 2, dy, 1, 23, open ? PAL.wood3 : '#645e58');
-  if (open) { rect(c, dx + 2, dy + 3, dw - 4, 7, PAL.lamp1); rect(c, dx + 2, dy + 3, dw - 4, 2, PAL.lamp0); rect(c, dx + dw - 4, dy + 13, 2, 2, PAL.brass1); }
-  else { rect(c, dx - 2, dy + 8, dw + 4, 3, K); rect(c, dx - 1, dy + 9, dw + 2, 1, PAL.wood1); }
-  if (open) { rect(c, dx - 7, dy - 6, dw + 14, 5, K); for (let i = 0; i < 6; i++) rect(c, dx - 6 + i * 4, dy - 5, 4, 3, i % 2 ? PAL.paper : shop.roof); rect(c, dx - 6, dy - 2, dw + 12, 1, ramp(shop.roof, -0.3)); }
-  // lyktan vid dörren
-  if (open) { rect(c, x + w - 6, y + h - 26, 3, 6, K); rect(c, x + w - 5, y + h - 25, 1, 4, PAL.lamp0); rect(c, x + w - 5, y + h - 20, 1, 19, PAL.ink1); }
-}
+// Husen ritas i husen.js.
+export { facade };
 export function drawLane(c, dt) {
   const top = V.top + 26, bot = V.H - V.bot - 33, x = V.cx, w = V.cw;
   rect(c, 0, top, V.W, bot - top, PAL.rain1);
-  rainfall(c, 0, top, V.W, bot - top, G.t, 0.35);
   const rowH = 86, n = SHOPS.length;
   // Hamnen (rapportens s2): butikerna med hamn ligger ovanför fyren, med vatten, en brygga och en skylt emellan
   // Stationen (1.3): butikerna med sta ligger ovanför hamnen, med perrong och räls och en egen skylt emellan
@@ -161,40 +109,18 @@ export function drawLane(c, dt) {
   const off = scroll(c, 'lane', 0, top, V.W, bot - top, contentH);
   const rowY = (i) => top + 20 + (n - 1 - i) * rowH + (firstH >= 0 && i < firstH ? GAP : 0) + (firstS >= 0 && i < firstS ? GAP2 : 0) - off;
   if (G.screen === 'lane' && S.seen.nyttGata === 1) { S.seen.nyttGata = 2; persist(); }
-  // kullerstensgatan i mitten
-  for (let yy = top - (off % 8) - 8, r = Math.floor(off / 8); yy < bot; yy += 8, r++) for (let xx = x + w / 2 - 16 + (r % 2) * 4; xx < x + w / 2 + 14; xx += 8) { rect(c, xx, yy, 7, 6, PAL.rain0); rect(c, xx, yy, 6, 5, PAL.rain3); rect(c, xx, yy, 6, 1, PAL.rain4); rect(c, xx + 5, yy + 1, 1, 4, PAL.rain2); }
-  if (firstH >= 0) {
-    // vattnet och bryggan bakom hamnens butiker
-    const h0 = Math.max(top, rowY(lastH) - 20), h1 = Math.min(bot, rowY(firstH) + rowH + 4);
-    if (h1 > h0) {
-      rect(c, 0, h0, V.W, h1 - h0, PAL.rain0);
-      for (let yy = h0 + ((Math.floor(G.t * 6) + off) % 10); yy < h1; yy += 10) for (let xx = (yy * 7) % 23; xx < V.W; xx += 23) rect(c, xx, yy, 6, 1, PAL.rain2);
-      rect(c, x + w / 2 - 16, h0, 32, h1 - h0, PAL.wood3);
-      for (let yy = h0 - ((off) % 6); yy < h1; yy += 6) { if (yy < h0) continue; rect(c, x + w / 2 - 15, yy, 30, 4, PAL.wood2); rect(c, x + w / 2 - 15, yy, 30, 1, PAL.wood1); }
-    }
-  }
-  if (firstS >= 0) {
-    // perrongen: tegel i rött och brunt, och rälsen med syllar där kullerstenen gick
-    const s0 = Math.max(top, rowY(n - 1) - 20), s1 = Math.min(bot, rowY(firstS) + rowH + 4);
-    if (s1 > s0) {
-      rect(c, 0, s0, V.W, s1 - s0, '#5e4440');
-      for (let yy = s0 - ((off) % 6), r = 0; yy < s1; yy += 6, r++) { if (yy < s0) continue; for (let xx = (r % 2) * 6 - 6; xx < V.W; xx += 12) { rect(c, xx, yy, 11, 5, '#74524a'); rect(c, xx, yy, 11, 1, '#8a6458'); } }
-      const rx = x + w / 2 - 16;
-      rect(c, rx, s0, 32, s1 - s0, PAL.ink1);
-      for (let yy = s0 - (off % 7); yy < s1; yy += 7) { if (yy < s0) continue; rect(c, rx + 2, yy, 28, 3, PAL.wood3); rect(c, rx + 2, yy, 28, 1, PAL.wood2); }
-      rect(c, rx + 6, s0, 2, s1 - s0, PAL.grey1); rect(c, rx + 24, s0, 2, s1 - s0, PAL.grey1); rect(c, rx + 6, s0, 1, s1 - s0, PAL.grey0); rect(c, rx + 24, s0, 1, s1 - s0, PAL.grey0);
-      // ett litet ånglok som tuffar längs rälsen när Stationshuset är öppet
-      if (S.open.station) {
-        const ly = s0 + ((G.t * 18) % Math.max(1, s1 - s0 + 40)) - 20;
-        if (ly > s0 - 20 && ly < s1) { rect(c, rx + 4, ly, 24, 18, PAL.ink0); rect(c, rx + 5, ly + 1, 22, 16, PAL.grn2); rect(c, rx + 5, ly + 1, 22, 3, PAL.grn1); rect(c, rx + 12, ly - 4, 8, 5, PAL.ink0); rect(c, rx + 9, ly + 6, 14, 6, PAL.lamp1); for (let i = 0; i < 2; i++) { const k = (G.t * 1.5 + i / 2) % 1; c.save(); c.globalAlpha = 0.6 * (1 - k); disc(c, rx + 16 + Math.sin(k * 6) * 3, ly - 6 - k * 16, 2 + k * 3, PAL.paper); c.restore(); } }
-      }
-    }
-  }
+  // marken ligger i rader (gata.js): himlen överst, Stationen, hamnen, byn och gräset under verkstaden
+  const typAv = (i) => i >= 0 && SHOPS[i].sta ? 'stationen' : i >= 0 && SHOPS[i].hamn ? 'hamnen' : 'byn';
+  gavelmark(c, 'himmel', rowY(n - 1) - 120, 120);
+  gavelmark(c, 'gras', rowY(-1) + rowH, 150);
   // överst fyren, nederst verkstaden
   for (let i = n - 1; i >= -1; i--) {
     const yy = rowY(i);
     if (yy > bot || yy + rowH < top) continue;
-    const left = i % 2 === 0, fx = left ? x + 6 : x + w - 102, ix = left ? x + 112 : x + 6, iw = w - 118;
+    const typ = typAv(i), left = i % 2 === 0, fx = left ? x + 6 : x + w - 102, ix = left ? x + 112 : x + 6, iw = w - 118;
+    rad(c, typ, i, yy);
+    if (i >= 0 && (i === firstH || i === firstS)) mellan(c, i === firstH ? 'hamnen' : 'stationen', yy + rowH);
+    radLjus(c, typ, i, yy, G.t);
     if (i === -1) {
       // verkstaden
       facade(c, { id: 'verkstad', name: ['Your workshop', 'Din verkstad'], col: PAL.wood1, roof: PAL.lamp3, sign: PAL.brass1 }, fx, yy, 96, 70, 'open', G.t);
@@ -208,19 +134,20 @@ export function drawLane(c, dt) {
     if (ren >= 0) renovating(c, sh, fx, yy, ren);
     else facade(c, sh, fx, yy, 96, 70, open ? 'open' : isNext ? 'next' : 'locked', G.t, isNext ? S.shopProg / sh.need : 0);
     panel(c, ix, yy + 2, iw, 70, open ? 'paper' : isNext ? 'paper' : 'dark');
-    text(c, L(sh.name), ix + 6, yy + 8, { color: open || isNext ? PAL.ink1 : PAL.ink3 });
+    text(c, textW(L(sh.name)) > iw - 28 ? kortNamn(L(sh.name), iw - 28) : L(sh.name), ix + 6, yy + 8, { color: open || isNext ? PAL.ink1 : PAL.ink3 });
     if (open) { icon(c, 'check', ix + iw - 20, yy + 4); para(c, L(sh.about), ix + 6, yy + 20, iw - 12, { color: PAL.ink3 }); const who = Object.entries(PEOPLE).find(([, p]) => p.home === sh.id); if (who) person(c, who[0], ix + iw - 16, yy + 66, { s: 6, t: G.t, mood: 'glad' }); }
     else if (isNext) {
       const prog = Math.min(sh.need, S.shopProg);
       text(c, L(['Mended: {0}/{1}', 'Lagat: {0}/{1}'], prog, sh.need), ix + 6, yy + 20, { color: PAL.ink3 });
-      const bw = iw - 12; rect(c, ix + 6, yy + 31, bw, 6, PAL.ink0); rect(c, ix + 7, yy + 32, Math.round((bw - 2) * prog / sh.need), 4, PAL.lamp2);
+      const bw = iw - 12; matare(c, ix + 6, yy + 31, bw, 8, prog / sh.need, PAL.lamp2);
       // renoveringen betalas i delar: ljusa streck i mätaren visar var nästa del kan göras, grönt är det som är klart
       const nd = nastaDel(), ready = nd.kvar === 0, cost = `${nd.kost}` + (nd.sista && sh.rare ? ` + ${sh.rare}` : '');
-      if (S.shopSteg) rect(c, ix + 7, yy + 32, Math.round((bw - 2) * Math.min(prog, delKrav(sh, S.shopSteg)) / sh.need), 4, PAL.grn1);
-      for (let j = 1; j < delar(sh); j++) rect(c, ix + 7 + Math.round((bw - 2) * delKrav(sh, j) / sh.need), yy + 32, 1, 4, PAL.cream2);
+      if (S.shopSteg) { const gb = Math.round((bw - 2) * Math.min(prog, delKrav(sh, S.shopSteg)) / sh.need); rect(c, ix + 7, yy + 32, gb, 6, PAL.grn1); rect(c, ix + 7, yy + 32, gb, 1, PAL.grn0); rect(c, ix + 7, yy + 37, gb, 1, PAL.grn2); }
+      for (let j = 1; j < delar(sh); j++) rect(c, ix + 7 + Math.round((bw - 2) * delKrav(sh, j) / sh.need), yy + 32, 1, 6, PAL.cream2);
       button(c, ix + 4, yy + 44, iw - 8, 22, ready ? L(['Renovate · {0}', 'Renovera · {0}'], cost) : L(['{0} more to mend', '{0} kvar att laga'], nd.kvar), () => doRenovate(), { kind: canRenovate() ? 'lamp' : 'dark', icon: ready ? 'coin' : null, disabled: !canRenovate(), onDisabled: () => { play('fel'); if (ready && S.coins < nd.kost) window.balans8?.valutaSlut(); say1(!ready ? L(['Mend more things in the workshop first.', 'Laga fler saker i verkstaden först.']) : S.coins < nd.kost ? L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']) : L(['You need a rare spare part. Special orders and daily gifts give them.', 'Du behöver en sällsynt reservdel. Specialbeställningar och dagens gåva ger sådana.']), 'bad'); } });
       if (sh.rare) icon(c, 'rare', ix + iw - 22, yy + 16);
     } else { icon(c, 'lock', ix + iw - 20, yy + 4); para(c, L(['Opens after {0}.', 'Öppnar efter {0}.'], L(SHOPS[i - 1].name).toLowerCase()), ix + 6, yy + 22, iw - 12, { color: PAL.ink4 }); }
+    if (sh.id === 'station' && open) taget(c, Math.round((G.t * 20) % (V.W + 160)) - 90, yy + 62, G.t);
   }
   if (firstH >= 0) {
     // skylten mellan fyren och hamnen
@@ -228,9 +155,7 @@ export function drawLane(c, dt) {
     if (yb > top - 30 && yb < bot) {
       const msg = S.open.fyren ? L(['The Harbour', 'Hamnen']) : L(['The Harbour · opens when the lighthouse shines', 'Hamnen · öppnar när fyren lyser']);
       const bw = textW(msg) + 30; panel(c, V.W / 2 - bw / 2, yb + 4, bw, 18, 'wood');
-      // ett litet ankare i pixlar
-      const ax = V.W / 2 - bw / 2 + 8, ay = yb + 7;
-      rect(c, ax + 3, ay, 2, 10, PAL.brass1); rect(c, ax, ay + 2, 8, 2, PAL.brass1); rect(c, ax, ay + 8, 2, 3, PAL.brass1); rect(c, ax + 6, ay + 8, 2, 3, PAL.brass1); rect(c, ax + 1, ay + 10, 6, 2, PAL.brass1); disc(c, ax + 4, ay - 1, 1.5, PAL.brass1);
+      const ax = V.W / 2 - bw / 2 + 7; marke(c, Math.round(ax), yb + 8, ANKARE, { y: PAL.brass1 });
       text(c, msg, ax + 13, yb + 9, { color: PAL.paper });
     }
   }
@@ -240,13 +165,13 @@ export function drawLane(c, dt) {
     if (yb > top - 30 && yb < bot) {
       const msg = S.open[SHOPS[lastH].id] ? L(['The Station', 'Stationen']) : L(['The Station · opens after {0}', 'Stationen · öppnar efter {0}'], L(SHOPS[lastH].name).toLowerCase());
       const bw = textW(msg) + 30; panel(c, V.W / 2 - bw / 2, yb + 4, bw, 18, 'wood');
-      const ax = V.W / 2 - bw / 2 + 7, ay = yb + 8;
-      rect(c, ax, ay + 2, 10, 6, PAL.grn1); rect(c, ax + 6, ay, 4, 3, PAL.grn1); rect(c, ax + 1, ay - 1, 2, 3, PAL.grey1); disc(c, ax + 2, ay + 9, 1.5, PAL.brass1); disc(c, ax + 8, ay + 9, 1.5, PAL.brass1);
+      const ax = V.W / 2 - bw / 2 + 7; marke(c, Math.round(ax), yb + 8, LOKET, { g: PAL.grn1, k: '#3a2620', w: PAL.lamp1, y: PAL.brass1 });
       text(c, msg, ax + 14, yb + 9, { color: PAL.paper });
       if (!S.open[SHOPS[firstS].id]) nyttTag(c, V.W / 2 + bw / 2 - 14, yb - 2);
     }
   }
   endScroll(c);
+  rainfall(c, 0, top, V.W, bot - top, G.t, 0.3);
   // Vinterveckan: en skylt överst på gatan med hur många vintersaker som är lagade
   if (snowing()) {
     const n = Math.min(WINTER_GOAL, S.winterN | 0), msg = S.winterPrize ? L(['Winter week: the winter lantern is lit!', 'Vinterveckan: vinterlyktan lyser!']) : L(['Winter week: {0}/{1} winter things mended', 'Vinterveckan: {0}/{1} vintersaker lagade'], n, WINTER_GOAL);
@@ -290,11 +215,10 @@ function renovating(c, sh, x, y, k) {
 // ---------- butiken ----------
 export function drawShop(c) {
   const top = V.top + 26, bot = V.H - V.bot - 33, x = V.cx + 4, w = V.cw - 8;
-  rect(c, 0, top, V.W, bot - top, PAL.wood3);
-  for (let yy = top; yy < bot; yy += 10) rect(c, 0, yy, V.W, 1, PAL.wood4);
+  fond(c, 'butik', 0, top, V.W, bot - top, (g, W, H) => bradvagg(g, 0, 0, W, H, '#6a4028', 14, 9));
   const mark = G.data?.mark, pitch = G.data?.pitch;
   const tools = TOOLS.filter((t) => t.cost);
-  const rowH = 48, pitchH = pitch ? 30 : 0;
+  const radMax = Math.max(...[...TOOLS, ...DECOR].map((q) => wrap(L(q.about), w - 116).length)), rowH = 30 + Math.max(2, radMax) * 9, pitchH = pitch ? 30 : 0;
   const contentH = pitchH + 18 + tools.length * rowH + rowH + 26 + 22 + DECOR.length * rowH + ORDER.length * 90 + 70;
   const off = scroll(c, 'shop', 0, top, V.W, bot - top, contentH);
   let y = top + 4 - off;
@@ -326,7 +250,7 @@ export function drawShop(c) {
     const own = !!S.decor[d.id], on = d.tapet ? S.decor.tapet === d.id : own;
     panel(c, x, y, w, rowH - 4, own ? 'paper' : 'crate');
     if (!own) label(c, x + 4, y + 4, w - 84, rowH - 10);
-    if (d.tapet) { rect(c, x + 8, y + 9, 16, 16, PAL.ink0); for (let i = 0; i < 7; i++) rect(c, x + 9 + i * 2, y + 10, 2, 14, d.tapet[i % 2]); } else decorIcon(c, d.id, x + 8, y + 9);
+    if (d.tapet) sprite(c, x + 8, y + 9, 18, 18, 1, 1, (g, a, b) => { lada(g, a + 1, b + 3, 14, 14, d.tapet[0]); for (let i = 0; i < 6; i++) rect(g, a + 3 + i * 2, b + 4, 1, 12, d.tapet[(i + 1) % 2]); cyl(g, a, b, 16, 5, d.tapet[0]); lada(g, a, b, 16, 5, d.tapet[0]); rect(g, a + 1, b + 1, 14, 1, ramp5(d.tapet[0])[0]); kula(g, a + 14, b + 2, 1.6, 1.8, PAL.paper); }, 'rulle' + d.id); else decorIcon(c, d.id, x + 8, y + 9);
     text(c, L(d.name), x + 28, y + 7, { color: PAL.ink1 });
     para(c, L(d.about), x + 28, y + 17, w - 116, { color: PAL.ink3, lh: 9 });
     if (decorLocked(d)) button(c, x + w - 76, y + 7, 70, 22, L(['Luxury', 'Lyx']), () => { G.data = { ...(G.data || {}), mark: 'lyxinredning', scrolled: 0 }; play('klick'); }, { kind: 'cream', icon: 'workshop' });
@@ -360,20 +284,6 @@ export function drawShop(c) {
   endScroll(c);
   if (mark && !G.data.scrolled) { G.data.scrolled = 1; const i = ORDER.indexOf(mark); if (i >= 0) scrollTo('shop', pitchH + 18 + tools.length * rowH + rowH + 22 + 22 + DECOR.length * rowH + 6 + i * 66 - 30); const ti = tools.findIndex((t) => t.id === mark); if (ti >= 0) scrollTo('shop', pitchH + ti * rowH); }
 }
-// små bilder av inredningen i butiken
-function decorIcon(c, id, x, y) {
-  rect(c, x, y, 16, 16, PAL.ink0); rect(c, x + 1, y + 1, 14, 14, PAL.cream2);
-  if (id === 'krukor') { rect(c, x + 5, y + 9, 6, 5, '#b25a3a'); rect(c, x + 4, y + 8, 8, 2, '#c86c48'); rect(c, x + 6, y + 3, 2, 5, PAL.grn2); rect(c, x + 8, y + 4, 3, 4, PAL.grn1); rect(c, x + 4, y + 5, 2, 3, PAL.grn1); }
-  else if (id === 'katt') { ellipse(c, x + 8, y + 11, 5, 3, PAL.lamp2); ball(c, x + 5, y + 8, 3, PAL.lamp2); rect(c, x + 3, y + 4, 1, 2, PAL.lamp3); rect(c, x + 6, y + 4, 1, 2, PAL.lamp3); rect(c, x + 4, y + 8, 2, 1, PAL.ink0); }
-  else if (id === 'lampa') { rect(c, x + 7, y + 2, 1, 4, PAL.ink0); ellipse(c, x + 8, y + 8, 5, 3, PAL.brass2); rect(c, x + 5, y + 10, 6, 2, PAL.lamp0); }
-  else if (id === 'skylt') { rect(c, x + 2, y + 5, 12, 7, PAL.wood3); rect(c, x + 3, y + 6, 10, 5, PAL.brass1); rect(c, x + 5, y + 8, 6, 1, PAL.ink1); }
-  else if (id === 'vaggur') { ball(c, x + 8, y + 6, 4, PAL.wood2); disc(c, x + 8, y + 6, 3, PAL.paper); rect(c, x + 8, y + 4, 1, 2, PAL.ink0); rect(c, x + 7, y + 10, 2, 5, PAL.brass2); }
-  else if (id === 'tagbana') { rect(c, x + 2, y + 11, 12, 1, PAL.grey2); rect(c, x + 3, y + 6, 7, 5, PAL.grn2); rect(c, x + 3, y + 6, 7, 1, PAL.grn1); rect(c, x + 4, y + 3, 2, 3, PAL.ink1); rect(c, x + 10, y + 8, 3, 3, PAL.red2); disc(c, x + 5, y + 12, 1, PAL.ink0); disc(c, x + 9, y + 12, 1, PAL.ink0); }
-  else if (id === 'ljuskrona') { rect(c, x + 7, y + 1, 1, 4, PAL.ink0); rect(c, x + 3, y + 5, 10, 2, PAL.brass1); for (let i = 0; i < 4; i++) { rect(c, x + 3 + i * 3, y + 7, 1, 3, PAL.sky0); rect(c, x + 3 + i * 3, y + 3, 1, 2, PAL.lamp0); } }
-  else if (id === 'akvarium') { rect(c, x + 2, y + 4, 12, 9, PAL.ink0); rect(c, x + 3, y + 5, 10, 7, PAL.sky1); rect(c, x + 3, y + 5, 10, 2, PAL.sky0); rect(c, x + 5, y + 8, 3, 2, PAL.lamp2); rect(c, x + 9, y + 7, 2, 2, PAL.lamp2); rect(c, x + 3, y + 11, 10, 1, PAL.grn2); }
-  else if (id === 'globlampa') { ball(c, x + 8, y + 7, 5, PAL.teal1); rect(c, x + 6, y + 5, 3, 2, PAL.grn1); rect(c, x + 6, y + 12, 5, 2, PAL.brass2); glow(c, x + 8, y + 7, 6, PAL.lamp0, 0.5); }
-  else if (TROPHIES[id]) trophyIcon(c, id, x + 8, y + 8);
-}
 function heading(c, s, x, y) { text(c, s, x + 2, y + 3, { color: PAL.brass1, shadow: PAL.ink0 }); rect(c, x + textW(s) + 8, y + 7, V.cw - textW(s) - 20, 1, PAL.brass3); }
 export async function doBuy(k) {
   if (!canBuy()) { say1(L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.'])); return; }
@@ -391,8 +301,9 @@ function toggle(c, x, y, w, lab, on, fn, ic) {
   text(c, lab, x + 20, y + 9, { color: PAL.ink1 });
   const bx = x + w - 30;
   hit(x, y, w, ROW, fn);
-  rect(c, bx, y + 7, 30, 13, PAL.ink0); rect(c, bx + 1, y + 8, 28, 11, on ? PAL.grn1 : PAL.cream3);
-  rect(c, bx + (on ? 17 : 1), y + 8, 12, 11, PAL.ink0); rect(c, bx + (on ? 18 : 2), y + 9, 10, 9, on ? PAL.brass1 : PAL.paper);
+  const f = on ? PAL.grn1 : '#b89c78', R = ramp5(f); rect(c, bx + 2, y + 6, 26, 15, PAL.ink0); rect(c, bx + 1, y + 7, 28, 13, PAL.ink0); rect(c, bx, y + 8, 30, 11, PAL.ink0);
+  rect(c, bx + 2, y + 7, 26, 13, f); rect(c, bx + 1, y + 8, 28, 11, f); rect(c, bx + 2, y + 7, 26, 2, R[3]); rect(c, bx + 2, y + 19, 26, 1, R[1]);
+  kula(c, bx + (on ? 22 : 8), y + 13, 6.5, 6.5, on ? PAL.brass1 : PAL.paper); if (on) { rect(c, bx + 6, y + 13, 2, 2, PAL.paper); rect(c, bx + 8, y + 15, 2, 2, PAL.paper); rect(c, bx + 10, y + 13, 2, 2, PAL.paper); rect(c, bx + 12, y + 11, 2, 2, PAL.paper); }
   rect(c, x, y + ROW - 1, w, 1, PAL.cream2);
 }
 // en rad som visar ett val och byter när man trycker (språket)
@@ -404,8 +315,7 @@ function choice(c, x, y, w, lab, val, fn, ic) {
 }
 export function drawMore(c) {
   const top = V.top + 26, bot = V.H - V.bot - 33, x = V.cx + 6, w = V.cw - 12;
-  rect(c, 0, top, V.W, bot - top, PAL.wood3);
-  for (let yy = top; yy < bot; yy += 10) rect(c, 0, yy, V.W, 1, PAL.wood4);
+  fond(c, 'butik', 0, top, V.W, bot - top, (g, W, H) => bradvagg(g, 0, 0, W, H, '#6a4028', 14, 9));
   const contentH = 500 + (GC.available() ? 29 : 0);
   const off = scroll(c, 'more', 0, top, V.W, bot - top, contentH);
   let y = top + 6 - off;
@@ -445,11 +355,12 @@ export function drawModal(c) { const f = M[G.modal]; if (f) f(c, G.mdata || {});
 M.gift = (c, d) => {
   // guidens sista steg pekar på gåvan: när den öppnas är guiden klar
   if ((S.seen.guide | 0) === 4) { S.seen.guide = 99; persist(); G.st8('guide_klar'); }
-  const r = modal(c, 236, 262, L(['Daily gift', 'Dagens gåva']), d.got ? null : G.close);
-  para(c, L(['A gift for every day you open the workshop. A missed day takes nothing away.', 'En gåva för varje dag du öppnar verkstaden. En missad dag tar inte bort något.']), r.x + 2, r.y, r.w - 4, { color: PAL.ink3, align: 'c' });
+  const intro = L(['A gift for every day you open the workshop. A missed day takes nothing away.', 'En gåva för varje dag du öppnar verkstaden. En missad dag tar inte bort något.']);
+  const r = modal(c, 236, 262, L(['Daily gift', 'Dagens gåva']), d.got ? null : G.close), y0 = r.y + 2 + Math.max(2, wrap(intro, r.w - 4).length) * LINE;   // långa språk: korten börjar längre ner
+  para(c, intro, r.x + 2, r.y, r.w - 4, { color: PAL.ink3, align: 'c' });
   const cw = Math.floor((r.w - 12) / 4), ch = 52, cur = S.gift.i % 7, ready = giftReady();
   GIFTS.forEach((g, i) => {
-    const col = i % 4, row = Math.floor(i / 4), gx = r.x + col * (cw + 4) + (row ? cw / 2 + 2 : 0), gy = r.y + 26 + row * (ch + 6);
+    const col = i % 4, row = Math.floor(i / 4), gx = r.x + col * (cw + 4) + (row ? cw / 2 + 2 : 0), gy = y0 + row * (ch + 6);
     const taken = i < cur || (i === cur && !ready), now = i === cur && ready;
     if (d.got && i === d.got.i) {
       // kortet vänds: smalnar av, byter sida och växer ut igen
@@ -459,11 +370,11 @@ M.gift = (c, d) => {
       return;
     }
     panel(c, gx, gy, cw, ch, now ? 'lamp' : taken ? 'paper' : 'crate');
-    text(c, L(['Day {0}', 'Dag {0}'], i + 1), gx + cw / 2, gy + 4, { align: 'c', color: taken ? PAL.ink4 : now ? PAL.ink0 : PAL.cream });
+    text(c, L(['Day {0}', 'Dag {0}'], i + 1), gx + cw / 2, gy + 4, { align: 'c', color: taken ? PAL.ink4 : now ? PAL.ink0 : PAL.paper, shadow: taken || now ? null : PAL.ink1 });
     const ic = g.rare ? 'rare' : g.glue ? 'glue' : 'coin';
     icon(c, ic, gx + cw / 2 - 8, gy + 16, { alpha: taken ? 0.4 : 1 });
-    text(c, g.coins ? String(g.coins) + (g.rare ? '+★' : '') : g.glue ? '1' : '1', gx + cw / 2, gy + 36, { align: 'c', color: taken ? PAL.ink4 : now ? PAL.ink0 : PAL.brass0 });
-    if (taken) icon(c, 'check', gx + cw - 16, gy + 2);
+    text(c, g.coins ? String(g.coins) + (g.rare ? '+★' : '') : g.glue ? '1' : '1', gx + cw / 2, gy + 36, { align: 'c', color: taken ? PAL.ink4 : now ? PAL.ink0 : PAL.paper, shadow: taken || now ? null : PAL.ink1 });
+    if (taken) icon(c, 'check', gx + cw - 17, gy + 32);
   });
   const sn = streakNow();
   text(c, (sn === 1 ? L(['Streak: 1 day', 'Svit: 1 dag']) : L(['Streak: {0} days', 'Svit: {0} dagar'], sn)) + (giftBonus() ? ' · +20%' : ''), r.x + r.w / 2, r.y + r.h - 46, { align: 'c', color: PAL.lamp3 });
@@ -480,7 +391,7 @@ M.gift = (c, d) => {
     play('gava'); G.st8('gava');
     const parts = [got.coins && `${got.coins + got.bonus} ` + L(['coins', 'mynt']), got.glue && L(['a tube of gold glue', 'en tub guldlim']), got.rare && L(['a rare spare part', 'en sällsynt reservdel'])].filter(Boolean);
     const col = gi % 4, row = Math.floor(gi / 4), cwid = Math.floor((r.w - 12) / 4);
-    G.mdata = { got: { g: got, i: gi, t0: G.t, x: r.x + col * (cwid + 4) + (row ? cwid / 2 + 2 : 0) + cwid / 2 - 8, y: r.y + 26 + row * 58 + 16,
+    G.mdata = { got: { g: got, i: gi, t0: G.t, x: r.x + col * (cwid + 4) + (row ? cwid / 2 + 2 : 0) + cwid / 2 - 8, y: y0 + row * 58 + 16,
       reward: { icon: got.rare ? 'rare' : got.glue ? 'glue' : 'coin', title: L(['Day {0}', 'Dag {0}'], got.day), body: parts.join(', ') + (got.bonus ? ` (+20 %: ${got.bonus})` : '') + '.' } } };
     G.coinFrom = before; G.coinDelay = 1.1;
   }, { kind: 'lamp', icon: 'gift' });
@@ -500,7 +411,7 @@ const bookGroups = () => {
   return [...COLLECTIONS.map((cl) => ({ cl, items: cl.items })), ...(rest.length ? [{ cl: null, items: rest }] : [])];
 };
 M.book = (c) => {
-  const cols = 4, ch = 56, HEAD = 34;
+  const cols = 4, ch = 56, HEAD = 40;
   const r = modal(c, 226, 330, L(['Mended things', 'Lagade saker']), G.close), cw = Math.floor((r.w - 4) / cols);
   const groups = bookGroups();
   const total = 26 + groups.reduce((a, g) => a + HEAD + Math.ceil(g.items.length / cols) * ch, 0);
@@ -512,15 +423,15 @@ M.book = (c) => {
     if (y0 > r.y - HEAD && y0 < r.y + r.h) {
       const done = g.cl && S.coll[g.cl.id], n = g.cl ? collProgress(g.cl) : 0;
       panel(c, r.x + 2, y0, r.w - 4, HEAD - 4, done ? 'brass' : 'wood');
-      text(c, g.cl ? L(g.cl.name) : L(['Winter week', 'Vinterveckan']), r.x + 8, y0 + 4, { color: done ? PAL.ink0 : PAL.paper });
+      text(c, g.cl ? L(g.cl.name) : L(['Winter week', 'Vinterveckan']), r.x + 8, y0 + 4, { color: done ? PAL.ink0 : PAL.paper, shadow: done ? null : PAL.ink1 });
       if (g.cl) {
-        text(c, done ? '✓ ' + L(['Complete', 'Klar']) : `${n}/${g.items.length}`, r.x + r.w - 30, y0 + 4, { align: 'r', color: done ? PAL.grn3 : PAL.lamp0 });
+        text(c, done ? '✓ ' + L(['Complete', 'Klar']) : `${n}/${g.items.length}`, r.x + r.w - 30, y0 + 4, { align: 'r', color: done ? PAL.grn3 : PAL.lamp0, shadow: done ? null : PAL.ink1 });
         const p = g.cl.prize, bits = [p.coins && `${p.coins}`, p.rare && `+${p.rare}`, p.glue && `+${p.glue}`].filter(Boolean);
-        let bx = r.x + 8; const by = y0 + 15;
-        icon(c, 'coin', bx, by - 3); text(c, `${p.coins}`, bx + 18, by, { color: done ? PAL.ink1 : PAL.cream2 }); bx += 22 + textW(`${p.coins}`);
-        if (p.rare) { icon(c, 'rare', bx, by - 3); text(c, `${p.rare}`, bx + 18, by, { color: done ? PAL.ink1 : PAL.cream2 }); bx += 26; }
-        if (p.glue) { icon(c, 'glue', bx, by - 3); text(c, `${p.glue}`, bx + 18, by, { color: done ? PAL.ink1 : PAL.cream2 }); bx += 26; }
-        trophyIcon(c, g.cl.decor, r.x + r.w - 16, y0 + 14, !done);
+        let bx = r.x + 8; const by = y0 + 20;
+        icon(c, 'coin', bx, by - 3); text(c, `${p.coins}`, bx + 18, by, { color: done ? PAL.ink1 : PAL.paper, shadow: done ? null : PAL.ink1 }); bx += 22 + textW(`${p.coins}`);
+        if (p.rare) { icon(c, 'rare', bx, by - 3); text(c, `${p.rare}`, bx + 18, by, { color: done ? PAL.ink1 : PAL.paper, shadow: done ? null : PAL.ink1 }); bx += 26; }
+        if (p.glue) { icon(c, 'glue', bx, by - 3); text(c, `${p.glue}`, bx + 18, by, { color: done ? PAL.ink1 : PAL.paper, shadow: done ? null : PAL.ink1 }); bx += 26; }
+        trophyIcon(c, g.cl.decor, r.x + r.w - 16, y0 + 17, !done);
         void bits;
       }
     }
@@ -562,11 +473,10 @@ M.wishes = (c) => {
   let y = r.y + 34;
   W.g.forEach((g, i) => {
     const def = wishDef(g.id); if (!def) return;
-    panel(c, r.x + 2, y, r.w - 4, 40, g.done ? 'paper' : 'cream');
-    text(c, L(def.text, def.n), r.x + 10, y + 6, { color: g.done ? PAL.grn2 : PAL.ink1 });
-    const bw = r.w - 62; rect(c, r.x + 10, y + 22, bw, 7, PAL.ink0);
-    rect(c, r.x + 11, y + 23, Math.round((bw - 2) * Math.min(1, g.k / def.n)), 5, g.done ? PAL.grn1 : PAL.lamp2);
-    text(c, `${g.k}/${def.n}`, r.x + 10 + bw, y + 31, { align: 'r', color: PAL.ink3 });
+    panel(c, r.x + 2, y, r.w - 4, 41, 'paper');
+    text(c, L(def.text, def.n), r.x + 10, y + 4, { color: g.done ? PAL.grn2 : PAL.ink1 });
+    const bw = r.w - 62; matare(c, r.x + 10, y + 16, bw, 8, g.k / def.n, g.done ? PAL.grn1 : PAL.lamp2);
+    text(c, `${g.k}/${def.n}`, r.x + 10 + bw, y + 26, { align: 'r', color: PAL.ink3 });
     const pris = WISH_PRIZE[i] || 'glue';
     icon(c, pris, r.x + r.w - 38, y + 12);
     if (g.done) icon(c, 'check', r.x + r.w - 22, y + 12);
@@ -577,13 +487,13 @@ M.wishes = (c) => {
 };
 // belöningsruta: ikon, rubrik, text, ett tryck stänger
 M.reward = (c, d) => {
-  const r = modal(c, 220, d.shop ? 210 : 170, d.title || '', G.close);
+  const r = modal(c, 220, d.shop ? 224 : 170, d.title || '', G.close);
   const k = Math.min(1, (G.t - (d.t0 ??= G.t)) * 3);
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + G.t; rect(c, r.x + r.w / 2 + Math.cos(a) * 30 * k, r.y + 22 + Math.sin(a) * 14 * k, 2, 2, [PAL.lamp1, PAL.brass0, PAL.rose1, PAL.teal0][i % 4]); }
-  if (d.shop) facade(c, d.shop, r.x + r.w / 2 - 48, r.y + 2, 96, 70, 'open', G.t);
+  if (d.shop) facade(c, d.shop, r.x + r.w / 2 - 48, r.y + 18, 96, 70, 'open', G.t);
   else if (d.tool) { rect(c, r.x + r.w / 2 - 14, r.y + 6, 28, 28, PAL.cream2); toolIcon(c, d.tool, r.x + r.w / 2 - 8, r.y + 12); }
   else icon(c, d.icon || 'star', r.x + r.w / 2 - 8, r.y + 12);
-  const ty = d.shop ? r.y + 80 : r.y + 42;
+  const ty = d.shop ? r.y + 98 : r.y + 42;
   para(c, d.body || '', r.x + 4, ty, r.w - 8, { color: PAL.ink1, align: 'c' });
   button(c, r.x + 40, r.y + r.h - 28, r.w - 80, 22, L(['Lovely!', 'Härligt!']), G.close, { kind: 'lamp' });
 };
@@ -618,14 +528,14 @@ M.dayend = (c, d) => {
   const pitch = d.pitch;
   if (pitch && !d.seen) { d.seen = 1; G.st8('arbetsbank_kvall_visad'); }
   const r = modal(c, 236, 330 + (pitch ? 44 : 0), L(['Evening on Tinker Lane', 'Kväll på Tinker Lane']), null, 'crate');
-  rect(c, r.x, r.y, r.w, 112, PAL.rain0);
-  rainfall(c, r.x, r.y, r.w, 112, G.t, 0.5);
+  c.save(); c.beginPath(); c.rect(r.x, r.y, r.w, 112); c.clip();
+  fond(c, 'kvall', r.x, r.y, r.w, 112, kvallsvy);
   const sh = nextShop() || SHOPS[SHOPS.length - 1];
   const done = !nextShop();
   const k = Math.min(1, (G.t - (d.t0 ??= G.t)) * 0.8);
   facade(c, sh, r.x + r.w / 2 - 48, r.y + 30, 96, 70, done ? 'open' : 'next', G.t, done ? 1 : Math.min(S.shopProg, sh.need) / sh.need * (0.6 + 0.4 * k));
-  for (let i = 0; i < 2; i++) { const lx = r.x + 16 + i * (r.w - 32); rect(c, lx, r.y + 46, 2, 56, PAL.ink0); ball(c, lx + 1, r.y + 44, 3, PAL.lamp1); glow(c, lx + 1, r.y + 44, 20, PAL.lamp1, 1); }
-  rect(c, r.x, r.y + 100, r.w, 12, PAL.rain2);
+  for (const lx of [r.x + 22, r.x + r.w - 23]) glow(c, lx + 1, r.y + 69, 24, PAL.lamp1, 1);
+  rainfall(c, r.x, r.y, r.w, 112, G.t, 0.4); c.restore();
   text(c, L(['Day {0}: {1} mended, {2} coins', 'Dag {0}: {1} lagade, {2} mynt'], d.day, d.served, d.earned), r.x + r.w / 2, r.y + 6, { align: 'c', color: PAL.cream, shadow: PAL.ink0 });
   let y = r.y + 118;
   if (!done) {
@@ -637,7 +547,7 @@ M.dayend = (c, d) => {
   (S.queue || []).slice(0, 5).forEach((cq, i) => {
     const qx = r.x + 6 + i * 44;
     panel(c, qx, y, 40, 46, 'paper');
-    silhouette(c, qx + 12, y + 40, 5);
+    silhouette(c, qx + 11, y + 41, cq.p);
     thumb(c, cq.item, qx + 16, y + 16, 22);
     text(c, '?', qx + 6, y + 4, { color: PAL.rain3 });
   });
@@ -692,9 +602,9 @@ M.cards = (c) => {
     if (yy < r.y - rowH || yy > r.y + r.h) return;
     const P2 = PEOPLE[cd.p], vis = P2.visits[cd.v];
     panel(c, r.x, yy, r.w - 4, rowH - 4, 'paper');
-    person(c, cd.p, r.x + 16, yy + 44, { s: 7, still: true, mood: 'glad' });
-    text(c, L(P2.name) + ' · ' + (cd.v + 1) + '/3', r.x + 32, yy + 4, { color: PAL.rain3 });
-    if (vis) para(c, '«' + L(vis.thanks) + '»', r.x + 32, yy + 15, r.w - 40, { color: PAL.ink1, lh: 10 });
+    person(c, cd.p, r.x + 18, yy + 48, { s: 7, still: true, mood: 'glad' });
+    text(c, L(P2.name) + ' · ' + (cd.v + 1) + '/3', r.x + 37, yy + 4, { color: PAL.rain3 });
+    if (vis) para(c, '«' + L(vis.thanks) + '»', r.x + 37, yy + 15, r.w - 46, { color: PAL.ink1, lh: 10 });
   });
   endScroll(c);
 };
@@ -704,14 +614,13 @@ M.visit = (c, d) => {
   const r = modal(c, 236, 372, L(["{0}'s lane", '{0}s gata'], f.namn || 'Tinker'), () => G.show('friends'));
   // kvällshimmel och gatsten, och kompisens senast öppnade butiker (högst fyra) i två rader
   const SH = 214;
-  rect(c, r.x, r.y, r.w, SH, PAL.rain0); for (let yy = r.y; yy < r.y + SH; yy += 6) rect(c, r.x, yy, r.w, 2, PAL.rain1);
-  rainfall(c, r.x, r.y, r.w, SH, G.t);
+  fond(c, 'kompis', r.x, r.y, r.w, SH, kompisgata);
   const oppna = SHOPS.filter((sh) => (g.o || []).includes(sh.id)), visa = oppna.slice(-4);
   text(c, L(['{0} of {1} shops open', '{0} av {1} butiker öppna'], oppna.length, SHOPS.length), r.x + r.w / 2, r.y + 4, { align: 'c', color: PAL.paper, shadow: PAL.ink0 });
   if (!visa.length) para(c, L(['The lane is still waiting for its first shop.', 'Gatan väntar fortfarande på sin första butik.']), r.x + 20, r.y + 90, r.w - 40, { align: 'c', color: PAL.rain5 });
-  const fw = 72, fh = 52, gap = Math.floor((r.w - 2 * fw) / 3);
-  visa.forEach((sh, i) => facade(c, sh, r.x + gap + (i % 2) * (fw + gap), r.y + 42 + Math.floor(i / 2) * (fh + 40), fw, fh, 'open', G.t));
-  rect(c, r.x, r.y + SH - 6, r.w, 6, PAL.ink3); for (let xx = r.x; xx < r.x + r.w; xx += 8) rect(c, xx + 2, r.y + SH - 5, 4, 2, PAL.ink2);
+  const fw = 96, fh = 70, gap = Math.floor((r.w - 2 * fw) / 3);
+  visa.forEach((sh, i) => facade(c, sh, r.x + gap + (i % 2) * (fw + gap), r.y + 36 + Math.floor(i / 2) * 96, fw, fh, 'open', G.t));
+  rainfall(c, r.x, r.y, r.w, SH, G.t, 0.35);
   // verkstaden
   let y = r.y + SH + 6;
   panel(c, r.x, y, r.w, 64, 'paper');
@@ -742,7 +651,7 @@ M.friends = (c) => {
   let y = r.y;
   panel(c, r.x, y, r.w, 54, 'wood');
   text(c, L(['Your friend code', 'Din kompiskod']), r.x + 8, y + 5, { color: PAL.paper });
-  text(c, kod ? kod.slice(0, 3) + ' ' + kod.slice(3) : '· · ·', r.x + 8, y + 17, { scale: 2, color: PAL.brass1 });
+  text(c, kod ? kod.slice(0, 3) + ' ' + kod.slice(3) : '· · ·', r.x + 8, y + 17, { scale: 2, color: PAL.paper, shadow: PAL.ink1 });
   text(c, nick(), r.x + 8, y + 40, { color: PAL.cream });
   iconButton(c, r.x + r.w - 52, y + 28, 'restore', () => { rollNick(); fr.t = -99; }, { size: 20 });
   iconButton(c, r.x + r.w - 26, y + 28, 'share', () => G.invite?.(), { size: 20, on: true });

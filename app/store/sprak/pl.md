@@ -51,11 +51,10 @@ tinker lane,pixel art,relaks,zegar,miś,radio,spokojna,renowacja,wioska,majsterk
 
 **What's New**
 ```
-Stacja jest otwarta:
-• Trzecia ulica nad portem z sześcioma nowymi sklepami, od Dworca po Grand Hotel
-• Czterech nowych mieszkańców z własnymi historiami i pięć trudniejszych rzeczy do naprawy
-• Kolekcje: napraw wszystko z jednej, a dostaniesz nagrodę i puchar na półkę
-• Nowy wystrój: tapeta w dworcowym błękicie, makieta kolejki i żyrandol
-• Osiągnięcia i rankingi w Game Center
-• Teraz w 15 językach
+Wszystko narysowano od nowa, ręcznie, piksel po pikselu:
+• Wszystkie 33 rzeczy do naprawy, z zewnątrz i w środku
+• Każdy sklep przy uliczce ma własny kształt i towary w oknie
+• Nowy wygląd mieszkańców, warsztatu, portu i stacji
+• Czytelniejsze przyciski, ikony i karty
+• Nowa ikona aplikacji
 ```

@@ -10,7 +10,7 @@ import path from 'node:path';
 const RA = process.argv.includes('--rå');
 const UT = RA ? process.env.RA_UT : 'app/store/event/vinter26';
 fs.mkdirSync(UT, { recursive: true });
-const PORT = 9300 + Math.floor(Math.random() * 400), srv = await startServer(PORT), br = await chromium.launch();
+const PORT = 9300 + Math.floor(Math.random() * 400), srv = await startServer(PORT), br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const fel = [];
 async function sida(w, h) {
   const pg = await br.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });

@@ -51,11 +51,10 @@ tamirci,piksel,rahatlatıcı,sokak,kasaba,onarma,saat,oyuncak,radyo,elişi,sakin
 
 **What's New**
 ```
-İstasyon açıldı:
-• Limanın üstünde, İstasyon Binası'ndan Grand Otel'e altı yeni dükkânlı üçüncü bir sokak
-• Kendi hikâyeleri olan dört yeni komşu ve onarılacak beş zor eşya
-• Koleksiyonlar: birindeki her şeyi onar, ödül ve rafına bir kupa kazan
-• Yeni dekor: istasyon mavisi duvar kâğıdı, maket tren yolu ve avize
-• Game Center başarımları ve liderlik tabloları
-• Artık 15 dilde
+Her şey elle, piksel piksel yeniden çizildi:
+• Tamir edilecek 33 eşyanın hepsi, hem dışı hem içi
+• Sokaktaki her dükkânın kendi şekli ve vitrininde kendi ürünleri var
+• Komşular, atölye, liman ve istasyon için yeni görünüm
+• Daha net düğmeler, simgeler ve kartlar
+• Yeni bir uygulama simgesi
 ```
