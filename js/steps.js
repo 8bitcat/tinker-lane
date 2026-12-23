@@ -1,13 +1,15 @@
 // Lagningen: handgreppen på arbetsbänken. startRepair(kund) lägger saken på bänken; drawRepair(c, box, dt) ritar
 // saken, tar emot fingret och flyttar fram genom stegen. Allt sker med pekskärmen: rita cirklar (skruva), dra (lock,
 // delar, porslinsbitar, trådar), håll (olja), gnugga (putsa), följ en linje (sy, guldfog), knacka och skjut (stämma).
-import { PAL, V, rect, px, disc, ball, line, glow, dither, ellipse, rnd, selout, sprite } from './gfx.js';
+import { PAL, V, rect, px, disc, ball, line, glow, dither, ellipse, rnd, selout, label } from './gfx.js';
 import { text, wrap, textW, LINE } from './font.js';
 import { pointer as P0 } from './ui.js';
 // fingret i bänkens egna (uppförstorade) koordinater medan lagningen ritas
 let P = P0;
 import { L } from './i18n.js';
 import { play } from './sound.js';
+import { toolIcon, drawTool } from './ikoner.js';
+import { kula, lada, tecken, cyl } from './rita.js';
 import { ITEMS, PARTS, shardImages, dirtSpots } from './items.js';
 
 const SAY = {
@@ -166,10 +168,11 @@ export function drawRepair(c, box, dt, still = false) {
   const o = off.getContext('2d'); o.clearRect(0, 0, box.w, box.h); o.imageSmoothingEnabled = false;
   P = still ? { x: -999, y: -999, down: false, pressN: R.pressN } : { x: (P0.x - box.x) / z, y: (P0.y - box.y) / z, down: P0.down, pressN: P0.pressN };
   R.view = { x: box.x, y: box.y, z, w, h };
-  o.__z = z;
+  o.__z = z; R.lab = [];
   try { drawBench(o, { x: 0, y: 0, w, h }, dt); } finally { P = P0; o.__z = 0; }
   selout(off);
   c.drawImage(off, box.x, box.y);
+  for (const [b, l] of R.lab) { const s2 = l === 'old' ? L(['old', 'gammalt']) : L(['new', 'nytt']), lw = Math.min(b.w * z - 6, textW(s2) + 8), cx = box.x + (b.x + b.w / 2) * z, ly = box.y + (b.y + b.h) * z - 14; label(c, cx - lw / 2, ly, lw, 12); text(c, s2, cx, ly + 2, { align: 'c', color: PAL.ink1 }); }
 }
 function drawBench(c, box, dt) {
   R.t += dt; R.idle += dt;
@@ -181,8 +184,8 @@ function drawBench(c, box, dt) {
   R.bin = bin; R.tray = tray;
   // lådan för gamla delar och brickan för nya
   const needsBin = s && s.t === 'ta_ur', needsTray = s && s.t === 'satt_i';
-  if (!R.preview && !R.done && R.steps.some((q) => q.t === 'ta_ur' && !q.prog)) drawBox(c, bin, L(['old', 'gammalt']), needsBin);
-  if (!R.preview && !R.done && R.steps.some((q) => q.t === 'satt_i' && !q.prog)) drawBox(c, tray, L(['new', 'nytt']), needsTray);
+  if (!R.preview && !R.done && R.steps.some((q) => q.t === 'ta_ur' && !q.prog)) drawBox(c, bin, 'old', needsBin);
+  if (!R.preview && !R.done && R.steps.some((q) => q.t === 'satt_i' && !q.prog)) drawBox(c, tray, 'new', needsTray);
   if (!R.preview && needsTray && R.drag?.kind !== 'new') { const f = PARTS[s.part]; f(c, tray.x + tray.w / 2, tray.y + tray.h / 2 - 1, true); }
 
   // saken
@@ -209,7 +212,7 @@ function drawBench(c, box, dt) {
   for (const q of R.steps) if (q.t === 'skruv') for (const sc of q.screws) drawScrew(c, ox + sc.x, oy + sc.y, sc, dt);
   // smuts, bucklor, sömmar, guldfogar, trådar
   for (const q of R.steps) {
-    if (q.t === 'putsa') for (const d of q.spots) if (d.hp > 0) { const m = Math.ceil(d.hp * 6); for (let j = 0; j < m; j++) { const a = j * 2.4 + d.x, rr = d.r * (0.25 + (j % 3) * 0.22); ellipse(c, ox + d.x + Math.cos(a) * rr, oy + d.y + Math.sin(a) * rr * 0.7, 1.6 + (j % 2), 1.2 + (j % 2) * 0.6, j % 3 ? 'rgba(124,74,42,0.9)' : 'rgba(86,50,30,0.9)'); } }
+    if (q.t === 'putsa') for (const d of q.spots) if (d.hp > 0) { const m = Math.ceil(d.hp * 6); for (let j = 0; j < m; j++) { const a = j * 2.4 + d.x, rr = d.r * (0.25 + (j % 3) * 0.22); ellipse(c, ox + d.x + Math.cos(a) * rr, oy + d.y + Math.sin(a) * rr * 0.7, 1.6 + (j % 2), 1.2 + (j % 2) * 0.6, j % 3 ? '#94785a' : '#6e5640'); } }
     if (q.t === 'knacka') for (const d of q.dents) if (d.taps < 3) { const r = 7 - d.taps * 2; ellipse(c, ox + d.x, oy + d.y, r, r * 0.6, 'rgba(42,28,30,0.4)'); rect(c, ox + d.x - r + 1, oy + d.y - 1, r, 1, 'rgba(255,248,236,0.45)'); }
     if (q.t === 'sy' || q.t === 'guld') drawSeam(c, ox, oy, q, q === s);
     if (q.t === 'loda' && (!hasCover || st.open)) drawWires(c, ox, oy, q, q === s);   // trådarna sitter inuti: syns inte genom locket
@@ -271,7 +274,7 @@ function drawBench(c, box, dt) {
         R.drag = null;
         if (Math.hypot(lx - s.at[0], ly - s.at[1]) < 18) { st.parts[s.at.join(',')] = { name: s.part, state: 'in' }; play('snapp'); burst(ox + s.at[0], oy + s.at[1]); next(); }
       }
-      if (R.drag?.kind === 'new') { ball(c, ox + s.at[0], oy + s.at[1], 10, 'rgba(242,160,61,0.25)', PAL.lamp2); PARTS[s.part](c, P.x, P.y, false); }
+      if (R.drag?.kind === 'new') { ellipse(c, ox + s.at[0], oy + s.at[1], 11, 11, 'rgba(255,224,120,0.45)'); PARTS[s.part](c, P.x, P.y, false); }
       break;
     }
     case 'olja': {
@@ -283,7 +286,7 @@ function drawBench(c, box, dt) {
         if (d.hold >= 0.7) { d.done = true; play('olja'); burst(ox + d.x, oy + d.y, PAL.lamp1); }
         // en oljedroppe som visar var
         const pulse = 1 + Math.round(Math.sin(R.t * 6));
-        disc(c, ox + d.x, oy + d.y, 5 + pulse, 'rgba(242,160,61,0.35)'); ball(c, ox + d.x, oy + d.y, 2, PAL.lamp2);
+        disc(c, ox + d.x, oy + d.y, 5 + pulse, 'rgba(255,224,120,0.5)'); kula(c, ox + d.x, oy + d.y + 0.6, 2.6, 2.8, PAL.lamp2);
         if (d.hold > 0) arc(c, ox + d.x, oy + d.y, 8, d.hold / 0.7, PAL.lamp0);
       }
       if (s.drops.every((d) => d.done)) next();
@@ -383,13 +386,12 @@ function drawParts(c, ox, oy) {
 }
 function drawScrew(c, x, y, q, dt) {
   if (q.out) {
-    if (q.fly > 0 && q.fly < 0.6) { q.fly += dt; const k = q.fly / 0.6; c.save(); c.globalAlpha = 1 - k; ball(c, x + k * 18, y - Math.sin(k * Math.PI) * 20, 3, PAL.grey0); c.restore(); }
+    if (q.fly > 0 && q.fly < 0.6) { q.fly += dt; const k = q.fly / 0.6; c.save(); c.globalAlpha = 1 - k; kula(c, x + k * 18, y - Math.sin(k * Math.PI) * 20, 3.4, 3.4, '#b8c2c8'); c.restore(); }
     return;
   }
-  disc(c, x, y, 5, 'rgba(10,10,20,0.3)');
-  ball(c, x, y, 3, PAL.grey0); px(c, x - 1, y - 2, PAL.white);
+  kula(c, x, y, 3.6, 3.6, '#b8c2c8');
   const a = q.ang;
-  line(c, x - Math.cos(a) * 2, y - Math.sin(a) * 2, x + Math.cos(a) * 2, y + Math.sin(a) * 2, PAL.ink1);
+  line(c, x - Math.cos(a) * 2.4, y - Math.sin(a) * 2.4, x + Math.cos(a) * 2.4, y + Math.sin(a) * 2.4, '#3a4048', 1);
 }
 function drawSeam(c, ox, oy, q, active) {
   const gold = q.t === 'guld';
@@ -414,22 +416,20 @@ function drawWires(c, ox, oy, q, active) {
   });
 }
 function drawDial(c, x, y, w, s, inZone) {
-  rect(c, x - 3, y - 3, w + 6, 14, PAL.ink0); rect(c, x - 2, y - 2, w + 4, 12, PAL.wood3);
-  rect(c, x, y + 3, w, 2, PAL.ink1);
-  const zx = x + (s.tz - 0.06) * w, zw = 0.12 * w;
-  rect(c, zx, y + 1, zw, 6, inZone ? PAL.grn1 : PAL.grn3);
-  const kx = Math.round(x + s.v * w);
-  rect(c, kx - 3, y - 4, 7, 16, PAL.ink0); rect(c, kx - 2, y - 3, 5, 14, PAL.brass1); rect(c, kx - 2, y - 3, 5, 1, PAL.brass0);
+  lada(c, x - 6, y - 5, w + 12, 18, '#a86c3c', { hog: 1 }); lada(c, x - 2, y - 1, w + 4, 10, '#fff0c8', { inre: 1 });
+  rect(c, x + (s.tz - 0.06) * w, y + 1, 0.12 * w, 6, inZone ? '#a8d65a' : '#c8d890');
+  for (let i = 0; i <= 20; i++) rect(c, x + i * w / 20, y + (i % 5 ? 5 : 3), 0.5, i % 5 ? 3 : 5, PAL.ink2);
+  const kx = x + s.v * w; rect(c, kx - 0.5, y - 1, 1, 9, '#d8483e'); kula(c, kx, y + 9, 5, 5, '#e2b04c'); rect(c, kx - 0.3, y + 5.5, 0.6, 3, '#7a5020');
   if (s.kind === 'radio' && !inZone) { const n = Math.min(1, Math.abs(s.v - s.tz) * 3); for (let i = 0; i < 12 * n; i++) rect(c, x + Math.random() * w, y - 12 - Math.random() * 10, 2, 1, PAL.grey0); }
   if (s.inz > 0) arc(c, kx, y - 10, 5, s.inz / 0.8, PAL.grn1);
 }
 function arc(c, x, y, r, f, col) { const n = Math.ceil(24 * f); for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i / 24 * Math.PI * 2; rect(c, x + Math.cos(a) * r, y + Math.sin(a) * r, 1, 1, col); } }
 function burst(x, y, col = PAL.brass0) { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; R.fx.push({ x, y, vx: Math.cos(a), vy: Math.sin(a), t: 0, life: 0.4, col }); } }
 function drawBox(c, b, label, hl) {
-  rect(c, b.x, b.y, b.w, b.h, PAL.wood4); rect(c, b.x + 1, b.y + 1, b.w - 2, b.h - 2, hl ? PAL.wood1 : PAL.wood2);
-  rect(c, b.x + 1, b.y + b.h - 6, b.w - 2, 1, PAL.wood3);
-  if (hl && Math.sin(R.t * 6) > 0) { rect(c, b.x - 1, b.y - 1, b.w + 2, 1, PAL.lamp1); rect(c, b.x - 1, b.y + b.h, b.w + 2, 1, PAL.lamp1); rect(c, b.x - 1, b.y, 1, b.h, PAL.lamp1); rect(c, b.x + b.w, b.y, 1, b.h, PAL.lamp1); }
-  text(c, label, b.x + b.w / 2, b.y + b.h - 4, { align: 'c', color: PAL.cream3, scale: 1 });
+  // en låda av trä med nedsänkt fack klätt i filt. Etiketten skrivs i drawRepair, i vanlig pixelstorlek
+  lada(c, b.x, b.y, b.w, b.h, '#b87c48', { hog: 1, tra: 1 }); lada(c, b.x + 3, b.y + 3, b.w - 6, b.h - 11, label === 'old' ? '#6e4a3c' : '#4c7a6c', { inre: 1 });
+  if (hl && Math.sin(R.t * 6) > 0) { const e = 1 / (c.__z || 1); rect(c, b.x - e, b.y - 2 * e, b.w + 2 * e, 2 * e, PAL.lamp1); rect(c, b.x - e, b.y + b.h, b.w + 2 * e, 2 * e, PAL.lamp1); rect(c, b.x - 2 * e, b.y - e, 2 * e, b.h + 2 * e, PAL.lamp1); rect(c, b.x + b.w, b.y - e, 2 * e, b.h + 2 * e, PAL.lamp1); }
+  R.lab.push([b, label]);
 }
 // tonen när man stämmer: falsk långt bort, ren nära
 let ac2 = null;
@@ -444,11 +444,10 @@ function playTone(v, tz) {
 }
 
 // ---------- handen som visar ----------
+const HAND = ['....kk........', '...kwwk.......', '...kwwk.......', '...kwwk.......', '...kwwk.......', '...kwwkkk.....', '...kwwkwwkkk..', '...kwwkwwkwwk.', '.kkkwwwwwkwwkk', 'kwwkwwwwwwwwwk', 'kwwwwwwwwwwwdk', '.kwwwwwwwwwwdk', '..kwwwwwwwwdk.', '...kwwwwwwddk.', '...kkkkkkkkkk.', '...krrrrrrRRk.', '...kkkkkkkkkk.'];
 function hand(c, x, y, down) {
-  x = Math.round(x); y = Math.round(y);
-  rect(c, x - 1, y - 1, 5, 9, PAL.ink0); rect(c, x, y, 3, 7, PAL.white);
-  rect(c, x - 1, y + 6, 10, 8, PAL.ink0); rect(c, x, y + 7, 8, 6, PAL.white);
-  if (down) { disc(c, x + 1, y - 2, 4, 'rgba(242,160,61,0.5)'); }
+  if (down) { ellipse(c, x, y, 4, 4, 'rgba(255,248,220,0.5)'); }
+  iPixlar(c, x, y, (X, Y) => tecken(c, X - 5, Y - 1 + (down ? 0 : 2), HAND, { k: PAL.ink0, w: '#fff8ec', d: '#e0cdb4', r: '#e8604c', R: '#b83a3c' }));
 }
 function drawHint(c, s, ox, oy, box) {
   const k = (R.t * 0.8) % 1;
@@ -469,25 +468,8 @@ function drawHint(c, s, ox, oy, box) {
   hand(c, hx, hy, down);
 }
 
-// ---------- verktygen, ritade i 16×16 (verktygsraden, butiken och vid fingret) ----------
-export function toolIcon(c, id, x, y) {
-  if (!c.__z) { sprite(c, Math.round(x), Math.round(y), 20, 20, 2, 2, (g, ax, ay) => drawTool(g, id, ax, ay), 't:' + id); return; }
-  drawTool(c, id, x, y);
-}
-function drawTool(c, id, x, y) {
-  x = Math.round(x); y = Math.round(y);
-  switch (id) {
-    case 'mejsel': line(c, x + 3, y + 13, x + 9, y + 7, PAL.ink0, 4); line(c, x + 3, y + 13, x + 8, y + 8, PAL.red1, 2); line(c, x + 9, y + 7, x + 14, y + 2, PAL.ink0, 2); line(c, x + 10, y + 6, x + 13, y + 3, PAL.grey0); break;
-    case 'tang': line(c, x + 3, y + 14, x + 8, y + 7, PAL.ink0, 3); line(c, x + 13, y + 14, x + 8, y + 7, PAL.ink0, 3); line(c, x + 4, y + 13, x + 7, y + 9, PAL.lamp2); line(c, x + 12, y + 13, x + 9, y + 9, PAL.lamp2); rect(c, x + 6, y + 1, 4, 7, PAL.ink0); rect(c, x + 7, y + 2, 2, 5, PAL.grey0); break;
-    case 'olja': ball(c, x + 6, y + 10, 4, PAL.brass2); line(c, x + 9, y + 8, x + 14, y + 3, PAL.ink0, 2); rect(c, x + 2, y + 6, 2, 4, PAL.ink0); rect(c, x + 4, y + 4, 4, 2, PAL.ink0); break;
-    case 'duk': rect(c, x + 2, y + 4, 12, 9, PAL.ink0); rect(c, x + 3, y + 5, 10, 7, PAL.sky0); rect(c, x + 3, y + 8, 10, 1, PAL.sky1); rect(c, x + 7, y + 5, 1, 7, PAL.sky1); rect(c, x + 3, y + 11, 10, 1, PAL.rain3); break;
-    case 'hammare': rect(c, x + 3, y + 2, 10, 5, PAL.ink0); rect(c, x + 4, y + 3, 8, 3, PAL.grey0); rect(c, x + 7, y + 6, 3, 9, PAL.ink0); rect(c, x + 8, y + 7, 1, 7, PAL.wood0); break;
-    case 'stamgaffel': rect(c, x + 7, y + 9, 2, 6, PAL.ink0); rect(c, x + 4, y + 2, 2, 9, PAL.ink0); rect(c, x + 10, y + 2, 2, 9, PAL.ink0); rect(c, x + 4, y + 9, 8, 2, PAL.ink0); rect(c, x + 5, y + 3, 1, 7, PAL.grey0); rect(c, x + 11, y + 3, 1, 7, PAL.grey0); break;
-    case 'symaskin': rect(c, x + 1, y + 12, 14, 3, PAL.ink0); rect(c, x + 2, y + 3, 4, 10, PAL.ink0); rect(c, x + 2, y + 3, 12, 4, PAL.ink0); rect(c, x + 3, y + 4, 10, 2, PAL.teal1); rect(c, x + 3, y + 6, 2, 6, PAL.teal1); rect(c, x + 11, y + 7, 1, 5, PAL.grey0); rect(c, x + 2, y + 13, 12, 1, PAL.wood0); break;
-    case 'lodkolv': line(c, x + 2, y + 14, x + 8, y + 8, PAL.ink0, 4); line(c, x + 2, y + 14, x + 7, y + 9, PAL.grn2, 2); line(c, x + 8, y + 8, x + 14, y + 2, PAL.grey1, 2); rect(c, x + 13, y + 1, 2, 2, PAL.lamp2); break;
-    case 'guldlim': rect(c, x + 4, y + 3, 8, 11, PAL.ink0); rect(c, x + 5, y + 4, 6, 9, PAL.brass1); rect(c, x + 5, y + 7, 6, 3, PAL.lamp2); rect(c, x + 6, y + 1, 4, 3, PAL.ink0); break;
-    default: rect(c, x + 3, y + 3, 10, 10, PAL.ink3);
-  }
-}
-function toolAt(c, id, x, y, swing) { c.save(); c.globalAlpha = 0.9; toolIcon(c, id, x + (swing ? -2 : 0), y + (swing ? 3 : 0)); c.restore(); }
-void textW; void wrap; void LINE;
+export { toolIcon };
+// verktyget vid fingret och handen ritas i hela bildpunkter, oavsett bänkens förstoring
+const iPixlar = (c, x, y, f) => { const z = c.__z || 1; c.__z = 0; try { f(Math.round(x * z), Math.round(y * z)); } finally { c.__z = z; } };
+function toolAt(c, id, x, y, swing) { iPixlar(c, x, y, (X, Y) => drawTool(c, id, X + (swing ? -3 : 0), Y + (swing ? 5 : 0))); }
+void wrap; void LINE; void cyl; void ball;

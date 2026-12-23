@@ -157,6 +157,14 @@ export function dither(c, x, y, w, h, col, level = 8) {
   for (let py = 0; py < h; py++) for (let px2 = 0; px2 < w; px2++) if (BAYER[((x + px2) & 3) + (((y + py) & 3) * 4)] < level) c.fillRect(Math.round(x + px2), Math.round(y + py), 1, 1);
 }
 
+// en bakgrund som ritas en gång per nyckel och sedan bara läggs ut (väggar, bänken, gatan, husen)
+const FOND = new Map();
+export function fond(c, key, x, y, w, h, draw) {
+  key += '|' + w + ',' + h; let k = FOND.get(key);
+  if (!k) { if (FOND.size > 90) FOND.clear(); k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'); g.imageSmoothingEnabled = false; draw(g, w, h); FOND.set(key, k); }
+  c.drawImage(k, Math.round(x), Math.round(y));
+}
+
 // ---------- regn (en lista med droppar som återanvänds) ----------
 const drops = Array.from({ length: 70 }, (_, i) => ({ x: rnd(i * 7 + 1) * 400, y: rnd(i * 13 + 2) * 700, s: 0.7 + rnd(i * 3 + 5) * 0.6, l: 3 + Math.floor(rnd(i * 17) * 4) }));
 let snow = false;
@@ -197,22 +205,26 @@ export function rivet(c, x, y) { rect(c, x, y, 2, 2, PAL.brass4); px(c, x, y, PA
 export function panel(c, x, y, w, h, kind = 'crate') {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   const K = PANEL[kind] || PANEL.crate;
-  rect(c, x + 2, y + h, w - 2, 2, SHADOW);
-  rect(c, x + 1, y, w - 2, h, K.edge); rect(c, x, y + 1, w, h - 2, K.edge);
-  rect(c, x + 1, y + 1, w - 2, h - 2, K.a);
-  if (kind === 'crate' || kind === 'wood') {   // plankor och spikar
-    for (let py = y + 9; py < y + h - 3; py += 10) rect(c, x + 1, py, w - 2, 1, K.b);
-    for (let py = y + 4; py < y + h - 3; py += 10) { rect(c, x + 3, py, 1, 1, PAL.grey2); rect(c, x + w - 4, py, 1, 1, PAL.grey2); }
+  rect(c, x + 2, y + h, w - 3, 2, SHADOW);
+  rect(c, x + 2, y, w - 4, h, K.edge); rect(c, x + 1, y + 1, w - 2, h - 2, K.edge); rect(c, x, y + 2, w, h - 4, K.edge);
+  rect(c, x + 2, y + 1, w - 4, h - 2, K.a); rect(c, x + 1, y + 2, w - 2, h - 4, K.a);
+  if (kind === 'crate' || kind === 'wood') {   // plankor med ådring och spikar
+    for (let py = y + 9, n = 0; py < y + h - 3; py += 10, n++) { rect(c, x + 1, py, w - 2, 1, K.b); rect(c, x + 1, py + 1, w - 2, 1, '#d8a068'); }
+    for (let py = y + 4, n = 0; py < y + h - 3; py += 10, n++) { for (let k = 0; k < 3; k++) { const gx = x + 8 + Math.floor(rnd(n * 7 + k * 31 + w) * Math.max(1, w - 34)); rect(c, gx, py - 1 + k * 2, 8 + ((n + k) % 3) * 4, 1, '#bc8248'); } rect(c, x + 3, py, 2, 2, K.lo); rect(c, x + 3, py, 1, 1, PAL.grey0); rect(c, x + w - 5, py, 2, 2, K.lo); rect(c, x + w - 5, py, 1, 1, PAL.grey0); }
   }
-  rect(c, x + 2, y + 1, w - 4, 1, K.hi); rect(c, x + 1, y + 2, 1, h - 4, K.hi);
-  rect(c, x + 2, y + h - 2, w - 4, 1, K.lo); rect(c, x + w - 2, y + 2, 1, h - 4, K.lo);
+  if (kind === 'brass') rect(c, x + 2, y + 2, w - 4, Math.max(1, Math.floor(h * 0.4)), '#d6b478');
+  rect(c, x + 2, y + 1, w - 4, 1, K.hi); rect(c, x + 1, y + 2, 1, h - 5, K.hi);
+  rect(c, x + 2, y + h - 2, w - 4, 1, K.lo); rect(c, x + w - 2, y + 3, 1, h - 5, K.lo);
   if (kind === 'brass' && w > 14 && h > 10) { rivet(c, x + 3, y + 3); rivet(c, x + w - 5, y + 3); rivet(c, x + 3, y + h - 5); rivet(c, x + w - 5, y + h - 5); }
-  if ((kind === 'paper' || kind === 'dark') && w > 16 && h > 12) for (const [cx, cy, sx, sy] of [[x + 3, y + 3, 1, 1], [x + w - 4, y + 3, -1, 1], [x + 3, y + h - 4, 1, -1], [x + w - 4, y + h - 4, -1, -1]]) { rect(c, cx, cy, 1, 1, K.lo); rect(c, cx + sx, cy, 1, 1, K.lo); rect(c, cx, cy + sy, 1, 1, K.lo); }
+  if ((kind === 'paper' || kind === 'dark') && w > 16 && h > 12) {   // papper med en tunn inre ram och hörn
+    rect(c, x + 2, y + h - 3, w - 4, 1, kind === 'paper' ? '#f0dcb4' : K.b); rect(c, x + w - 3, y + 3, 1, h - 6, kind === 'paper' ? '#f0dcb4' : K.b);
+    for (const [cx, cy, sx, sy] of [[x + 3, y + 3, 1, 1], [x + w - 4, y + 3, -1, 1], [x + 3, y + h - 4, 1, -1], [x + w - 4, y + h - 4, -1, -1]]) { for (let k = 0; k < 4; k++) { rect(c, cx + sx * k, cy, 1, 1, K.lo); rect(c, cx, cy + sy * k, 1, 1, K.lo); } }
+  }
 }
 // pappersetikett (som på en trälåda): gräddvit med snöre-hål
 export function label(c, x, y, w, h) {
   x = Math.round(x); y = Math.round(y);
-  rect(c, x, y, w, h, PAL.wood4); rect(c, x + 1, y + 1, w - 2, h - 2, PAL.paper); rect(c, x + 1, y + h - 2, w - 2, 1, PAL.cream2);
+  rect(c, x + 1, y + h, w - 1, 1, SHADOW); rect(c, x + 1, y, w - 2, h, PAL.wood4); rect(c, x, y + 1, w, h - 2, PAL.wood4); rect(c, x + 1, y + 1, w - 2, h - 2, PAL.paper); rect(c, x + 1, y + h - 2, w - 2, 1, PAL.cream2);
 }
 
 // ---------- ikoner (16×16), ritade i koden ----------
@@ -221,46 +233,12 @@ export function icon(c, name, x, y, o = {}) {
   x = Math.round(x); y = Math.round(y);
   if (f) {
     c.save(); if (o.alpha != null) c.globalAlpha = o.alpha;
-    if (c.__z) f(c, x, y, o); else sprite(c, x, y, 20, 20, 2, 2, (g, ax, ay) => f(g, ax, ay, o), 'i:' + name + (o.col || ''));
+    if (c.__z) f(c, x, y, o); else sprite(c, x, y, 22, 22, 3, 3, (g, ax, ay) => f(g, ax, ay, o), 'i:' + name + (o.col || ''));
     c.restore(); return;
   }
   rect(c, x + 2, y + 2, 12, 12, PAL.ink3); text(c, String(name)[0].toUpperCase(), x + 8, y + 4, { align: 'c', color: PAL.brass1 });
 }
-const I = PAL;
-export const ICONS = {
-  coin: (c, x, y) => { ball(c, x + 8, y + 8, 6, I.brass2); disc(c, x + 8, y + 8, 4, I.brass1); rect(c, x + 7, y + 5, 2, 6, I.brass3); rect(c, x + 5, y + 5, 2, 1, I.brass0); },
-  flame: (c, x, y) => { disc(c, x + 8, y + 10, 5, I.ink0); disc(c, x + 8, y + 10, 4, I.lamp2); rect(c, x + 7, y + 2, 2, 5, I.lamp2); rect(c, x + 6, y + 4, 1, 3, I.ink0); rect(c, x + 9, y + 3, 1, 4, I.ink0); disc(c, x + 8, y + 11, 2, I.lamp0); },
-  gift: (c, x, y) => { rect(c, x + 2, y + 6, 12, 9, I.ink0); rect(c, x + 3, y + 7, 10, 7, I.red1); rect(c, x + 7, y + 6, 2, 9, I.brass1); rect(c, x + 2, y + 6, 12, 2, I.red2); rect(c, x + 4, y + 2, 3, 4, I.brass1); rect(c, x + 9, y + 2, 3, 4, I.brass1); rect(c, x + 7, y + 4, 2, 2, I.brass3); },
-  gear: (c, x, y, o) => { const col = o.col || I.brass2; for (let a = 0; a < 8; a++) { const ang = a * Math.PI / 4; rect(c, x + 7 + Math.round(Math.cos(ang) * 6), y + 7 + Math.round(Math.sin(ang) * 6), 2, 2, I.ink0); } ball(c, x + 8, y + 8, 5, col); disc(c, x + 8, y + 8, 2, I.ink0); rect(c, x + 5, y + 5, 2, 1, I.brass0); },
-  glue: (c, x, y) => { rect(c, x + 4, y + 3, 8, 11, I.ink0); rect(c, x + 5, y + 4, 6, 9, I.brass1); rect(c, x + 5, y + 7, 6, 3, I.lamp2); rect(c, x + 6, y + 1, 4, 3, I.ink0); rect(c, x + 7, y + 1, 2, 2, I.grey0); rect(c, x + 5, y + 4, 1, 8, I.brass0); },
-  bell: (c, x, y) => { disc(c, x + 8, y + 8, 6, I.ink0); disc(c, x + 8, y + 8, 5, I.brass2); rect(c, x + 2, y + 11, 12, 3, I.ink0); rect(c, x + 3, y + 11, 10, 2, I.brass1); rect(c, x + 7, y + 13, 2, 2, I.ink0); rect(c, x + 7, y + 1, 2, 2, I.ink0); rect(c, x + 5, y + 5, 2, 2, I.brass0); },
-  bell_off: (c, x, y) => { ICONS.bell(c, x, y); line(c, x + 2, y + 2, x + 14, y + 14, I.red1, 2); },
-  music: (c, x, y) => { rect(c, x + 5, y + 2, 2, 10, I.ink0); rect(c, x + 11, y + 1, 2, 9, I.ink0); rect(c, x + 5, y + 2, 8, 2, I.ink0); ball(c, x + 4, y + 12, 2, I.brass2); ball(c, x + 10, y + 10, 2, I.brass2); },
-  music_off: (c, x, y) => { ICONS.music(c, x, y); line(c, x + 2, y + 2, x + 14, y + 14, I.red1, 2); },
-  sound: (c, x, y) => { rect(c, x + 2, y + 6, 4, 5, I.ink0); rect(c, x + 3, y + 7, 2, 3, I.brass1); for (let i = 0; i < 4; i++) rect(c, x + 6 + i, y + 6 - i, 1, 5 + i * 2, I.ink0); rect(c, x + 12, y + 5, 1, 7, I.brass2); rect(c, x + 14, y + 3, 1, 11, I.brass2); },
-  sound_off: (c, x, y) => { ICONS.sound(c, x, y); line(c, x + 2, y + 2, x + 14, y + 14, I.red1, 2); },
-  language: (c, x, y) => { ball(c, x + 8, y + 8, 6, I.sky1); rect(c, x + 2, y + 8, 12, 1, I.ink0); rect(c, x + 8, y + 2, 1, 12, I.ink0); ellipse(c, x + 8, y + 8, 3, 6, I.sky1); rect(c, x + 8, y + 2, 1, 12, I.ink0); },
-  friends: (c, x, y) => { ball(c, x + 5, y + 6, 3, I.rose1); ball(c, x + 11, y + 6, 3, I.teal1); rect(c, x + 1, y + 10, 8, 5, I.ink0); rect(c, x + 2, y + 11, 6, 4, I.rose1); rect(c, x + 7, y + 10, 8, 5, I.ink0); rect(c, x + 8, y + 11, 6, 4, I.teal1); },
-  share: (c, x, y) => { rect(c, x + 3, y + 7, 10, 8, I.ink0); rect(c, x + 4, y + 8, 8, 6, I.paper); rect(c, x + 7, y + 2, 2, 9, I.ink0); rect(c, x + 5, y + 3, 6, 2, I.ink0); rect(c, x + 6, y + 2, 4, 1, I.ink0); },
-  restore: (c, x, y) => { for (let a = 0; a < 26; a++) { const ang = a / 26 * Math.PI * 1.6 - 0.3; rect(c, x + 7 + Math.round(Math.cos(ang) * 5), y + 7 + Math.round(Math.sin(ang) * 5), 2, 2, I.ink0); } rect(c, x + 11, y + 1, 4, 2, I.ink0); rect(c, x + 13, y + 1, 2, 4, I.ink0); },
-  rate: (c, x, y) => { text(c, '★', x + 1, y + 4, { color: I.brass1, outline: I.ink0 }); },
-  info: (c, x, y) => { ball(c, x + 8, y + 8, 6, I.rain3); rect(c, x + 7, y + 7, 2, 5, I.paper); rect(c, x + 7, y + 4, 2, 2, I.paper); },
-  more: (c, x, y) => { for (let i = 0; i < 4; i++) { const bx = x + 2 + (i % 2) * 7, by = y + 2 + Math.floor(i / 2) * 7; rect(c, bx, by, 6, 6, I.ink0); rect(c, bx + 1, by + 1, 4, 4, [I.lamp2, I.teal1, I.rose1, I.brass1][i]); } },
-  play: (c, x, y) => { for (let i = 0; i < 6; i++) rect(c, x + 5 + i, y + 3 + i, 1, 11 - i * 2, I.ink0); for (let i = 0; i < 4; i++) rect(c, x + 6 + i, y + 5 + i, 1, 7 - i * 2, I.lamp2); },
-  close: (c, x, y) => { line(c, x + 4, y + 4, x + 11, y + 11, I.paper, 2); line(c, x + 11, y + 4, x + 4, y + 11, I.paper, 2); },
-  check: (c, x, y) => { line(c, x + 3, y + 8, x + 6, y + 11, I.grn2, 2); line(c, x + 6, y + 11, x + 12, y + 4, I.grn2, 2); },
-  lock: (c, x, y) => { rect(c, x + 3, y + 7, 10, 8, I.ink0); rect(c, x + 4, y + 8, 8, 6, I.brass2); rect(c, x + 5, y + 2, 6, 6, I.ink0); rect(c, x + 6, y + 3, 4, 4, I.rain3); rect(c, x + 7, y + 10, 2, 3, I.ink0); },
-  card: (c, x, y) => { rect(c, x + 1, y + 3, 14, 10, I.ink0); rect(c, x + 2, y + 4, 12, 8, I.paper); rect(c, x + 4, y + 6, 4, 3, I.rose1); rect(c, x + 9, y + 6, 4, 1, I.cream3); rect(c, x + 9, y + 8, 3, 1, I.cream3); },
-  workshop: (c, x, y) => { rect(c, x + 2, y + 6, 12, 9, I.ink0); rect(c, x + 3, y + 7, 10, 7, I.wood1); for (let i = 0; i < 6; i++) rect(c, x + 2 + i, y + 6 - i, 12 - i * 2, 1, I.ink0); rect(c, x + 4, y + 2, 8, 4, I.red1); rect(c, x + 6, y + 9, 4, 5, I.lamp1); },
-  lane: (c, x, y) => { rect(c, x + 1, y + 4, 6, 11, I.ink0); rect(c, x + 2, y + 5, 4, 9, I.rose1); rect(c, x + 9, y + 2, 6, 13, I.ink0); rect(c, x + 10, y + 3, 4, 11, I.teal1); rect(c, x + 3, y + 7, 2, 2, I.lamp1); rect(c, x + 11, y + 5, 2, 2, I.lamp1); rect(c, x + 11, y + 9, 2, 2, I.lamp1); },
-  shop: (c, x, y) => { rect(c, x + 2, y + 5, 12, 10, I.ink0); rect(c, x + 3, y + 6, 10, 8, I.brass2); rect(c, x + 5, y + 2, 6, 4, I.ink0); rect(c, x + 6, y + 3, 4, 3, I.brass2); rect(c, x + 3, y + 9, 10, 1, I.brass3); rect(c, x + 7, y + 8, 2, 3, I.ink0); },
-  menu: (c, x, y) => { for (let i = 0; i < 3; i++) { rect(c, x + 2, y + 3 + i * 4, 12, 3, I.ink0); rect(c, x + 3, y + 4 + i * 4, 10, 1, I.cream); } },
-  star: (c, x, y) => { text(c, '★', x + 1, y + 4, { color: I.brass1, outline: I.ink0 }); },
-  rare: (c, x, y) => { ICONS.gear(c, x, y, { col: I.teal1 }); rect(c, x + 3, y + 3, 1, 1, I.white); rect(c, x + 13, y + 12, 1, 1, I.white); },
-  bench: (c, x, y) => { rect(c, x + 1, y + 6, 14, 4, I.ink0); rect(c, x + 2, y + 7, 12, 2, I.wood0); rect(c, x + 2, y + 10, 2, 5, I.ink0); rect(c, x + 12, y + 10, 2, 5, I.ink0); rect(c, x + 5, y + 3, 6, 3, I.ink0); rect(c, x + 6, y + 4, 4, 2, I.brass2); },
-  toolbox: (c, x, y) => { rect(c, x + 1, y + 6, 14, 9, I.ink0); rect(c, x + 2, y + 7, 12, 7, I.red1); rect(c, x + 2, y + 9, 12, 1, I.red2); rect(c, x + 5, y + 3, 6, 4, I.ink0); rect(c, x + 6, y + 4, 4, 2, I.red1); rect(c, x + 7, y + 9, 2, 2, I.brass1); },
-  crate: (c, x, y) => { rect(c, x + 1, y + 4, 14, 11, I.ink0); rect(c, x + 2, y + 5, 12, 9, I.wood1); rect(c, x + 2, y + 9, 12, 1, I.wood3); rect(c, x + 4, y + 7, 8, 5, I.paper); rect(c, x + 7, y + 2, 2, 3, I.red1); },
-};
+export const ICONS = {};   // fylls av ikoner.js
 
 // ---------- sel-out (Drömgården-regel 4) ----------
 // Konturen ritas som PAL.ink0 och görs här om till en mörkare ton av grannfärgen (grannen × 0,42, 40 % mot #2a1c1e),

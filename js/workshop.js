@@ -7,6 +7,8 @@ import { G } from './app.js';
 import { L } from './i18n.js';
 import { play, blip } from './sound.js';
 import { person } from './people.js';
+import { trophyIcon } from './ikoner.js';
+import { kula, lada, cyl, svarv, poly, ror, ring, tecken, ramp5, bland } from './rita.js';
 import { thumb } from './items.js';
 import { PEOPLE, ITEM_INFO, AGAIN, NEED_TOOL, SHOPS, WINTER_LINES, DECOR, TROPHIES } from './data.js';
 import { nick, S, persist, ensureQueue, dayOver, capacity, finishRepair, sendWaiting, canFix, missingTools, toolOf, autoPolish, owns, offerOn, nextShop, payFor, tipFor, hasTool, canRenovate, nastaDel } from './state.js';
@@ -352,13 +354,4 @@ function drawInfo(c, Lo) {
 }
 export const _w = { take, giveBack, nextCustomer };
 
-// pokalen från en samling (i boken, på hyllan och i butikens lista)
-export function trophyIcon(c, id, x, y, ghost) {
-  const col = TROPHIES[id] || PAL.brass1, K = PAL.ink0;
-  if (ghost) { c.save(); c.globalAlpha = 0.3; }
-  // konturen först (1 bildpunkt runt koppen, handtagen, foten), sedan färgen och en ljus kant uppe till vänster
-  rect(c, x - 6, y - 7, 13, 8, K); rect(c, x - 8, y - 6, 3, 5, K); rect(c, x + 6, y - 6, 3, 5, K); rect(c, x - 2, y, 5, 4, K); rect(c, x - 4, y + 3, 9, 3, K);
-  rect(c, x - 5, y - 6, 11, 6, col); rect(c, x - 7, y - 5, 1, 3, col); rect(c, x + 7, y - 5, 1, 3, col); rect(c, x - 1, y, 3, 3, col); rect(c, x - 3, y + 4, 7, 1, PAL.wood2);
-  rect(c, x - 4, y - 5, 2, 3, PAL.paper);
-  if (ghost) c.restore();
-}
+export { trophyIcon };
