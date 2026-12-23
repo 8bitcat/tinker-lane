@@ -1,9 +1,16 @@
 # Tinker Lane (Fix It Shop) – överlämning
+Uppdaterad 2026-12-23 kväll av sessionen tinker-lane-7f (omritningen, Opus 5.6).
 
-Uppdaterad 2026-12-22 kl. 16 av sessionen kingensdator-elegant-swing (tornet väckte: 1.3 är ute).
-Inget arbete pågår, och inga bakgrundsjobb, vakter eller köjobb körs.
+## Omritningen 23 dec (nyast)
+- **All grafik är omritad i kod** och ute som självuppdatering **1.0.15**. Före och efter: https://kingensdator.taildec823.ts.net/rapport/tinker-lane-omritning/
+- **1.4 (bygge 7)** har ny appikon och nya App Store-bilder. Läget: `node asc/asc-app.mjs inskick`.
+- **App Store-bilderna och ikonen byts 23 dec 2026 (datumet 1.4 godkänns).** Siffrorna före och efter går inte att jämföra rakt av.
+- **Kvar efter godkännandet av 1.4:** Game Center-bilderna (ritade, `app/store/gamecenter/`) laddas upp i ett eget inskick med `node asc/asc-gamecenter.mjs`.
+- **Eventet station26** visar den gamla grafiken. Det rörs inte medan det granskas eller pågår.
+- **Filer:** `js/rita.js` (ritverktyg), `js/items.js` (sakerna), `js/people.js`, `js/ikoner.js`, `js/husen.js` (butikerna), `js/gata.js` (marken), `js/workshop.js`, `js/screens.js`, `js/ui.js`. Bilder: `node tools/omritning.mjs prov <regex> <språk>`.
+- **Balansen:** `krav.mjs tinkerlane` missar 11 av 16 mål. Ligger hos «balans fixaren». Nästa ändring utgår från main efter 1.0.15.
 
-## Läget nu
+## Läget 22 dec
 - **1.3 (bygge 6) är ute i App Store** (READY_FOR_DISTRIBUTION 22 dec, inskick `4ed7f342`). De fyra nya köpen (guldlim5 10 kr, stationspaket 39 kr, lyxinredning 29 kr, allt 249 kr) och Game Center (14 prestationer, 3 topplistor) är godkända.
 - **Eventet `station26`** («Stationen öppnar 2026», id 6850601546) skickades till App Review 22 dec, inskick `55407603`. Det syns från 23 dec 08:00 UTC och pågår 24 dec 07:00 – 21 jan 22:00 UTC.
 - **E6-pushen «Ny gata öppen!»:** den torra körningen 22 dec gav 0 mottagare. Ingen spelare med pushtoken har varit borta i 2 dagar utan att redan ha fått den, så inget skickades.
