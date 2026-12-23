@@ -265,18 +265,18 @@ export const ICONS = {
 // ---------- sel-out (Drömgården-regel 4) ----------
 // Konturen ritas som PAL.ink0 och görs här om till en mörkare ton av grannfärgen (grannen × 0,42, 40 % mot #2a1c1e),
 // precis som P.kontur() i Drömgårdens kit.js. En kontur som ligger dubbelt mot det genomskinliga tunnas till 1 bildpunkt.
-// Körs på en genomskinlig duk med bara föremål och figurer (bänken, figurerna, ikonerna), aldrig på bakgrunden.
+// Ljus och skugga ritas i formerna själva (rita.js), inte här. Körs på en genomskinlig duk med bara föremål och figurer (bänken, figurerna, ikonerna), aldrig på bakgrunden.
 const KR = 0x2a, KG = 0x1c, KB = 0x1e;
 // Bildpunkterna läses som 32-bitarstal (little endian: 0xAABBGGRR). Buffertarna återanvänds mellan bildrutorna.
 let BUF = { n: 0 };
 const isKv = (v) => (v >>> 24) > 200 && Math.abs((v & 255) - KR) < 6 && Math.abs(((v >> 8) & 255) - KG) < 6 && Math.abs(((v >> 16) & 255) - KB) < 6;
 const selv = (v) => { const r = (v & 255) * 0.252 + KR * 0.4, g = ((v >> 8) & 255) * 0.252 + KG * 0.4, b = ((v >> 16) & 255) * 0.252 + KB * 0.4; return (255 << 24 | (b << 16) | (g << 8) | r) >>> 0; };
-export function selout(cv2, x0 = 0, y0 = 0, w = cv2.width, h = cv2.height, shade = true) {
+export function selout(cv2, x0 = 0, y0 = 0, w = cv2.width, h = cv2.height) {
   if (w <= 0 || h <= 0) return;
   const g = cv2.getContext('2d', { willReadFrequently: true });
   const im = g.getImageData(x0, y0, w, h);
   const n = w * h, out = new Uint32Array(im.data.buffer);
-  if (BUF.n < n) BUF = { n, src: new Uint32Array(n), t: new Uint8Array(n), up: new Uint16Array(n), dn: new Uint16Array(n), lf: new Uint16Array(n), rt: new Uint16Array(n) };
+  if (BUF.n < n) BUF = { n, src: new Uint32Array(n), t: new Uint8Array(n) };
   const src = BUF.src, T = BUF.t;   // T: 0 genomskinlig/halv, 1 fyllning, 2 kontur
   src.set(out.subarray(0, n));
   // gränsruta för det som är ritat (det mesta av bänken är genomskinligt)
@@ -311,28 +311,6 @@ export function selout(cv2, x0 = 0, y0 = 0, w = cv2.width, h = cv2.height, shade
       if (inner) { out[k] = 0; continue; }
     }
     out[k] = selv(src[nb]);
-  }
-  // ljuset uppifrån vänster (Drömgården-regel 3): ljus kant upptill/till vänster, skuggzon nedtill/till höger
-  if (shade) {
-    const { up, dn, lf, rt } = BUF;
-    for (let x = bx0; x <= bx1; x++) { let r = 0; for (let y = by0; y <= by1; y++) { const k = y * w + x; r = T[k] === 1 ? r + 1 : 0; up[k] = r; } r = 0; for (let y = by1; y >= by0; y--) { const k = y * w + x; r = T[k] === 1 ? r + 1 : 0; dn[k] = r; } }
-    for (let y = by0; y <= by1; y++) { let r = 0; const o = y * w; for (let x = bx0; x <= bx1; x++) { const k = o + x; r = T[k] === 1 ? r + 1 : 0; lf[k] = r; } r = 0; for (let x = bx1; x >= bx0; x--) { const k = o + x; r = T[k] === 1 ? r + 1 : 0; rt[k] = r; } }
-    for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) {
-      const k = y * w + x;
-      if (T[k] !== 1) continue;
-      const th = up[k] + dn[k] - 1, tw = lf[k] + rt[k] - 1;
-      if (th < 3 && tw < 3) continue;
-      let f = 0;
-      if ((th >= 3 && up[k] === 1) || (tw >= 3 && lf[k] === 1)) f = 0.42;
-      else if ((th >= 3 && dn[k] === 1) || (tw >= 3 && rt[k] === 1)) f = -0.34;
-      else if ((th >= 10 && dn[k] <= Math.max(2, Math.round(th * 0.18))) || (tw >= 10 && rt[k] <= Math.max(2, Math.round(tw * 0.14)))) f = -0.16;
-      else if ((th >= 12 && up[k] <= 3) && (tw >= 12 && lf[k] <= Math.round(tw * 0.35))) f = 0.16;
-      if (!f) continue;
-      const v = out[k]; let r = v & 255, gg = (v >> 8) & 255, b = (v >> 16) & 255;
-      if (f > 0) { r += (255 - r) * f; gg += (248 - gg) * f; b += (236 - b) * f * 0.95; }
-      else { const m = 1 + f; r = r * m + 30 * -f * 0.3; gg = gg * (m - 0.03) + 26 * -f * 0.3; b = b * (m - 0.05) + 20 * -f * 0.3; }
-      out[k] = ((v >>> 24) << 24 | (Math.round(b) << 16) | (Math.round(gg) << 8) | Math.round(r)) >>> 0;
-    }
   }
   g.putImageData(im, x0, y0);
 }
