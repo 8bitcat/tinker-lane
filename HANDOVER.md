@@ -1,10 +1,10 @@
 # Tinker Lane (Fix It Shop) – överlämning
-Uppdaterad 2026-12-23 kväll av sessionen tinker-lane-7f (omritningen, Opus 5.6).
+Uppdaterad 2026-12-23 kl. 17:50 av sessionen tinker-lane-f1. Inget arbete pågår och inga bakgrundsjobb körs. Väntar på Apple: 1.4 (`2c7ccff7`) och eventet station26 (`55407603`).
 
 ## Omritningen 23 dec (nyast)
 - **All grafik är omritad i kod** och ute som självuppdatering **1.0.15**. Före och efter: https://kingensdator.taildec823.ts.net/rapport/tinker-lane-omritning/
 - **1.4 (bygge 7)** med ny appikon och nya App Store-bilder är inskickad 23 dec 17:46, inskick `2c7ccff7`, AFTER_APPROVAL. Bygget ligger i TestFlight.
-- **App Store-bilderna och ikonen byts 23 dec 2026 (datumet 1.4 godkänns).** Siffrorna före och efter går inte att jämföra rakt av.
+- **App Store-bilderna och ikonen byts hos kunderna den dag 1.4 går ut.** Skriv datumet här då. Siffrorna före och efter går inte att jämföra rakt av.
 - **Kvar efter godkännandet av 1.4:** Game Center-bilderna (ritade, `app/store/gamecenter/`) laddas upp i ett eget inskick med `node asc/asc-gamecenter.mjs`.
 - **Eventet station26** visar den gamla grafiken. Det rörs inte medan det granskas eller pågår.
 - **Filer:** `js/rita.js` (ritverktyg), `js/items.js` (sakerna), `js/people.js`, `js/ikoner.js`, `js/husen.js` (butikerna), `js/gata.js` (marken), `js/workshop.js`, `js/screens.js`, `js/ui.js`. Bilder: `node tools/omritning.mjs prov <regex> <språk>`.
